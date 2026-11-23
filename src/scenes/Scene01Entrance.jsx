@@ -37,6 +37,7 @@ export function Scene01Entrance({ onOpened }) {
   const tBRef = useRef(null);
   const tCRef = useRef(null);
   const tDRef = useRef(null);
+  const monogramRef = useRef(null);
   const tlRef = useRef(null);
   const reduced = useReducedMotion();
   const breakpoint = useBreakpoint();
@@ -76,6 +77,7 @@ export function Scene01Entrance({ onOpened }) {
           .to(tb, { opacity: 0, duration: 1.1, ease: "power1.inOut" }, 2.0)
           .to(td, { opacity: 1, duration: 1.3, ease: "power1.inOut" }, 3.0)
           .to(tc, { opacity: 0, duration: 0.7, ease: "none" }, 3.6)
+          .to(monogramRef.current, { opacity: 0, duration: 0.5 }, 2.8)
           .to(wideText, { opacity: 1, duration: 1.0, ease: "power2.out" }, 3.4)
           .fromTo(rootRef.current, { scale: 1 }, { scale: 1.03, duration: 4.2, ease: "sine.inOut" }, 0)
           .to({}, { duration: 0.8 });
@@ -106,6 +108,7 @@ export function Scene01Entrance({ onOpened }) {
         // card rise
         .to(b, { opacity: 0, duration: 1.1, ease: "power1.inOut" }, 2.0)
         .to(c, { opacity: 1, duration: 1.3, ease: "power1.inOut" }, 3.0)
+        .to(monogramRef.current, { opacity: 0, duration: 0.5 }, 2.8)
         .to(wideText, { opacity: 1, duration: 1.0, ease: "power2.out" }, 3.4)
         .to({}, { duration: 0.8 });
       tlRef.current = tl;
@@ -118,6 +121,7 @@ export function Scene01Entrance({ onOpened }) {
     if (reduced) {
       const tl = gsap.timeline({ onComplete: onOpened });
       tl.set(root.querySelector('[data-layer="open"]'), { opacity: 1 })
+        .set(monogramRef.current, { opacity: 0 })
         .fromTo(root.querySelector(".env-cardtext"), { opacity: 0 }, { opacity: 1, duration: 0.24 })
         .to({}, { duration: 0.5 });
       tlRef.current = tl;
@@ -141,6 +145,7 @@ export function Scene01Entrance({ onOpened }) {
       .to(rise, { opacity: 1, duration: 1.1, ease: "power1.inOut" }, 2.0)
       .to([idle, seal, flap], { y: 16, opacity: 0.55, duration: 1.0, ease: "power1.in" }, 2.0)
       .to(openL, { opacity: 1, duration: 1.3, ease: "power1.inOut" }, 3.0)
+      .to(monogramRef.current, { opacity: 0, duration: 0.5 }, 2.8)
       .to([idle, seal, flap, rise], { opacity: 0, duration: 0.7 }, 3.6)
       .to(cardLines, { opacity: 1, y: 0, duration: 1.0, stagger: 0.1, ease: "power2.out" }, 3.1)
       .fromTo(root, { scale: 1 }, { scale: 1.03, duration: 4.2, ease: "sine.inOut" }, 0)
@@ -233,6 +238,10 @@ export function Scene01Entrance({ onOpened }) {
             </p>
             <p className="env-cardtext__date" style={{ opacity: 0, transform: "translateY(12px)" }}>{wedding.dateShort}</p>
           </div>
+        </div>
+
+        <div ref={monogramRef} className="env-monogram" aria-hidden="true">
+          <img src="/assets/renders/monogram-sj.png" alt="" draggable={false} />
         </div>
 
         <div className="scene-entrance__head">

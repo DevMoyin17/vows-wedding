@@ -39,10 +39,13 @@ seed script or the Supabase table editor.
 app/
   layout.tsx                      root: next/font (Cormorant Garamond, DM Sans, Great Vibes)
   (marketing)/                    landing, /start, /privacy, /terms (existing CSS, ported as-is)
-  i/[slug]/[[...section]]/
-    page.tsx                      server: load invitation (+ guest if ?g=) → <InvitationExperience>
-    opengraph-image.tsx           per-couple preview image
+  i/[slug]/
+    page.tsx                      the envelope (/i/<slug>)
+    [section]/page.tsx            a section (/i/<slug>/<section>)
+    invitation-route.tsx          shared: load invitation (+ guest if ?g=) → <InvitationExperience>
+    preview.png/route.tsx         per-couple link-preview image
     not-found.tsx
+  invitation-not-found/           target of the proxy's 404 rewrite
   admin/  dashboard/              placeholders (phases 2–3), Tailwind layouts
 features/
   guest/       scenes/, components/, three/, styles/   (ported from src/)
@@ -96,7 +99,7 @@ routes load only their own CSS, so the invitation's look cannot drift. Screensho
   CSS to TSX with typed props.
 - Invitation data is passed from the server page; no global `wedding` import.
 - 3D envelope is client-only and is the only opening (the image-based envelope and its fallback were retired). Devices without WebGL2 get the same entrance page without the envelope; the button opens the invitation directly.
-- Section URLs via `[[...section]]`; the existing scroll-spy / history behaviour runs inside the
+- Section URLs via `[section]` (two routes, not a catch-all, so `preview.png` resolves); the existing scroll-spy / history behaviour runs inside the
   client component.
 - Photos use `next/image` (replaces the photo manifest and fixes the local `srcSet` bug).
 - Dropped: dead code (`VButton`, `LaceCard`, `FloralEdge`, `useBreakpoint`, `placeUrl`,
@@ -104,9 +107,9 @@ routes load only their own CSS, so the invitation's look cannot drift. Screensho
 
 ## 5. Guest page
 
-- Server fetch by slug; not-found for unknown or unpublished slugs.
+- Server fetch by slug. `proxy.ts` answers unknown or unpublished invitations and sections with a real 404 before streaming (with Cache Components the page itself always starts with a 200); the page keeps a not-found safety net.
 - Cached and tagged per invitation (phase 2 admin saves will revalidate).
-- `generateMetadata` + `opengraph-image.tsx`: couple names, date and photo in link previews.
+- `generateMetadata` + `/i/<slug>/preview.png`: couple names, date and photo in link previews, on every page of the invitation.
 - `?g=token` resolved on the server, so the personalised greeting renders immediately.
 
 ## 6. RSVP

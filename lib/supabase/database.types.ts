@@ -223,6 +223,7 @@ export type Database = {
       }
       get_guest: { Args: { p_slug: string; p_token: string }; Returns: Json }
       get_invitation: { Args: { p_slug: string }; Returns: Json }
+      invitation_route: { Args: { p_slug: string }; Returns: Json }
       normalize_phone: { Args: { p_phone: string }; Returns: string }
       submit_rsvp_personal: {
         Args: {

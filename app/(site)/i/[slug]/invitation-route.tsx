@@ -1,41 +1,23 @@
 import type { Metadata } from "next";
-import { cacheLife, cacheTag } from "next/cache";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
 import type { GuestInfo } from "@/features/guest/context";
 import { InvitationExperience } from "@/features/guest/InvitationExperience";
-import { sceneFromSegment, SLUGS } from "@/features/guest/lib/routes";
-import { buildSections, sectionFor } from "@/features/guest/lib/sections";
-import { buildInvitationView, type InvitationView } from "@/lib/invitation/view";
-import { fetchGuest, fetchInvitation } from "@/lib/supabase/server";
-
-type Props = {
-  params: Promise<{ slug: string; section?: string[] }>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-};
+import { sceneFromSegment } from "@/features/guest/lib/routes";
+import { getInvitationView } from "@/lib/invitation/load";
+import { sectionExists } from "@/lib/invitation/routing";
+import { fetchGuest } from "@/lib/supabase/server";
 
 /**
- * The published invitation for a slug, shared by every guest. Cached and
- * tagged so an admin edit (phase 2) can refresh it with revalidateTag.
- * Returns null when there is no published invitation or its content is invalid.
+ * Shared by /i/<slug> (the envelope, page.tsx) and /i/<slug>/<section>
+ * ([section]/page.tsx). They are two routes rather than one optional
+ * catch-all so that /i/<slug>/opengraph-image resolves to the preview image.
  */
-async function getInvitationView(slug: string): Promise<InvitationView | null> {
-  "use cache";
-  cacheTag(`invitation:${slug}`);
-  cacheLife("hours");
-
-  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return null;
-  const record = await fetchInvitation(slug);
-  if (!record) return null;
-
-  const result = buildInvitationView(record);
-  if (!result.ok) {
-    console.error(`Invitation "${slug}" cannot be rendered (${result.error}):`, result.issues);
-    return null;
-  }
-  return result.view;
-}
+export type InvitationRouteProps = {
+  params: Promise<{ slug: string; section?: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
 
 const guestSchema = z.object({
   name: z.string(),
@@ -67,7 +49,9 @@ async function getGuest(slug: string, token: string): Promise<GuestInfo | null> 
   };
 }
 
-export async function generateMetadata({ params }: Pick<Props, "params">): Promise<Metadata> {
+export async function invitationMetadata({
+  params,
+}: Pick<InvitationRouteProps, "params">): Promise<Metadata> {
   const { slug } = await params;
   const view = await getInvitationView(slug);
   if (!view) return { title: "Invitation not found", robots: { index: false, follow: false } };
@@ -78,27 +62,32 @@ export async function generateMetadata({ params }: Pick<Props, "params">): Promi
     title: { absolute: title },
     description,
     robots: { index: false, follow: false },
-    openGraph: { type: "website", title, description, siteName: "VOWS" },
-    twitter: { card: "summary_large_image", title, description },
+    openGraph: {
+      type: "website",
+      title,
+      description,
+      siteName: "VOWS",
+      images: [{ url: `/i/${slug}/preview.png`, width: 1200, height: 630, alt: title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [`/i/${slug}/preview.png`],
+    },
   };
 }
 
-async function InvitationRoute({ params, searchParams }: Props) {
+async function InvitationRoute({ params, searchParams }: InvitationRouteProps) {
   const { slug, section } = await params;
+  const segments = section ? [section] : [];
   const view = await getInvitationView(slug);
   if (!view) notFound();
 
   // Only /i/<slug> or /i/<slug>/<section> for a section this package includes.
-  const segment = section?.[0];
-  if ((section?.length ?? 0) > 1) notFound();
-  const initialScene = sceneFromSegment(segment);
-  if (segment && (initialScene === 1 || segment === SLUGS[1])) notFound();
-  if (
-    initialScene !== 1 &&
-    !sectionFor(buildSections(view.features, view.dates.short), initialScene)
-  ) {
-    notFound();
-  }
+  // proxy.ts already answers these with a real 404; this is the safety net.
+  if (!sectionExists(segments, view.package)) notFound();
+  const initialScene = sceneFromSegment(section);
 
   const query = await searchParams;
   const token = typeof query.g === "string" ? query.g.trim() : "";
@@ -108,10 +97,10 @@ async function InvitationRoute({ params, searchParams }: Props) {
 }
 
 /**
- * /i/<slug> and /i/<slug>/<section>. The URL-dependent work happens inside
- * Suspense so the plain opening page ships as the static shell.
+ * The URL-dependent work happens inside Suspense so the plain opening page
+ * ships as the static shell.
  */
-export default function InvitationPage(props: Props) {
+export function InvitationRoutePage(props: InvitationRouteProps) {
   return (
     <Suspense fallback={<main className="opening-page" />}>
       <InvitationRoute {...props} />

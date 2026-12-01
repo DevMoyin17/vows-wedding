@@ -94,6 +94,12 @@ begin
   assert public.get_invitation('test-draft') is null, 'draft invitation is hidden';
   assert public.get_invitation('does-not-exist') is null, 'unknown slug is null';
 
+  -- invitation_route (used by the request proxy) ------------------------------
+  assert public.invitation_route('test-published') = '{"package": "signature"}'::jsonb, 'route returns the package';
+  assert public.invitation_route(' Test-Published ') is not null, 'route slug is case/space-insensitive';
+  assert public.invitation_route('test-draft') is null, 'route hides drafts';
+  assert public.invitation_route('does-not-exist') is null, 'route: unknown slug is null';
+
   -- get_guest ----------------------------------------------------------------------
   j := public.get_guest('test-published', 'TOKENfunke01');
   assert j ->> 'name' = 'Aunty Funke', 'guest found by token';

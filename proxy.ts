@@ -1,9 +1,18 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { safeNext } from "@/lib/auth/validation";
 import { parseInvitationPath, sectionExists, SLUG_PATTERN } from "@/lib/invitation/routing";
 import { PACKAGES, type PackageSlug } from "@/lib/invitation/schema";
+import { redirectKeepingSession, refreshSession } from "@/lib/supabase/proxy-session";
 
 /**
- * Real 404s for invitation URLs.
+ * Two jobs:
+ *
+ * 1. Accounts (/dashboard, /admin, the sign-in pages): keep the couple's
+ *    session fresh, send signed-out visitors to /signin and signed-in ones
+ *    away from it. This is an optimistic check on the session token only;
+ *    every page and action checks again close to the data.
+ *
+ * 2. Real 404s for invitation URLs.
  *
  * With Cache Components the invitation page sends its static shell first, so
  * a notFound() inside the page can only show the not-found UI with a 200.
@@ -12,8 +21,41 @@ import { PACKAGES, type PackageSlug } from "@/lib/invitation/schema";
  * (no content) and remembers the answer briefly to stay fast.
  */
 export const config = {
-  matcher: ["/i/:slug", "/i/:slug/:path*"],
+  matcher: [
+    "/i/:slug",
+    "/i/:slug/:path*",
+    "/dashboard",
+    "/dashboard/:path*",
+    "/admin",
+    "/admin/:path*",
+    "/signin",
+    "/signup",
+    "/check-email",
+    "/forgot-password",
+    "/reset-password",
+  ],
 };
+
+/** Pages that need someone signed in. */
+const PROTECTED = /^\/(dashboard|admin|reset-password)(\/|$)/;
+/** Pages for people who are not signed in yet. */
+const GUEST_ONLY = /^\/(signin|signup)$/;
+
+async function accounts(request: NextRequest) {
+  const { userId, response } = await refreshSession(request);
+  const { pathname, search } = request.nextUrl;
+
+  if (!userId && PROTECTED.test(pathname)) {
+    const target = new URL("/signin", request.url);
+    target.searchParams.set("next", pathname + search);
+    return redirectKeepingSession(target, response);
+  }
+  if (userId && GUEST_ONLY.test(pathname)) {
+    const target = safeNext(request.nextUrl.searchParams.get("next"));
+    return redirectKeepingSession(new URL(target, request.url), response);
+  }
+  return response;
+}
 
 const FOUND_TTL = 60_000;
 const MISSING_TTL = 15_000;
@@ -54,6 +96,8 @@ function notFound(request: NextRequest) {
 }
 
 export async function proxy(request: NextRequest) {
+  if (!request.nextUrl.pathname.startsWith("/i/")) return accounts(request);
+
   const path = parseInvitationPath(request.nextUrl.pathname);
   if (!path || !SLUG_PATTERN.test(path.slug)) return notFound(request);
 

@@ -6,16 +6,16 @@ Status: all decisions agreed 2026-12-01. No code yet.
 
 ## 1. What changes from phase 1
 
-| Topic                 | Phase 1                   | Now                                                          |
-| --------------------- | ------------------------- | ------------------------------------------------------------ |
-| Who edits invitations | VOWS admin                | The couple, in their dashboard. Admin can still step in.     |
-| Payment               | WhatsApp, manual          | Online with **Bachs** (bachs.io), confirmed automatically    |
-| Going live            | Admin publishes           | The couple presses "Go live" and pays                        |
-| Address               | `…/i/<slug>`              | `<name>.<our .ng domain>`, chosen by the couple              |
-| Sign-in               | Email magic link          | **Email and password**                                       |
-| Emails                | None                      | **ZeptoMail** (Zoho)                                         |
-| Template vs package   | One and the same          | **Separate**: template = look, package = features + which templates |
-| WhatsApp              | The sales channel         | Support, and sending invitations to guests                   |
+| Topic                 | Phase 1           | Now                                                                 |
+| --------------------- | ----------------- | ------------------------------------------------------------------- |
+| Who edits invitations | VOWS admin        | The couple, in their dashboard. Admin can still step in.            |
+| Payment               | WhatsApp, manual  | Online with **Bachs** (bachs.io), confirmed automatically           |
+| Going live            | Admin publishes   | The couple presses "Go live" and pays                               |
+| Address               | `…/i/<slug>`      | `<name>.<our .ng domain>`, chosen by the couple                     |
+| Sign-in               | Email magic link  | **Email and password**                                              |
+| Emails                | None              | **ZeptoMail** (Zoho)                                                |
+| Template vs package   | One and the same  | **Separate**: template = look, package = features + which templates |
+| WhatsApp              | The sales channel | Support, and sending invitations to guests                          |
 
 Kept from phase 1: the guest experience, the current designs, both guest-link types, the database
 and RLS foundations.
@@ -36,9 +36,10 @@ Landing ─► 1 Pick a template ─► 2 Pick a package ─► 3 Names, date, a
    explain why they are unavailable. Packages can be upgraded later (pay the difference).
 3. **The basics, before any account.** Names, wedding date, and the address they want
    (`simeon-janet`) with a live "available / taken" check and suggestions.
-4. **Create an account / sign in.** Email and password. The email must be verified (a link sent
-   through ZeptoMail) before going live; editing can start straight away. "Forgot password" by
-   email. The draft invitation is created with the choices from steps 1–3.
+4. **Create an account / sign in.** Email and password. The email is verified first (a link by
+   email; Supabase signs nobody in until it is opened), then the couple lands in the dashboard.
+   The choices from steps 1–3 are kept until then, and the draft invitation is created on the
+   first sign-in. "Forgot password" by email.
 5. **Dashboard editor.** A checklist of sections; which ones are editable depends on the package.
    Each section is a short form with a live phone preview. Changes autosave to a **draft**.
 6. **Preview.** The real invitation with the draft content, plus a private preview link to share
@@ -60,11 +61,11 @@ After going live, edits stay in the draft until "Publish changes". Edits are fre
 
 ### Which templates each package can use
 
-| Package   | Templates                                   | Count (target) |
-| --------- | ------------------------------------------- | -------------- |
-| Essential | the Essential set                           | 2              |
-| Signature | Essential set + Signature set               | 4              |
-| Luxe      | everything, including Luxe-only designs     | all            |
+| Package   | Templates                               | Count (target) |
+| --------- | --------------------------------------- | -------------- |
+| Essential | the Essential set                       | 2              |
+| Signature | Essential set + Signature set           | 4              |
+| Luxe      | everything, including Luxe-only designs | all            |
 
 Each template gets a `min_package` (`essential`, `signature` or `luxe`). Templates above the
 couple's package show in the editor with a lock and "Upgrade to …".
@@ -99,36 +100,36 @@ Taken from the landing-page pricing; every "Coming soon" item becomes a real fea
 
 ### On the invitation
 
-| Section / feature                                | Essential | Signature | Luxe |
-| ------------------------------------------------ | :-------: | :-------: | :--: |
-| Templates available                              |     2     |     4     | all  |
-| Couple & families, cover photo                   |     ✓     |     ✓     |  ✓   |
-| Date and live countdown                          |     ✓     |     ✓     |  ✓   |
-| Events timeline, add to calendar                 |     ✓     |     ✓     |  ✓   |
-| RSVP (shared link), deadline                     |     ✓     |     ✓     |  ✓   |
-| Animated opening (gatefold card)                 |     ✓     |     ✓     |  –   |
-| Our Love Story chapters + photos                 |     –     |     ✓     |  ✓   |
-| Gallery (full-screen)                            |     –     |     ✓     |  ✓   |
-| Background music                                 |     –     |     ✓     |  ✓   |
-| Google Maps directions per venue                 |     –     |     ✓     |  ✓   |
-| Dress code + colour palette                      |     –     |     ✓     |  ✓   |
-| Own welcome and thank-you messages               |     –     |     ✓     |  ✓   |
-| 3D envelope with monogram wax seal               |     –     |     –     |  ✓   |
-| Own colours across the invitation                |     –     |     –     |  ✓   |
-| Personal guest links (name, seats)               |     –     |     –     |  ✓   |
+| Section / feature                  | Essential | Signature | Luxe |
+| ---------------------------------- | :-------: | :-------: | :--: |
+| Templates available                |     2     |     4     | all  |
+| Couple & families, cover photo     |     ✓     |     ✓     |  ✓   |
+| Date and live countdown            |     ✓     |     ✓     |  ✓   |
+| Events timeline, add to calendar   |     ✓     |     ✓     |  ✓   |
+| RSVP (shared link), deadline       |     ✓     |     ✓     |  ✓   |
+| Animated opening (gatefold card)   |     ✓     |     ✓     |  –   |
+| Our Love Story chapters + photos   |     –     |     ✓     |  ✓   |
+| Gallery (full-screen)              |     –     |     ✓     |  ✓   |
+| Background music                   |     –     |     ✓     |  ✓   |
+| Google Maps directions per venue   |     –     |     ✓     |  ✓   |
+| Dress code + colour palette        |     –     |     ✓     |  ✓   |
+| Own welcome and thank-you messages |     –     |     ✓     |  ✓   |
+| 3D envelope with monogram wax seal |     –     |     –     |  ✓   |
+| Own colours across the invitation  |     –     |     –     |  ✓   |
+| Personal guest links (name, seats) |     –     |     –     |  ✓   |
 
 ### In the dashboard (kept as priced)
 
-| Dashboard feature                                     | Essential | Signature | Luxe |
-| ----------------------------------------------------- | :-------: | :-------: | :--: |
-| Overview: status, link, countdown, reply totals       |     ✓     |     ✓     |  ✓   |
-| Share kit: link, WhatsApp share, QR code              |     ✓     |     ✓     |  ✓   |
-| Who's coming: names and yes/no                        |     ✓     |     ✓     |  ✓   |
-| RSVP tracking: seats, messages, filters               |     –     |     ✓     |  ✓   |
-| Guest list: add, CSV import, groups, seat limits      |     –     |     –     |  ✓   |
-| Send each guest their invitation on WhatsApp          |     –     |     –     |  ✓   |
-| Attendance report download                           |     –     |     –     |  ✓   |
-| Priority support (WhatsApp chat with the team)        |     –     |     –     |  ✓   |
+| Dashboard feature                                | Essential | Signature | Luxe |
+| ------------------------------------------------ | :-------: | :-------: | :--: |
+| Overview: status, link, countdown, reply totals  |     ✓     |     ✓     |  ✓   |
+| Share kit: link, WhatsApp share, QR code         |     ✓     |     ✓     |  ✓   |
+| Who's coming: names and yes/no                   |     ✓     |     ✓     |  ✓   |
+| RSVP tracking: seats, messages, filters          |     –     |     ✓     |  ✓   |
+| Guest list: add, CSV import, groups, seat limits |     –     |     –     |  ✓   |
+| Send each guest their invitation on WhatsApp     |     –     |     –     |  ✓   |
+| Attendance report download                       |     –     |     –     |  ✓   |
+| Priority support (WhatsApp chat with the team)   |     –     |     –     |  ✓   |
 
 Locked items stay visible with "Upgrade to …". All limits are enforced on the server.
 
@@ -199,7 +200,8 @@ stablecoins, and signed webhooks for payments and refunds.
 ## 8. Accounts (email and password)
 
 - Supabase Auth with email + password. Minimum length and a leaked-password check.
-- Email verification required before going live (not before editing), so nobody loses a draft.
+- Email verification required before the first sign-in (Supabase "confirm email" setting);
+  onboarding choices are kept in the browser until then, so nothing is lost.
 - Password reset and email change by email.
 - All auth emails sent through ZeptoMail (configured as Supabase's SMTP) with VOWS-branded
   templates.
@@ -240,17 +242,17 @@ Admins support and oversee; they no longer build invitations.
 
 ## 12. Data model changes
 
-| Change                         | Details |
-| ------------------------------ | ------- |
+| Change                         | Details                                                                                                                                                                                                                                                                       |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `invitations`                  | add `template`; `slug` stays and is the address (3–40 characters); `draft_content` (jsonb, may be incomplete); `content` = published version; `status` `draft` \| `live` \| `archived`; `paid_package`; `published_at`; `expires_at`; `owner_id` required for new invitations |
-| `templates` (new)              | `slug`, `name`, `min_package`, `active`, `sort` |
-| `plans` (new)                  | `package`, `price_kobo`, `active` |
-| `orders` (new)                 | `invitation_id`, `user_id`, `package`, `amount_kobo`, `kind` (`purchase` \| `upgrade`), `status`, `bachs_reference`, `paid_at`, webhook payload |
-| `media` (new) + Storage bucket | one row per photo/song: owner, invitation, path, size, dimensions |
-| `guests`                       | add `sent_at` |
-| `subdomain_redirects` (new)    | old names that still redirect |
-| `reserved_subdomains` (new)    | names nobody can take |
-| `audit_log` (new)              | admin actions, publishes, payments |
+| `templates` (new)              | `slug`, `name`, `min_package`, `active`, `sort`                                                                                                                                                                                                                               |
+| `plans` (new)                  | `package`, `price_kobo`, `active`                                                                                                                                                                                                                                             |
+| `orders` (new)                 | `invitation_id`, `user_id`, `package`, `amount_kobo`, `kind` (`purchase` \| `upgrade`), `status`, `bachs_reference`, `paid_at`, webhook payload                                                                                                                               |
+| `media` (new) + Storage bucket | one row per photo/song: owner, invitation, path, size, dimensions                                                                                                                                                                                                             |
+| `guests`                       | add `sent_at`                                                                                                                                                                                                                                                                 |
+| `subdomain_redirects` (new)    | old names that still redirect                                                                                                                                                                                                                                                 |
+| `reserved_subdomains` (new)    | names nobody can take                                                                                                                                                                                                                                                         |
+| `audit_log` (new)              | admin actions, publishes, payments                                                                                                                                                                                                                                            |
 
 RLS: a couple reads and writes only their own invitations, guests, replies and media. Only server
 code (webhook, publish) changes `status`, `paid_package`, `content` and `expires_at`. Template and
@@ -269,40 +271,40 @@ section choices are checked against the package in the database as well as in th
 
 ## 14. Order of work
 
-| Step | What |
-| ---- | ---- |
+| Step | What                                                                                                                                                                                                                                            |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 0    | Finish phase 1 (e2e tests, Vercel preview). Buy the .ng domain, point it at Vercel, set up ZeptoMail sending (placeholders `ROOT_DOMAIN`, `ZEPTOMAIL_TOKEN`, `MAIL_FROM` until then). Bachs sandbox key: in `.env.local` as `BACHS_SECRET_KEY`. |
-| 1 ✓  | Data model: migrations, RLS, types; `templates` and `plans` tables; template column back. Done 2026-12-01 (`20261201200000_self_serve_schema.sql` + two fixes; tests in `supabase/tests/self_serve.test.sql`). |
-| 2    | Accounts: email + password sign-up/in, verification, reset, ZeptoMail as Supabase SMTP, protected `/dashboard`. |
-| 3    | Onboarding: template gallery → package → names/date/address → account → draft created. |
-| 4    | Editor I: dashboard shell, template picker, checklist, core sections, autosave, live preview. |
-| 5    | Media: Storage, uploads, cropping, compression. |
-| 6    | Editor II: package-gated sections, Luxe colours, lock + upgrade prompts. |
-| 7    | Preview and publish: private preview link, publish/republish, cache revalidation. |
-| 8    | Payments: Bachs checkout, webhook, verification job, receipts, upgrades. |
-| 9    | Subdomains: host routing, wildcard domain, redirects, share kit + QR. |
-| 10   | Guests and RSVPs: replies view by package, guest list, import, personal links, WhatsApp links, reports. |
-| 11   | Emails and lifecycle: reminders, RSVP updates, archiving 10 days after the event. |
-| 12   | Two new templates (one Essential, one Signature). |
-| 13   | Admin dashboard. |
-| 14   | Landing page and legal updates (privacy covers guests' phone numbers under the Nigeria Data Protection Act); launch. |
+| 1 ✓  | Data model: migrations, RLS, types; `templates` and `plans` tables; template column back. Done 2026-12-01 (`20261201200000_self_serve_schema.sql` + two fixes; tests in `supabase/tests/self_serve.test.sql`).                                  |
+| 2 ✓  | Accounts: email + password sign-up/in, verification, reset, protected `/dashboard` and `/admin`. Done 2026-12-01. ZeptoMail as Supabase SMTP waits for the domain; Supabase's built-in sender is used meanwhile (a few emails per hour).        |
+| 3    | Onboarding: template gallery → package → names/date/address → account → draft created.                                                                                                                                                          |
+| 4    | Editor I: dashboard shell, template picker, checklist, core sections, autosave, live preview.                                                                                                                                                   |
+| 5    | Media: Storage, uploads, cropping, compression.                                                                                                                                                                                                 |
+| 6    | Editor II: package-gated sections, Luxe colours, lock + upgrade prompts.                                                                                                                                                                        |
+| 7    | Preview and publish: private preview link, publish/republish, cache revalidation.                                                                                                                                                               |
+| 8    | Payments: Bachs checkout, webhook, verification job, receipts, upgrades.                                                                                                                                                                        |
+| 9    | Subdomains: host routing, wildcard domain, redirects, share kit + QR.                                                                                                                                                                           |
+| 10   | Guests and RSVPs: replies view by package, guest list, import, personal links, WhatsApp links, reports.                                                                                                                                         |
+| 11   | Emails and lifecycle: reminders, RSVP updates, archiving 10 days after the event.                                                                                                                                                               |
+| 12   | Two new templates (one Essential, one Signature).                                                                                                                                                                                               |
+| 13   | Admin dashboard.                                                                                                                                                                                                                                |
+| 14   | Landing page and legal updates (privacy covers guests' phone numbers under the Nigeria Data Protection Act); launch.                                                                                                                            |
 
 Steps 1–7 give a product that works end to end with payment switched off; 8–9 make it sellable;
 10–14 complete what the pricing promises. Step 12 can run in parallel with any other step.
 
 ## 15. Decisions
 
-| #  | Topic                       | Decision |
-| -- | --------------------------- | -------- |
-| D1 | Template vs package         | Separate. Essential: 2 templates, Signature: 4, Luxe: all; Luxe gets every feature |
-| D2 | Guest list, send to guests  | Luxe only, as priced |
-| D3 | Domain                      | A .ng domain (being bought) |
-| D4 | Payments                    | Bachs (bachs.io) |
-| D5 | When to pay                 | When the couple goes live |
-| D6 | Email                       | ZeptoMail by Zoho |
-| D7 | How long it stays live      | 10 days after the event; the event date can be edited with no limit |
-| D8 | Sign-in                     | Email and password |
-| D9 | Sending invitations         | WhatsApp links |
+| #   | Topic                      | Decision                                                                           |
+| --- | -------------------------- | ---------------------------------------------------------------------------------- |
+| D1  | Template vs package        | Separate. Essential: 2 templates, Signature: 4, Luxe: all; Luxe gets every feature |
+| D2  | Guest list, send to guests | Luxe only, as priced                                                               |
+| D3  | Domain                     | A .ng domain (being bought)                                                        |
+| D4  | Payments                   | Bachs (bachs.io)                                                                   |
+| D5  | When to pay                | When the couple goes live                                                          |
+| D6  | Email                      | ZeptoMail by Zoho                                                                  |
+| D7  | How long it stays live     | 10 days after the event; the event date can be edited with no limit                |
+| D8  | Sign-in                    | Email and password                                                                 |
+| D9  | Sending invitations        | WhatsApp links                                                                     |
 
 All decisions agreed.
 

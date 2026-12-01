@@ -43,30 +43,33 @@ function normalFrom(src: HTMLCanvasElement, strength = 2, { wrap = false } = {})
   const out = canvas(w, h);
   const ctx = ctx2d(out);
   const img = ctx.createImageData(w, h);
-  const at = (x: number, y: number) => {
-    if (wrap) {
-      x = (x + w) % w;
-      y = (y + h) % h;
-    } else {
-      x = Math.min(w - 1, Math.max(0, x));
-      y = Math.min(h - 1, Math.max(0, y));
-    }
-    return data[(y * w + x) * 4]! / 255;
-  };
+  const o = img.data;
+  // Neighbour indices are resolved once per row/column (wrap or clamp at the
+  // edges), so the per-pixel loop is plain arithmetic: about a million pixels
+  // for the seal, which must not hold up the opening.
+  const k = strength / 255;
+  const col = (x: number) => (wrap ? (x + w) % w : Math.min(w - 1, Math.max(0, x)));
+  const row = (y: number) => (wrap ? (y + h) % h : Math.min(h - 1, Math.max(0, y)));
+  const left = new Int32Array(w);
+  const right = new Int32Array(w);
+  for (let x = 0; x < w; x++) {
+    left[x] = col(x - 1) * 4;
+    right[x] = col(x + 1) * 4;
+  }
   for (let y = 0; y < h; y++) {
+    const rowC = y * w * 4;
+    const rowU = row(y - 1) * w * 4;
+    const rowD = row(y + 1) * w * 4;
     for (let x = 0; x < w; x++) {
-      const dx = (at(x + 1, y) - at(x - 1, y)) * strength;
-      const dy = (at(x, y + 1) - at(x, y - 1)) * strength;
-      // canvas y runs down, texture v runs up
-      const nx = -dx;
-      const ny = dy;
-      const nz = 1;
-      const l = Math.hypot(nx, ny, nz);
-      const i = (y * w + x) * 4;
-      img.data[i] = ((nx / l) * 0.5 + 0.5) * 255;
-      img.data[i + 1] = ((ny / l) * 0.5 + 0.5) * 255;
-      img.data[i + 2] = ((nz / l) * 0.5 + 0.5) * 255;
-      img.data[i + 3] = 255;
+      const dx = (data[rowC + right[x]!]! - data[rowC + left[x]!]!) * k;
+      const dy = (data[rowD + x * 4]! - data[rowU + x * 4]!) * k;
+      // canvas y runs down, texture v runs up: n = (-dx, dy, 1), normalised
+      const inv = 1 / Math.sqrt(dx * dx + dy * dy + 1);
+      const i = rowC + x * 4;
+      o[i] = (-dx * inv * 0.5 + 0.5) * 255;
+      o[i + 1] = (dy * inv * 0.5 + 0.5) * 255;
+      o[i + 2] = (inv * 0.5 + 0.5) * 255;
+      o[i + 3] = 255;
     }
   }
   ctx.putImageData(img, 0, 0);

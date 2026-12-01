@@ -96,6 +96,10 @@ declare global {
   }
 }
 
+const SATIN_LUMA = "/assets/three/satin-luma.webp";
+// start fetching the satin as soon as the 3D code arrives, not when <Satin> renders
+useLoader.preload(THREE.TextureLoader, SATIN_LUMA);
+
 type Textures = {
   paper: ReturnType<typeof paperTextures>;
   lace: ReturnType<typeof laceTextures> | null;
@@ -103,6 +107,33 @@ type Textures = {
   card: ReturnType<typeof cardTexture>;
   petal: THREE.Texture | null;
 };
+
+/*
+ * The textures for the current theme and couple, built once and kept while
+ * the scene is mounted. React can render the scene more than once before it
+ * commits (the first mount suspends while the satin loads); without this the
+ * paper, seal and card would be drawn twice.
+ */
+let textureCache: { key: string; tx: Textures } | null = null;
+
+function texturesFor(theme: ResolvedTheme, words: EnvelopeWords): Textures {
+  const fonts = { display: fontFamily("display"), body: fontFamily("body") };
+  const key = JSON.stringify([theme, words, fonts]);
+  if (textureCache?.key === key) return textureCache.tx;
+  const tx: Textures = {
+    paper: paperTextures(theme.paper),
+    lace: theme.lace ? laceTextures() : null,
+    seal: sealTextures(words.initials, fonts.display),
+    card: cardTexture(theme.card, words, fonts),
+    petal: theme.props.petals ? petalTexture(theme.props.petals) : null,
+  };
+  textureCache = { key, tx };
+  return tx;
+}
+
+function forgetTextures(tx: Textures): void {
+  if (textureCache?.tx === tx) textureCache = null;
+}
 
 // the scene only re-renders when what it shows changes, not with the page's phase
 export default memo(EnvelopeCanvas);
@@ -140,7 +171,7 @@ function World({
   onReady,
   onSealTap,
 }: Omit<EnvelopeCanvasProps, "playing">) {
-  const { size, gl, scene, invalidate } = useThree();
+  const { size, gl, scene, camera, invalidate } = useThree();
   const d = useMemo(() => envelopeDims(G), [G]);
   const f = useMemo(() => framing(size, G, d, idleShift), [size, G, d, idleShift]);
   const rig = useRef<Rig>({ s: 1, fx: 0, fy: 0, oy: f.idleY, started: false });
@@ -198,18 +229,10 @@ function World({
   }, [gl, scene, invalidate]);
 
   // textures drawn for this theme and couple, with the page's real fonts
-  const tx = useMemo<Textures>(() => {
-    const fonts = { display: fontFamily("display"), body: fontFamily("body") };
-    return {
-      paper: paperTextures(theme.paper),
-      lace: theme.lace ? laceTextures() : null,
-      seal: sealTextures(words.initials, fonts.display),
-      card: cardTexture(theme.card, words, fonts),
-      petal: theme.props.petals ? petalTexture(theme.props.petals) : null,
-    };
-  }, [theme, words]);
+  const tx = useMemo<Textures>(() => texturesFor(theme, words), [theme, words]);
   useEffect(
     () => () => {
+      forgetTextures(tx);
       for (const v of Object.values(tx)) {
         if (!v) continue;
         if (v instanceof THREE.Texture) v.dispose();
@@ -272,15 +295,26 @@ function World({
     if (process.env.NODE_ENV !== "production") window.__e3d = { ...partsRef.current, gl, scene };
   });
 
-  // draw once everything has loaded, then tell the page
+  // Compile every shader up front (in parallel where the browser supports it),
+  // then draw, then tell the page. Without this the first visible frame
+  // compiled them all at once and froze the page.
   useEffect(() => {
-    invalidate();
-    let a = requestAnimationFrame(() => {
+    let cancelled = false;
+    let a = 0;
+    const frames = () => {
+      if (cancelled) return;
       invalidate();
-      a = requestAnimationFrame(() => onReady?.());
-    });
-    return () => cancelAnimationFrame(a);
-  }, [onReady, invalidate, f, tx]);
+      a = requestAnimationFrame(() => {
+        invalidate();
+        a = requestAnimationFrame(() => onReady?.());
+      });
+    };
+    gl.compileAsync(scene, camera).then(frames, frames);
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(a);
+    };
+  }, [onReady, invalidate, gl, scene, camera, f, tx]);
 
   return (
     <>
@@ -329,7 +363,7 @@ function World({
  * any satin colour keeps the same folds.
  */
 function Satin({ theme, f }: { theme: ResolvedTheme; f: Framing }) {
-  const luma = useLoader(THREE.TextureLoader, "/assets/three/satin-luma.webp");
+  const luma = useLoader(THREE.TextureLoader, SATIN_LUMA);
   const invalidate = useThree((s) => s.invalidate);
   const { w, h, x, y } = f.view;
   const uniforms = useMemo(

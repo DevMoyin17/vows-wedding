@@ -98,6 +98,12 @@ export function Scene01Entrance3D({
     [initials, first, second, dateShort],
   );
 
+  // fetch the 3D code straight away, alongside the fonts (it used to start
+  // only once the fonts were ready)
+  useEffect(() => {
+    if (webgl) void import("../three/envelope/EnvelopeCanvas");
+  }, [webgl]);
+
   // the card is printed with the site's fonts: wait for them
   const [fontsReady, setFontsReady] = useState(false);
   useEffect(() => {
@@ -302,7 +308,16 @@ export function Scene01Entrance3D({
       style={{ "--e3d-satin": theme.satin[1] } as CSSProperties}
     >
       <div ref={rootRef} className="env-stage">
-        <div className="e3d-stage" aria-hidden="true">
+        {/* tapping the envelope opens it too (the button below is the
+            keyboard and screen-reader way) */}
+        <div
+          className="e3d-stage"
+          aria-hidden="true"
+          data-tappable={(ready && phase === "idle") || undefined}
+          onClick={() => {
+            if (ready && phase === "idle") open();
+          }}
+        >
           {webgl && fontsReady && (
             <EnvelopeCanvas
               key={layoutKey}

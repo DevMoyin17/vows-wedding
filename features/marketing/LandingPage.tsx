@@ -1,19 +1,19 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Icon } from "./Icons";
 import {
   CONTACT_WHATSAPP,
-  experience,
   faqs,
-  features,
+  journey,
   navLinks,
   packages,
+  promises,
   steps,
   templates,
-  type Template,
 } from "./content";
 import { DEMO_SLUG } from "@/lib/site";
 
@@ -120,34 +120,29 @@ function MarketingNav() {
   );
 }
 
-function HeroInvitation() {
+const SCREENS = "/assets/marketing/screens";
+
+/** A phone frame around a real screen of a VOWS invitation. */
+function Phone({
+  src,
+  alt,
+  className = "",
+  preload = false,
+  sizes = "(min-width: 1000px) 260px, 46vw",
+}: {
+  src: string;
+  alt: string;
+  className?: string;
+  preload?: boolean;
+  sizes?: string;
+}) {
   return (
-    <a className="lp-hero-invite" href={INVITATION_BASE} aria-label="Open the live VOWS invitation">
-      <span className="lp-hero-invite__halo" aria-hidden="true" />
-      <span className="lp-hero-invite__ring" aria-hidden="true" />
-      <span className="lp-hero-invite__envelope" aria-hidden="true">
-        <span className="lp-hero-invite__flap" />
-        <span className="lp-hero-invite__body" />
-        <img className="lp-hero-invite__seal" src="/assets/marketing/seal-sj.png" alt="" />
-      </span>
-      <span className="lp-hero-invite__card">
-        <span className="lp-hero-invite__mono">
-          S <em>&amp;</em> J
-        </span>
-        <span className="lp-hero-invite__over">Together with their families</span>
-        <strong className="lp-hero-invite__names">
-          Simeon <em>&amp;</em> Janet
-        </strong>
-        <span className="lp-hero-invite__date">20 February 2027 · Ibadan</span>
-        <span className="lp-hero-invite__line" />
-        <span className="lp-hero-invite__cta">
-          Open invitation <Icon name="arrow" size={14} />
-        </span>
-      </span>
-      <span className="lp-hero-invite__caption">
-        The first VOWS invitation · Simeon &amp; Janet
-      </span>
-    </a>
+    <div className={`lp-phone${className ? ` ${className}` : ""}`}>
+      <span className="lp-phone__notch" aria-hidden="true" />
+      <div className="lp-phone__screen">
+        <Image src={src} alt={alt} width={390} height={844} sizes={sizes} preload={preload} />
+      </div>
+    </div>
   );
 }
 
@@ -158,33 +153,251 @@ function Hero() {
       <div className="lp-wrap lp-hero__inner">
         <div className="lp-hero__copy">
           <p className="lp-eyebrow">
-            <span className="lp-eyebrow__rule" aria-hidden="true" />
             Digital wedding invitations
           </p>
           <h1 id="vows-hero-title">
             Every love story deserves an <em>extraordinary</em> invitation.
           </h1>
           <p className="lp-lede">
-            VOWS turns your wedding into a cinematic digital experience — an invitation your guests
-            will remember, with every detail, photograph and reply in one beautiful link.
+            A wax seal in your initials, your story, your photographs and every reply, in one
+            beautiful link your guests will never forget.
           </p>
           <div className="lp-actions">
-            <Link className="lp-btn lp-btn--wine" href="/start">
-              Create your invitation <Icon name="arrow" size={17} />
+            <Link className="lp-btn lp-btn--wine" href="/#templates">
+              Choose your template <Icon name="arrow" size={17} />
             </Link>
             <a className="lp-btn lp-btn--outline" href={INVITATION_BASE}>
-              Open the live invitation
+              Open a live invitation
             </a>
           </div>
-          <p className="lp-hero__note">No apps for guests. One link for every detail.</p>
-          <div className="lp-hero__proof">
-            <span className="lp-hero__proof-dot" aria-hidden="true" />
-            <span>The first VOWS invitation · Simeon &amp; Janet</span>
+          <p className="lp-hero__note">From ₦10,000 · Ready in 3–5 days · No app for guests</p>
+        </div>
+
+        <div className="lp-hero__phones" aria-label="The three VOWS templates">
+          <Phone
+            className="lp-phone--back lp-phone--left"
+            src={`${SCREENS}/essential-opening.webp`}
+            alt="The Essential opening"
+            sizes="(min-width: 1000px) 230px, 34vw"
+          />
+          <Phone
+            className="lp-phone--back lp-phone--right"
+            src={`${SCREENS}/signature-opening.webp`}
+            alt="The Signature opening"
+            sizes="(min-width: 1000px) 230px, 34vw"
+          />
+          <Phone
+            className="lp-phone--front"
+            src={`${SCREENS}/luxe-opening.webp`}
+            alt="The Luxe 3D envelope"
+            preload
+            sizes="(min-width: 1000px) 280px, 44vw"
+          />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Promises() {
+  return (
+    <section className="lp-promises" aria-label="What every invitation includes">
+      <div className="lp-wrap lp-promises__grid">
+        {promises.map((p) => (
+          <div key={p.title} className="lp-promise">
+            <span className="lp-promise__icon">
+              <Icon name={p.icon} size={20} />
+            </span>
+            <div>
+              <p className="lp-promise__title">{p.title}</p>
+              <p className="lp-promise__copy">{p.copy}</p>
+            </div>
           </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Experience() {
+  return (
+    <section className="lp-section" id="experience" aria-labelledby="vows-experience-title">
+      <div className="lp-wrap">
+        <SectionHead
+          id="vows-experience-title"
+          kicker="The experience"
+          title={
+            <>
+              What your guests <em>see.</em>
+            </>
+          }
+          lede="Not a PDF and not a website. A short, beautiful film that ends with their reply."
+          align="center"
+        />
+        <ol className="lp-journey">
+          {journey.map((step, index) => (
+            <Reveal key={step.number} className="lp-journey__step" delay={index * 0.06}>
+              <Phone
+                src={step.screen}
+                alt={step.alt}
+                className="lp-phone--small"
+                sizes="(min-width: 1000px) 220px, 60vw"
+              />
+              <p className="lp-journey__number">{step.number}</p>
+              <h3>{step.title}</h3>
+              <p>{step.copy}</p>
+            </Reveal>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+function Templates() {
+  return (
+    <section
+      className="lp-section lp-section--paper"
+      id="templates"
+      aria-labelledby="vows-templates-title"
+    >
+      <div className="lp-wrap">
+        <SectionHead
+          id="vows-templates-title"
+          kicker="Templates & pricing"
+          title={
+            <>
+              Choose your template, then <em>message us.</em>
+            </>
+          }
+          lede="Three templates, three experiences. Each is a complete design with its own opening and features. Pay once, keep your invitation."
+          align="center"
+        />
+
+        <div className="lp-tiers">
+          {packages.map((pkg, index) => {
+            const t = templates.find((x) => x.slug === pkg.slug)!;
+            return (
+              <Reveal
+                key={pkg.slug}
+                className={`lp-tier lp-tier--${pkg.slug}${pkg.badge ? " lp-tier--featured" : ""}`}
+                delay={index * 0.06}
+              >
+                {pkg.badge && <span className="lp-tier__badge">{pkg.badge}</span>}
+                <a
+                  className="lp-tier__screens"
+                  href={t.demo}
+                  aria-label={`Open the ${pkg.name} demo`}
+                >
+                  <Phone
+                    src={`${SCREENS}/${pkg.slug}-opening.webp`}
+                    alt={`${pkg.name}: the opening`}
+                    className="lp-phone--tier lp-phone--tier-back"
+                    sizes="200px"
+                  />
+                  <Phone
+                    src={`${SCREENS}/${pkg.slug}-card.webp`}
+                    alt={`${pkg.name}: the invitation card`}
+                    className="lp-phone--tier lp-phone--tier-front"
+                    sizes="200px"
+                  />
+                </a>
+                <div className="lp-tier__head">
+                  <h3 className="lp-tier__name">{pkg.name}</h3>
+                  <p className="lp-tier__price">{pkg.price}</p>
+                  <p className="lp-tier__description">{pkg.description}</p>
+                </div>
+                <ul className="lp-tier__list">
+                  {pkg.features.map((feature) => (
+                    <li key={feature.text} className={feature.soon ? "is-soon" : undefined}>
+                      <Icon name="check" size={14} />
+                      <span>
+                        {feature.text}
+                        {feature.soon && <em className="lp-soon-tag">Coming soon</em>}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="lp-tier__actions">
+                  <Link
+                    className="lp-btn lp-btn--wine lp-tier__cta"
+                    href={`/start?package=${pkg.slug}`}
+                  >
+                    {pkg.cta}
+                  </Link>
+                  <a className="lp-link" href={t.demo}>
+                    Open the demo <Icon name="arrow" size={14} />
+                  </a>
+                </div>
+              </Reveal>
+            );
+          })}
         </div>
-        <div className="lp-hero__visual">
-          <HeroInvitation />
-        </div>
+
+        <Reveal className="lp-pricing-note">
+          <p>
+            Prices in Nigerian Naira. Custom domains and bespoke designs are available on request.
+          </p>
+          <a
+            className="lp-link"
+            href={`${CONTACT_WHATSAPP}?text=${encodeURIComponent("Hello VOWS, I'd like to ask about a custom invitation.")}`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Ask about a custom design <Icon name="arrow" size={15} />
+          </a>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+function FirstYes() {
+  return (
+    <section
+      className="lp-section lp-section--blush"
+      id="founding-invitation"
+      aria-labelledby="vows-first-title"
+    >
+      <div className="lp-wrap lp-first">
+        <Reveal className="lp-first__media">
+          <div className="lp-first__photo">
+            <Image
+              src="/assets/photos/prewedding-burgundy-traditional.jpg"
+              alt="Simeon and Janet in burgundy traditional wedding attire"
+              width={720}
+              height={790}
+              sizes="(min-width: 900px) 420px, 80vw"
+            />
+          </div>
+          <Phone
+            src={`${SCREENS}/luxe-card.webp`}
+            alt="Simeon and Janet's Luxe invitation"
+            className="lp-phone--small lp-first__phone"
+            sizes="200px"
+          />
+        </Reveal>
+        <Reveal className="lp-first__copy" delay={0.08}>
+          <p className="lp-kicker">The first yes</p>
+          <h2 className="lp-title" id="vows-first-title">
+            A real celebration, <em>built here first.</em>
+          </h2>
+          <p className="lp-first__names">Simeon &amp; Janet</p>
+          <p className="lp-first__place">Ibadan · 20 February 2027 · Luxe</p>
+          <p className="lp-lede">
+            The first VOWS invitation: a velvet envelope sealed in gold, their story, their
+            countdown and every reply in one link. Every VOWS invitation starts with a real story.
+            Yours is next.
+          </p>
+          <div className="lp-actions">
+            <a className="lp-btn lp-btn--wine" href={INVITATION_BASE}>
+              Open their invitation <Icon name="arrow" size={16} />
+            </a>
+            <Link className="lp-link" href="/start">
+              Start yours <Icon name="arrow" size={14} />
+            </Link>
+          </div>
+        </Reveal>
       </div>
     </section>
   );
@@ -215,183 +428,6 @@ function SectionHead({
       </h2>
       {lede && <p className="lp-lede">{lede}</p>}
     </Reveal>
-  );
-}
-
-function ExperienceVisual({ type, index }: { type: string; index: number }) {
-  if (type === "envelope") {
-    return (
-      <div className="lp-exp-visual lp-exp-visual--envelope" aria-hidden="true">
-        <span className="lp-mini-envelope">
-          <span className="lp-mini-envelope__flap" />
-          <span className="lp-mini-envelope__seal" />
-        </span>
-      </div>
-    );
-  }
-  if (type === "monogram") {
-    return (
-      <div className="lp-exp-visual lp-exp-visual--monogram" aria-hidden="true">
-        <span>S</span>
-        <em>&amp;</em>
-        <span>J</span>
-      </div>
-    );
-  }
-  if (type === "countdown") {
-    return (
-      <div className="lp-exp-visual lp-exp-visual--countdown" aria-hidden="true">
-        {[
-          ["88", "days"],
-          ["06", "hours"],
-          ["24", "min"],
-          ["12", "sec"],
-        ].map(([value, label]) => (
-          <span key={label}>
-            <strong>{value}</strong>
-            <small>{label}</small>
-          </span>
-        ))}
-      </div>
-    );
-  }
-  return (
-    <div
-      className={`lp-exp-visual lp-exp-visual--gallery lp-exp-visual--gallery-${index}`}
-      aria-hidden="true"
-    >
-      {["#5b1f2d", "#c6a466", "#743c4b", "#1f1b18"].map((colour, i) => (
-        <span key={colour} style={{ background: colour }} />
-      ))}
-    </div>
-  );
-}
-
-function Experience() {
-  return (
-    <section
-      className="lp-section lp-section--plum"
-      id="experience"
-      aria-labelledby="vows-experience-title"
-    >
-      <div className="lp-wrap">
-        <SectionHead
-          id="vows-experience-title"
-          kicker="The experience"
-          title={
-            <>
-              Four moments your guests will <em>remember.</em>
-            </>
-          }
-          lede="A VOWS invitation unfolds in four scenes, from the first tap to the reply. It feels like a short film, not a web page."
-          light
-        />
-
-        <div className="lp-exp-grid">
-          {experience.map((item, index) => (
-            <Reveal key={item.title} className="lp-exp-card" delay={index * 0.06}>
-              <div className="lp-exp-card__top">
-                <span>{item.number}</span>
-                <p>{item.title}</p>
-              </div>
-              <ExperienceVisual type={item.visual} index={index} />
-              <p className="lp-exp-card__copy">{item.copy}</p>
-            </Reveal>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function TemplateCover({ template }: { template: Template }) {
-  const [one, two, three] = template.palette;
-  const isLight = template.slug === "minimalist-elegance";
-  const isRomantic = template.slug === "romantic-garden";
-  return (
-    <div
-      className={`lp-cover lp-cover--${template.slug}`}
-      style={{
-        background: one,
-        color: isLight ? two : isRomantic ? two : three,
-      }}
-    >
-      {template.floral && (
-        <img
-          className="lp-cover__floral"
-          src="/assets/heirloom/floral-tl.webp"
-          alt=""
-          aria-hidden="true"
-        />
-      )}
-      <div className="lp-cover__grain" aria-hidden="true" />
-      <div className="lp-cover__card">
-        <span className="lp-cover__mono">
-          S <em>&amp;</em> J
-        </span>
-        <span className="lp-cover__rule" />
-        <span className="lp-cover__names">
-          Simeon <em>&amp;</em> Janet
-        </span>
-        <span className="lp-cover__date">20 · 02 · 2027</span>
-      </div>
-      {template.status === "live" ? (
-        <span className="lp-cover__badge lp-cover__badge--live">Live</span>
-      ) : (
-        <span className="lp-cover__badge">Coming soon</span>
-      )}
-    </div>
-  );
-}
-
-function Templates() {
-  return (
-    <section className="lp-section" id="templates" aria-labelledby="vows-templates-title">
-      <div className="lp-wrap">
-        <SectionHead
-          id="vows-templates-title"
-          kicker="Invitation designs"
-          title={
-            <>
-              Pick the <em>mood</em> of your day.
-            </>
-          }
-          lede="Each design is a complete invitation with its own type, colour and motion. Open one up before you choose."
-        />
-
-        <div className="lp-templates-grid">
-          {templates.map((template, index) => (
-            <Reveal
-              key={template.slug}
-              className={`lp-template${template.status === "live" ? " lp-template--live" : ""}`}
-              delay={index * 0.04}
-            >
-              <TemplateCover template={template} />
-              <div className="lp-template__body">
-                <p className="lp-template__style">{template.style}</p>
-                <h3>{template.name}</h3>
-                <div className="lp-template__footer">
-                  <div className="lp-palette" aria-label={`${template.name} colour palette`}>
-                    {template.palette.map((colour) => (
-                      <span key={colour} style={{ background: colour }} />
-                    ))}
-                  </div>
-                  {template.status === "live" ? (
-                    <a className="lp-template__link" href={INVITATION_BASE}>
-                      Live preview <Icon name="arrow" size={14} />
-                    </a>
-                  ) : (
-                    <a className="lp-template__link" href={`/start?template=${template.slug}`}>
-                      Join the waitlist <Icon name="arrow" size={14} />
-                    </a>
-                  )}
-                </div>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </div>
-    </section>
   );
 }
 
@@ -430,243 +466,6 @@ function HowItWorks() {
           <a className="lp-link lp-link--light" href={INVITATION_BASE}>
             Open a real VOWS invitation <Icon name="arrow" size={15} />
           </a>
-        </Reveal>
-      </div>
-    </section>
-  );
-}
-
-function Features() {
-  return (
-    <section className="lp-section" id="features" aria-labelledby="vows-features-title">
-      <div className="lp-wrap lp-features">
-        <Reveal className="lp-features__intro">
-          <p className="lp-kicker">What&apos;s included</p>
-          <h2 className="lp-title" id="vows-features-title">
-            Everything an invitation <em>needs to do.</em>
-          </h2>
-          <p className="lp-lede">
-            One link, one guest list, one place for every detail. VOWS takes the scattered pieces of
-            a wedding and makes them feel effortless.
-          </p>
-        </Reveal>
-
-        <div className="lp-feature-list">
-          {features.map((feature, index) => (
-            <Reveal key={feature.title} className="lp-feature-row" delay={index * 0.035}>
-              <h3>{feature.title}</h3>
-              <p>{feature.copy}</p>
-            </Reveal>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function PreviewPhone() {
-  return (
-    <div className="lp-phone">
-      <div className="lp-phone__screen">
-        <div className="lp-phone__top">
-          <span className="lp-phone__mono">S &amp; J</span>
-          <span className="lp-phone__topline">20 · 02 · 27</span>
-        </div>
-        <p className="lp-phone__over">You are invited to the wedding of</p>
-        <p className="lp-phone__names">
-          Simeon <em>&amp;</em> Janet
-        </p>
-        <p className="lp-phone__date">Saturday, 20 February 2027 · Ibadan</p>
-        <div className="lp-phone__count">
-          {[
-            ["88", "days"],
-            ["06", "hrs"],
-            ["24", "min"],
-            ["12", "sec"],
-          ].map(([value, label]) => (
-            <span key={label}>
-              <strong>{value}</strong>
-              <small>{label}</small>
-            </span>
-          ))}
-        </div>
-        <div className="lp-phone__card">
-          <span className="lp-phone__card-top">Together with their families</span>
-          <span className="lp-phone__card-names">Simeon &amp; Janet</span>
-          <span className="lp-phone__card-date">20 February 2027</span>
-        </div>
-        <span className="lp-phone__open">
-          Open invitation <Icon name="arrow" size={12} />
-        </span>
-      </div>
-      <span className="lp-phone__price">
-        <span>Signature</span>
-        <strong>₦45,000</strong>
-      </span>
-      <span className="lp-phone__notch" aria-hidden="true" />
-    </div>
-  );
-}
-
-function LivePreview() {
-  return (
-    <section
-      className="lp-section lp-section--plum"
-      id="live-preview"
-      aria-labelledby="vows-preview-title"
-    >
-      <div className="lp-wrap lp-preview">
-        <Reveal className="lp-preview__copy">
-          <p className="lp-kicker lp-kicker--light">Live invitation preview</p>
-          <h2 className="lp-title lp-title--light" id="vows-preview-title">
-            Open one before you <em>build yours.</em>
-          </h2>
-          <p className="lp-lede lp-lede--light">
-            The best way to understand VOWS is to step inside one. This is the real invitation built
-            for Simeon &amp; Janet — open the envelope, hear the music and walk through every
-            chapter.
-          </p>
-          <div className="lp-actions">
-            <a className="lp-btn lp-btn--gold" href={INVITATION_BASE}>
-              Open the live invitation <Icon name="arrow" size={17} />
-            </a>
-            <Link className="lp-btn lp-btn--light-outline" href="/start">
-              Explore the template
-            </Link>
-          </div>
-          <p className="lp-hero__note lp-hero__note--light">Free to explore. No account needed.</p>
-        </Reveal>
-
-        <Reveal className="lp-preview__visual" delay={0.06}>
-          <span className="lp-preview__glow" aria-hidden="true" />
-          <a
-            className="lp-phone-link"
-            href={INVITATION_BASE}
-            aria-label="Open the live VOWS invitation"
-          >
-            <PreviewPhone />
-          </a>
-          <span className="lp-preview__note">
-            <span className="lp-preview__dot" />A live VOWS invitation
-          </span>
-        </Reveal>
-      </div>
-    </section>
-  );
-}
-
-function Pricing() {
-  return (
-    <section className="lp-section" id="pricing" aria-labelledby="vows-pricing-title">
-      <div className="lp-wrap">
-        <SectionHead
-          id="vows-pricing-title"
-          kicker="Pricing"
-          title={
-            <>
-              Choose your template, then <em>message us.</em>
-            </>
-          }
-          lede="Each template is a complete design with its own features. Pick one, send us your details on WhatsApp, and pay once to keep your invitation."
-          align="center"
-        />
-
-        <div className="lp-pricing-grid">
-          {packages.map((pkg, index) => (
-            <Reveal
-              key={pkg.slug}
-              className={`lp-price-card${pkg.slug === "signature" ? " lp-price-card--featured" : ""}`}
-              delay={index * 0.05}
-            >
-              {pkg.badge && <span className="lp-price-card__badge">{pkg.badge}</span>}
-              <p className="lp-price-card__name">{pkg.name}</p>
-              <p className="lp-price-card__price">{pkg.price}</p>
-              <p className="lp-price-card__description">{pkg.description}</p>
-              <ul className="lp-price-card__list">
-                {pkg.features.map((feature) => (
-                  <li key={feature.text} className={feature.soon ? "is-soon" : undefined}>
-                    <Icon name="check" size={14} />
-                    <span>
-                      {feature.text}
-                      {feature.soon && <em className="lp-soon-tag">Coming soon</em>}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              <a
-                className="lp-btn lp-btn--gold lp-price-card__cta"
-                href={`/start?package=${pkg.slug}`}
-              >
-                {pkg.cta}
-              </a>
-            </Reveal>
-          ))}
-        </div>
-
-        <Reveal className="lp-pricing-note">
-          <p>
-            Prices are in Nigerian Naira. Custom domains and bespoke designs are available
-            separately.
-          </p>
-          <a
-            className="lp-link"
-            href={`${CONTACT_WHATSAPP}?text=${encodeURIComponent("Hello VOWS, I'd like to ask about a custom invitation.")}`}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Ask about a custom design <Icon name="arrow" size={15} />
-          </a>
-        </Reveal>
-      </div>
-    </section>
-  );
-}
-
-function FirstYes() {
-  return (
-    <section
-      className="lp-section lp-section--blush"
-      id="founding-invitation"
-      aria-labelledby="vows-first-title"
-    >
-      <div className="lp-wrap">
-        <SectionHead
-          id="vows-first-title"
-          kicker="The first yes"
-          title={
-            <>
-              A real celebration, <em>built here first.</em>
-            </>
-          }
-          align="center"
-        />
-
-        <Reveal className="lp-first">
-          <div className="lp-first__photo">
-            <img
-              src="/assets/photos/prewedding-burgundy-traditional.jpg"
-              alt="Simeon and Janet in burgundy traditional wedding attire"
-              loading="lazy"
-            />
-            <span className="lp-first__stamp">The founding invitation</span>
-          </div>
-          <div className="lp-first__copy">
-            <p className="lp-first__names">Simeon &amp; Janet</p>
-            <p className="lp-first__place">Ibadan · 20 February 2027</p>
-            <p className="lp-first__story">
-              The first VOWS invitation — the envelope, the story, the countdown and every reply in
-              one beautiful link. Every VOWS invitation starts with a real story. Yours is next.
-            </p>
-            <a className="lp-link" href={INVITATION_BASE}>
-              View their invitation <Icon name="arrow" size={15} />
-            </a>
-          </div>
-          <div className="lp-first__cta">
-            <p>Your names could be next.</p>
-            <Link className="lp-btn lp-btn--wine" href="/start">
-              Create yours <Icon name="arrow" size={16} />
-            </Link>
-          </div>
         </Reveal>
       </div>
     </section>
@@ -755,7 +554,6 @@ function MarketingFooter() {
           <p>Explore</p>
           <Link href="/#experience">Experience</Link>
           <Link href="/#templates">Templates</Link>
-          <Link href="/#pricing">Pricing</Link>
           <a href={INVITATION_BASE}>Live invitation</a>
         </div>
         <div className="lp-footer__col">
@@ -772,7 +570,6 @@ function MarketingFooter() {
       </div>
       <div className="lp-wrap lp-footer__bottom">
         <span>© VOWS. Made for modern love.</span>
-        <span>Ibadan · Nigeria</span>
       </div>
     </footer>
   );
@@ -785,13 +582,11 @@ export function LandingPage() {
       <MarketingNav />
       <main>
         <Hero />
+        <Promises />
         <Experience />
         <Templates />
-        <HowItWorks />
-        <Features />
-        <LivePreview />
-        <Pricing />
         <FirstYes />
+        <HowItWorks />
         <Faq />
         <FinalCta />
       </main>

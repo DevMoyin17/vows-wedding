@@ -1,83 +1,86 @@
 export const navLinks = [
-  { label: "Experience", href: "/#experience" },
-  { label: "Templates", href: "/#templates" },
+  { label: "The experience", href: "/#experience" },
+  { label: "Templates & pricing", href: "/#templates" },
   { label: "How it works", href: "/#how-it-works" },
-  { label: "Pricing", href: "/#pricing" },
   { label: "FAQ", href: "/#faq" },
 ];
 
-export const experience = [
+/** The short promises under the hero. */
+export const promises = [
+  { icon: "users", title: "No app, no sign-up", copy: "Guests open one link in their browser." },
+  {
+    icon: "envelope",
+    title: "One link for everything",
+    copy: "Every event, time, venue and photo.",
+  },
+  { icon: "heart", title: "RSVP in a tap", copy: "Every reply saved for you." },
+  { icon: "image", title: "A beautiful preview", copy: "Your names and photo on WhatsApp." },
+];
+
+/** What a guest sees, in the order they see it (real screens). */
+export const journey = [
   {
     number: "01",
-    title: "The envelope",
-    copy: "Your guests receive a link, not a PDF. The first tap opens a lace envelope, breaks a wax seal and reveals the invitation.",
-    visual: "envelope",
+    title: "The opening",
+    copy: "Your guests tap the link and break a wax seal pressed with your initials. On Luxe, a 3D velvet envelope opens.",
+    screen: "/assets/marketing/screens/luxe-opening.webp",
+    alt: "The Luxe opening: a wine velvet envelope with a gold wax seal",
   },
   {
     number: "02",
-    title: "The reveal",
-    copy: "Names, families and the first portrait arrive as one cinematic card — designed to feel like your wedding, not a template.",
-    visual: "monogram",
+    title: "The invitation",
+    copy: "Your names, your families and your portrait, on one card that feels like your wedding.",
+    screen: "/assets/marketing/screens/signature-card.webp",
+    alt: "The Signature invitation card with the couple's portrait",
   },
   {
     number: "03",
-    title: "The countdown",
-    copy: "A live countdown keeps the date close, with one-tap calendar downloads for every ceremony.",
-    visual: "countdown",
+    title: "The day",
+    copy: "A live countdown, your story, and every ceremony on a timeline with directions and calendar.",
+    screen: "/assets/marketing/screens/signature-countdown.webp",
+    alt: "A live countdown over the couple's photograph",
   },
   {
     number: "04",
-    title: "The gallery",
-    copy: "A moving gallery of your favourite photographs, with music and a lightbox for the moments guests want to linger on.",
-    visual: "gallery",
+    title: "The reply",
+    copy: "Guests RSVP in seconds from their phone. You always know who is coming and how many seats.",
+    screen: "/assets/marketing/screens/signature-rsvp.webp",
+    alt: "The RSVP card",
   },
 ];
 
+/** The three templates; each one is a tier (see `packages`). */
 export type Template = {
-  slug: string;
+  slug: "essential" | "signature" | "luxe";
   name: string;
-  style: string;
-  status: "live" | "soon";
+  price: string;
+  /** [background, ink, accent] for the cover */
   palette: [string, string, string];
-  floral?: boolean;
+  /** A live demo of the template. */
+  demo: string;
 };
 
 export const templates: Template[] = [
   {
-    slug: "modern-royalty",
-    name: "Modern Royalty",
-    style: "Cinematic luxury",
-    status: "soon",
-    palette: ["#171827", "#c6a466", "#f7f1e7"],
+    slug: "essential",
+    name: "Essential",
+    price: "₦10,000",
+    palette: ["#f5f2eb", "#1f1e1b", "#7f927a"],
+    demo: "/i/demo-essential",
   },
   {
-    slug: "minimalist-elegance",
-    name: "Minimalist Elegance",
-    style: "Clean and sophisticated",
-    status: "soon",
-    palette: ["#fbf7ef", "#241016", "#c6a466"],
+    slug: "signature",
+    name: "Signature",
+    price: "₦20,000",
+    palette: ["#f6efe4", "#a9542b", "#b8935a"],
+    demo: "/i/demo-signature",
   },
   {
-    slug: "romantic-garden",
-    name: "Romantic Garden",
-    style: "Floral and romantic",
-    status: "soon",
-    palette: ["#f3dedf", "#8f4b5b", "#fbf7ef"],
-    floral: true,
-  },
-  {
-    slug: "traditional-luxury",
-    name: "Traditional Luxury",
-    style: "Rich cultural elegance",
-    status: "live",
-    palette: ["#3d101f", "#c6a466", "#f7f1e7"],
-  },
-  {
-    slug: "timeless-romance",
-    name: "Timeless Romance",
-    style: "Classic wedding aesthetic",
-    status: "soon",
-    palette: ["#3c4a3a", "#e5d7bb", "#f7f1e7"],
+    slug: "luxe",
+    name: "Luxe",
+    price: "₦35,000",
+    palette: ["#2a0b14", "#f5eedd", "#c9a961"],
+    demo: "/i/demo-luxe",
   },
 ];
 
@@ -104,28 +107,6 @@ export const steps = [
   },
 ];
 
-export const features = [
-  {
-    title: "Interactive digital invitations",
-    copy: "An animated envelope, names, story and photographs in one link.",
-  },
-  { title: "RSVP management", copy: "Know who is coming, how many seats and what they said." },
-  {
-    title: "Guest list management",
-    copy: "Import, group and manage your guest list from one place.",
-  },
-  { title: "Wedding countdown", copy: "A live countdown with calendar downloads for every event." },
-  {
-    title: "Event details and directions",
-    copy: "Times, addresses and one-tap directions for every ceremony.",
-  },
-  { title: "Photo galleries", copy: "A moving gallery of your favourite photographs." },
-  {
-    title: "Music and animations",
-    copy: "Your song and cinematic motion for the moments that matter.",
-  },
-];
-
 /**
  * The three templates are the three tiers. Each feature line is concrete;
  * `soon` marks lines that need the couple dashboard (phase 3) and are shown
@@ -147,7 +128,7 @@ export const packages: Package[] = [
   {
     slug: "essential",
     name: "Essential",
-    price: "₦25,000",
+    price: "₦10,000",
     description: "A beautiful invitation with everything your guests need.",
     features: [
       { text: "The Essential template design" },
@@ -165,7 +146,7 @@ export const packages: Package[] = [
   {
     slug: "signature",
     name: "Signature",
-    price: "₦45,000",
+    price: "₦20,000",
     description: "Your full story, told beautifully.",
     badge: "Most popular",
     features: [
@@ -184,7 +165,7 @@ export const packages: Package[] = [
   {
     slug: "luxe",
     name: "Luxe",
-    price: "₦75,000",
+    price: "₦35,000",
     description: "The complete cinematic experience.",
     features: [
       { text: "Everything in Signature" },

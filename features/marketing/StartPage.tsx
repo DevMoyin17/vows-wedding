@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState, type ChangeEvent, type FormEvent } from "react";
-import { CONTACT_WHATSAPP, packages, templates } from "./content";
+import { CONTACT_WHATSAPP, templates } from "./content";
 import { Icon } from "./Icons";
 
 const initialValue = (
@@ -11,9 +11,9 @@ const initialValue = (
   fallback: string,
 ): string => (allowed.some((item) => item.slug === value) ? (value as string) : fallback);
 
-type Field = "name" | "email" | "phone" | "date" | "template" | "package" | "note";
+type Field = "name" | "email" | "phone" | "date" | "template" | "note";
 
-/** `initialTemplate` / `initialPackage` come from ?template= and ?package= (read on the server). */
+/** ?template= or ?package= (read on the server) preselects the template; they are the same choice. */
 export function StartPage({
   initialTemplate,
   initialPackage,
@@ -26,15 +26,13 @@ export function StartPage({
     email: "",
     phone: "",
     date: "",
-    template: initialValue(initialTemplate, templates, "traditional-luxury"),
-    package: initialValue(initialPackage, packages, "signature"),
+    template: initialValue(initialPackage ?? initialTemplate, templates, "signature"),
     note: "",
   });
   const [sent, setSent] = useState(false);
 
-  const selectedPackage = packages.find((pkg) => pkg.slug === form.package) ?? packages[1]!;
   const selectedTemplate =
-    templates.find((template) => template.slug === form.template) ?? templates[0]!;
+    templates.find((template) => template.slug === form.template) ?? templates[1]!;
 
   const whatsappLink = useMemo(() => {
     const lines = [
@@ -44,12 +42,11 @@ export function StartPage({
       `Email: ${form.email || "—"}`,
       `Phone: ${form.phone || "—"}`,
       `Wedding date: ${form.date || "not decided yet"}`,
-      `Template: ${selectedTemplate.name}`,
-      `Package: ${selectedPackage.name} (${selectedPackage.price})`,
+      `Template: ${selectedTemplate.name} · ${selectedTemplate.price}`,
       form.note ? `Note: ${form.note}` : "",
     ].filter(Boolean);
     return `${CONTACT_WHATSAPP}?text=${encodeURIComponent(lines.join("\n"))}`;
-  }, [form, selectedPackage, selectedTemplate]);
+  }, [form, selectedTemplate]);
 
   const update =
     (key: Field) =>
@@ -184,37 +181,20 @@ export function StartPage({
                   onChange={update("date")}
                 />
               </div>
-              <div className="mkt-field-row">
-                <div className="mkt-field">
-                  <label htmlFor="start-template">Design</label>
-                  <select
-                    id="start-template"
-                    name="template"
-                    value={form.template}
-                    onChange={update("template")}
-                  >
-                    {templates.map((template) => (
-                      <option key={template.slug} value={template.slug}>
-                        {template.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="mkt-field">
-                  <label htmlFor="start-package">Package</label>
-                  <select
-                    id="start-package"
-                    name="package"
-                    value={form.package}
-                    onChange={update("package")}
-                  >
-                    {packages.map((pkg) => (
-                      <option key={pkg.slug} value={pkg.slug}>
-                        {pkg.name} · {pkg.price}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+              <div className="mkt-field">
+                <label htmlFor="start-template">Template</label>
+                <select
+                  id="start-template"
+                  name="template"
+                  value={form.template}
+                  onChange={update("template")}
+                >
+                  {templates.map((template) => (
+                    <option key={template.slug} value={template.slug}>
+                      {template.name} · {template.price}
+                    </option>
+                  ))}
+                </select>
               </div>
               <div className="mkt-field">
                 <label htmlFor="start-note">

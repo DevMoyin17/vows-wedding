@@ -10,9 +10,18 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  images: {
+    qualities: [75],
+    formats: ["image/avif", "image/webp"],
+    localPatterns: [{ pathname: "/assets/**" }],
+  },
   turbopack: {
     rules: {
+      // Only stylesheets that import Tailwind (the dashboards) go through its
+      // loader. Guest and marketing CSS is plain CSS: it skips the extra Node
+      // worker entirely, which also keeps the invitation fast to compile.
       "*.css": {
+        condition: { content: /@import\s+["']tailwindcss["']/ },
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",
       },

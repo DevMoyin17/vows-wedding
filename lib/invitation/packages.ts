@@ -14,8 +14,6 @@ export type Features = {
   music: boolean;
   /** Personal guest links (?g=token) with names and seat limits. */
   personalLinks: boolean;
-  /** The 3D envelope entrance ("advanced cinematic animations"). */
-  cinematicEntrance: boolean;
 };
 
 export const PACKAGE_FEATURES: Record<PackageSlug, Features> = {
@@ -24,21 +22,18 @@ export const PACKAGE_FEATURES: Record<PackageSlug, Features> = {
     gallery: false,
     music: false,
     personalLinks: false,
-    cinematicEntrance: false,
   },
   signature: {
     story: true,
     gallery: true,
     music: true,
     personalLinks: false,
-    cinematicEntrance: false,
   },
   luxe: {
     story: true,
     gallery: true,
     music: true,
     personalLinks: true,
-    cinematicEntrance: true,
   },
 };
 

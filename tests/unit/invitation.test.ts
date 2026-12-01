@@ -143,7 +143,7 @@ describe("invitation view", () => {
   it("resolves template and package features", () => {
     const v = view();
     expect(v.template.pageClass).toBe("invitation-emerald");
-    expect(v.features.cinematicEntrance).toBe(true);
+    expect(v.features.personalLinks).toBe(true);
     expect(view({ package: "essential" }).features.gallery).toBe(false);
   });
 

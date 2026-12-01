@@ -95,7 +95,7 @@ routes load only their own CSS, so the invitation's look cannot drift. Screensho
 - Port scenes, components, `three/` and the `tokens` / `base` / `scenes` / `invitation-emerald`
   CSS to TSX with typed props.
 - Invitation data is passed from the server page; no global `wedding` import.
-- 3D envelope is client-only with the same fallbacks (WebGL2, 2.5 s readiness timeout, `?classic`).
+- 3D envelope is client-only and is the only opening (the image-based envelope and its fallback were retired). Devices without WebGL2 get the same entrance page without the envelope; the button opens the invitation directly.
 - Section URLs via `[[...section]]`; the existing scroll-spy / history behaviour runs inside the
   client component.
 - Photos use `next/image` (replaces the photo manifest and fixes the local `srcSet` bug).
@@ -125,7 +125,7 @@ Port landing, `/start`, privacy and terms with their current CSS. Live-invitatio
 
 - ESLint, Prettier, strict TypeScript.
 - Vitest: schema, phone normalisation, date formatting, routes, package features.
-- Playwright: envelope (3D + classic), section navigation, personal RSVP, shared RSVP, not-found,
+- Playwright: 3D envelope, section navigation, personal RSVP, shared RSVP, not-found,
   screenshot comparison with the current site.
 - CI: lint → typecheck → unit → build → e2e against staging.
 

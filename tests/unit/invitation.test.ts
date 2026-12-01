@@ -215,3 +215,61 @@ describe("calendar file", () => {
     }
   });
 });
+
+describe("tiers", () => {
+  it("Essential keeps to the essentials", () => {
+    expect(featuresFor("essential")).toEqual({
+      story: false,
+      gallery: false,
+      music: false,
+      directions: false,
+      dressCode: false,
+      customMessages: false,
+      cinematicEntrance: false,
+      personalLinks: false,
+    });
+  });
+
+  it("Signature adds the story, gallery, music, directions, dress code and messages", () => {
+    expect(featuresFor("signature")).toMatchObject({
+      story: true,
+      gallery: true,
+      music: true,
+      directions: true,
+      dressCode: true,
+      customMessages: true,
+      cinematicEntrance: false,
+      personalLinks: false,
+    });
+  });
+
+  it("only Luxe has the 3D envelope and personal guest links", () => {
+    expect(featuresFor("luxe")).toMatchObject({ cinematicEntrance: true, personalLinks: true });
+  });
+});
+
+describe("messages", () => {
+  const withMessages = () => {
+    const content = structuredClone(seed.content);
+    content.messages = { welcome: "Come celebrate with us", thankYou: "With all our love" };
+    return content;
+  };
+
+  it("uses the couple's own wording on Signature and Luxe", () => {
+    const v = view({ package: "signature", content: withMessages() });
+    expect(v.messages).toEqual({
+      welcome: "Come celebrate with us",
+      thankYou: "With all our love",
+    });
+  });
+
+  it("falls back to the default wording on Essential", () => {
+    const v = view({ package: "essential", content: withMessages() });
+    expect(v.messages.welcome).toBe("An invitation awaits you");
+    expect(v.messages.thankYou).toMatch(/Thank you for celebrating with us/);
+  });
+
+  it("uses the defaults when no wording is given", () => {
+    expect(view({ package: "luxe" }).messages.welcome).toBe("An invitation awaits you");
+  });
+});

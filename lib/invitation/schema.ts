@@ -110,6 +110,15 @@ export const invitationContentSchema = z
     dressCode: dressCodeSchema.optional(),
     gallery: z.array(galleryItemSchema).max(40).default([]),
     music: z.object({ label: text(40), src: z.string().min(1) }).optional(),
+    /** The couple's own wording (Signature and Luxe); defaults are used otherwise. */
+    messages: z
+      .object({
+        /** Under the names on the opening page, e.g. "An invitation awaits you". */
+        welcome: optionalText(80),
+        /** The closing card's thank-you note. */
+        thankYou: optionalText(300),
+      })
+      .optional(),
     contact: z
       .object({
         /** E.164 number the guest can message, e.g. +2349035517399. */

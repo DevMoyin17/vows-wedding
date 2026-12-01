@@ -55,7 +55,14 @@ export type InvitationView = {
     sharedSeatCap: number;
   };
   events: (InvitationEvent & { time: string })[];
+  /** Wording shown to guests: the couple's own on Signature/Luxe, else the defaults. */
+  messages: { welcome: string; thankYou: string };
   updatedAt: string;
+};
+
+export const DEFAULT_MESSAGES = {
+  welcome: "An invitation awaits you",
+  thankYou: "Thank you for celebrating with us. Your presence is the finest gift.",
 };
 
 export type InvitationViewResult =
@@ -76,6 +83,7 @@ export function buildInvitationView(raw: unknown): InvitationViewResult {
   const content = parsed.data;
   const tz = content.timeZone;
   const { first, second } = content.couple;
+  const features = featuresFor(r.package);
 
   return {
     ok: true,
@@ -83,7 +91,7 @@ export function buildInvitationView(raw: unknown): InvitationViewResult {
       slug: r.slug,
       package: r.package,
       template: templateFor(r.template),
-      features: featuresFor(r.package),
+      features,
       content,
       couple: {
         first,
@@ -105,6 +113,11 @@ export function buildInvitationView(raw: unknown): InvitationViewResult {
         sharedSeatCap: r.sharedSeatCap,
       },
       events: content.events.map((e) => ({ ...e, time: formatTime(e.start, tz) })),
+      messages: {
+        welcome: (features.customMessages && content.messages?.welcome) || DEFAULT_MESSAGES.welcome,
+        thankYou:
+          (features.customMessages && content.messages?.thankYou) || DEFAULT_MESSAGES.thankYou,
+      },
       updatedAt: r.updatedAt,
     },
   };

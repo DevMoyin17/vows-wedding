@@ -348,7 +348,7 @@ export function Scene01Entrance3D({
         </div>
 
         <div className="scene-entrance__cta">
-          <p className="scene-entrance__prompt">An invitation awaits you</p>
+          <p className="scene-entrance__prompt">{view.messages.welcome}</p>
           {phase === "idle" && (
             <motion.button
               type="button"

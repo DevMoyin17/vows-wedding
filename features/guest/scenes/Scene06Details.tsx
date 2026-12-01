@@ -38,7 +38,7 @@ export function Scene06Details() {
   const { view } = useInvitation();
   const reduced = useReducedMotion();
   const child = reduced ? reducedChild : riseChild;
-  const dress = view.content.dressCode;
+  const dress = view.features.dressCode ? view.content.dressCode : undefined;
   const paletteLabel = dress?.palette.length
     ? `Colour palette: ${dress.palette.map((c) => c.name.toLowerCase()).join(" and ")}`
     : undefined;
@@ -80,14 +80,16 @@ export function Scene06Details() {
               <h2>{e.venue}</h2>
               <p className="venue-card__meta">{e.address}</p>
               <div className="venue-card__actions">
-                <a
-                  className="vbtn vbtn--ink"
-                  href={directionsUrl(e)}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Directions
-                </a>
+                {view.features.directions && (
+                  <a
+                    className="vbtn vbtn--ink"
+                    href={directionsUrl(e)}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Directions
+                  </a>
+                )}
                 <button
                   type="button"
                   className="vbtn vbtn--white"

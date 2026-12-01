@@ -104,8 +104,13 @@ function Experience({ initialScene }: { initialScene: SceneNumber }) {
       }
     }
 
+    // the 3D envelope is a Luxe feature; other tiers get the plain opening
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time browser-only boot decision
-    setBoot({ initial, pendingTarget, webgl: supportsWebGL2() });
+    setBoot({
+      initial,
+      pendingTarget,
+      webgl: view.features.cinematicEntrance && supportsWebGL2(),
+    });
   }, [base, initialScene, sections]);
 
   if (!boot) return <main className="opening-page" />;

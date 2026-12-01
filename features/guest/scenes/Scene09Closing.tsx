@@ -45,9 +45,7 @@ export function Scene09Closing({
           With gratitude
         </motion.p>
         <motion.p className="thanks-card__line" variants={child}>
-          Thank you for celebrating with us.
-          <br />
-          Your presence is the finest gift.
+          {view.messages.thankYou}
         </motion.p>
         <motion.span className="thanks-card__rule" variants={child} aria-hidden="true" />
         <motion.h1 className="thanks-card__names" variants={child}>

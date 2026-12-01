@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+/* VOWS brand tokens for the admin and couple dashboards. */
+@theme {
+  --color-cream: #f8f1e7;
+  --color-paper: #fffaf1;
+  --color-ink: #241016;
+  --color-plum: #2f0e1d;
+  --color-plum-2: #3b1426;
+  --color-wine: #a3263e;
+  --color-wine-dark: #8a1c31;
+  --color-gold: #c7a56a;
+  --color-gold-soft: #e6d0a7;
+  --color-blush: #f1dfdc;
+  --color-muted: #75665f;
+
+  --font-sans: var(--font-dm-sans), system-ui, sans-serif;
+  --font-display: var(--font-cormorant), Georgia, serif;
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-ink);
+}

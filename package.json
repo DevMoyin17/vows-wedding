@@ -1,27 +1,52 @@
 {
   "name": "vows",
+  "version": "1.0.0-alpha.0",
   "private": true,
-  "version": "0.9.0",
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
-    "assets": "node scripts/optimize-assets.mjs"
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "db:types": "supabase gen types typescript --remote --schema public > lib/supabase/database.types.ts",
+    "db:push": "supabase db push --remote",
+    "db:test": "supabase db query --remote --file supabase/tests/guest_api.test.sql && supabase db query --remote --file supabase/tests/access_policies.test.sql",
+    "db:new": "supabase migration new"
   },
   "dependencies": {
     "@react-three/fiber": "^9.8.2",
-    "@supabase/supabase-js": "^2.119.1",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
     "framer-motion": "^14.14.0",
-    "gsap": "^3.13.0",
-    "react": "^19.1.0",
-    "react-dom": "^19.1.0",
-    "three": "^0.187.0"
+    "gsap": "^3.15.1",
+    "next": "16.4.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "three": "^0.187.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@breezystack/lamejs": "^1.2.7",
-    "@vitejs/plugin-react": "^5.0.0",
-    "sharp": "^0.35.5",
-    "vite": "^7.0.0"
+    "@playwright/test": "^1.65.1",
+    "@tailwindcss/turbopack": "^4.3.3",
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.4.6",
+    "prettier": "^3.10.1",
+    "supabase": "^3.4.0",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
   }
 }

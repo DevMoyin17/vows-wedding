@@ -1,16 +1,28 @@
 # Dependencies
 node_modules/
 
-# Build output
-dist/
-dist-ssr/
+# Next.js
+/.next/
+/out/
+next-env.d.ts
+*.tsbuildinfo
 
-# Environment
-.env
-.env.local
-.env.*.local
+# Tests
+/coverage/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
 
-# Media originals (the unoptimised source files live here)
+# Environment (only .env.example is committed)
+.env*
+!.env.example
+
+# Supabase local state
+supabase/.temp/
+supabase/.branches/
+
+# Media originals (unoptimised source files)
 media-originals/
 
 # Hosting
@@ -22,7 +34,3 @@ media-originals/
 npm-debug.log*
 .DS_Store
 Thumbs.db
-
-.vercel
-.env*
-!.env.example

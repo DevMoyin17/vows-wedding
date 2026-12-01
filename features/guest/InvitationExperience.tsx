@@ -449,7 +449,7 @@ function Invitation({ boot }: { boot: Boot }) {
 
   if (mode === "opening") {
     return (
-      <main className="opening-page">
+      <main className={`opening-page opening-page--${view.template.slug}`}>
         <Scene01Entrance3D onOpened={openInvitation} webgl={boot.webgl} />
       </main>
     );

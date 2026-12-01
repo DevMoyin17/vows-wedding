@@ -19,6 +19,12 @@ export const TEMPLATES = {
     pageClass: "invitation-emerald",
     envelopeTheme: "heirloom-lace",
   },
+  terracotta: {
+    slug: "terracotta",
+    name: "Terracotta & Gold",
+    pageClass: "invitation-terracotta",
+    envelopeTheme: "terracotta-suede",
+  },
 } as const satisfies Record<string, Template>;
 
 export type TemplateSlug = keyof typeof TEMPLATES;

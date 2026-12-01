@@ -7,6 +7,7 @@ import { normalizePhone, whatsappLink } from "@/lib/phone";
 import { PearlDivider } from "../components/PearlDivider";
 import { Sparkles } from "../components/Sparkles";
 import { WaxSeal } from "../components/WaxSeal";
+import { Flourish } from "../components/Flourish";
 import { useInvitation } from "../context";
 import { downloadWeddingIcs } from "../lib/calendar";
 import { inView, riseChild, reducedChild } from "../lib/motion";
@@ -300,6 +301,9 @@ export function Scene08Rsvp({ onNext, onDetails }: { onNext: () => void; onDetai
         viewport={inView}
       >
         <p className="kicker">The favour of a reply</p>
+        <p className="reply-mark" aria-hidden="true">
+          RS<span>VP</span>
+        </p>
         {view.rsvp.by && <h1>by {view.rsvp.by}</h1>}
       </motion.header>
 
@@ -313,6 +317,7 @@ export function Scene08Rsvp({ onNext, onDetails }: { onNext: () => void; onDetai
         noValidate
       >
         <span className="reply-card__stitch" aria-hidden="true" />
+        <Flourish corner="tr" />
 
         <div className="reply-name">
           <span className="reply-name__initial" aria-hidden="true">

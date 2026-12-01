@@ -745,17 +745,6 @@
   position: relative;
   z-index: 1;
 }
-.invitation-emerald .venue-card__photo {
-  width: 100%;
-  max-width: none;
-  height: clamp(170px, 24vw, 230px);
-  margin: 0 0 16px;
-  border: 1px solid rgba(201, 169, 97, 0.24);
-  border-radius: 1px;
-  object-fit: cover;
-  object-position: 50% 60%;
-  filter: saturate(0.92);
-}
 .invitation-emerald .venue-card__time {
   margin: 0;
   font-family: var(--font-display);

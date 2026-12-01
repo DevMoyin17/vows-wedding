@@ -13,7 +13,6 @@ import {
   type InvitationContent,
   type InvitationEvent,
   type PackageSlug,
-  type Photo,
 } from "./schema";
 import { templateFor, type Template } from "./templates";
 
@@ -55,7 +54,7 @@ export type InvitationView = {
     byFull: string | null;
     sharedSeatCap: number;
   };
-  events: (InvitationEvent & { time: string; photoData?: Photo })[];
+  events: (InvitationEvent & { time: string })[];
   updatedAt: string;
 };
 
@@ -77,7 +76,6 @@ export function buildInvitationView(raw: unknown): InvitationViewResult {
   const content = parsed.data;
   const tz = content.timeZone;
   const { first, second } = content.couple;
-  const photo = (key: string | undefined) => (key ? content.photos[key] : undefined);
 
   return {
     ok: true,
@@ -106,11 +104,7 @@ export function buildInvitationView(raw: unknown): InvitationViewResult {
         byFull: r.rsvpDeadline ? formatDayMonthYear(r.rsvpDeadline, tz) : null,
         sharedSeatCap: r.sharedSeatCap,
       },
-      events: content.events.map((e) => ({
-        ...e,
-        time: formatTime(e.start, tz),
-        photoData: photo(e.photo),
-      })),
+      events: content.events.map((e) => ({ ...e, time: formatTime(e.start, tz) })),
       updatedAt: r.updatedAt,
     },
   };

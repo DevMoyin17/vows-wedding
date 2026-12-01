@@ -5,7 +5,7 @@ import { useInvitation } from "../context";
 import { inView, riseChild, reducedChild } from "../lib/motion";
 import { directionsUrl } from "../lib/maps";
 import { downloadWeddingIcs } from "../lib/calendar";
-import { Photo } from "../components/Photo";
+import { EventIcon } from "../components/EventIcon";
 
 const COUNT_WORDS = [
   "",
@@ -74,13 +74,7 @@ export function Scene06Details() {
               whileTap={reduced ? undefined : { scale: 0.99 }}
               transition={{ type: "spring", stiffness: 260, damping: 20 }}
             >
-              <Photo
-                photo={e.photoData}
-                alt={e.venue}
-                width={640}
-                height={330}
-                className="venue-card__photo"
-              />
+              <EventIcon label={e.label} />
               <p className="venue-card__time">{e.time}</p>
               <p className="venue-card__label">{e.label}</p>
               <h2>{e.venue}</h2>

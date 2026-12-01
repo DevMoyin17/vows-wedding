@@ -31,6 +31,20 @@ export type ResolvedTheme = EnvelopeTheme & { key: string };
 const GOLD: MetalMaterial = { color: "#c79a45", metalness: 0.9, roughness: 0.3 };
 
 export const THEMES: Record<string, EnvelopeTheme> = {
+  "terracotta-suede": {
+    name: "Terracotta & Gold",
+    satin: ["#c7b39a", "#e8dccb", "#f8f2e9"],
+    paper: { color: "#a9542b", roughness: 1, sheen: "#d48a5e" },
+    liner: { color: "#efe3d1", metalness: 0, roughness: 0.95 },
+    lace: null,
+    seal: { color: "#bf9a5a", metalness: 0.88, roughness: 0.36 },
+    card: {
+      paper: "#fcf8f1",
+      border: "#b8935a",
+      inks: ["#a9542b", "#3d2a20", "#7d6a5c", "#3d2a20"],
+    },
+    props: { pearls: null, petals: "#f3e6d6" },
+  },
   "heirloom-lace": {
     name: "Heirloom Lace",
     satin: ["#b9817f", "#d9aeb0", "#f1d1d3"],

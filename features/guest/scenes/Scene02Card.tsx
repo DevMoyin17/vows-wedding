@@ -5,6 +5,7 @@ import { useInvitation } from "../context";
 import { inView, riseChild, reducedChild } from "../lib/motion";
 import { Photo } from "../components/Photo";
 import { WaxSeal } from "../components/WaxSeal";
+import { Flourish } from "../components/Flourish";
 
 /**
  * Scene 02 — The invitation card · Emerald edition.
@@ -32,6 +33,8 @@ export function Scene02Card({ onNext, onRsvp }: { onNext: () => void; onRsvp: ()
           variants={child}
           whileHover={reduced ? undefined : { y: -4 }}
         >
+          <Flourish corner="tr" />
+          <Flourish corner="bl" />
           <div className="invite-card__portrait">
             <Photo photo={hero} width={320} height={420} preload />
             <span className="invite-card__seal" aria-hidden="true">

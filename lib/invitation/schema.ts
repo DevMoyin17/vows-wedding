@@ -59,7 +59,6 @@ export const eventSchema = z
     fullAddress: text(300),
     start: isoDateTime,
     end: isoDateTime.optional(),
-    photo: photoKey.optional(),
   })
   .refine((e) => !e.end || Date.parse(e.end) > Date.parse(e.start), {
     message: "An event must end after it starts",
@@ -128,7 +127,6 @@ export const invitationContentSchema = z
     check(content.heroPhoto, ["heroPhoto"]);
     check(content.saveTheDatePhoto, ["saveTheDatePhoto"]);
     content.story?.chapters.forEach((c, i) => check(c.photo, ["story", "chapters", i, "photo"]));
-    content.events.forEach((e, i) => check(e.photo, ["events", i, "photo"]));
     content.gallery.forEach((g, i) => check(g.photo, ["gallery", i, "photo"]));
 
     try {

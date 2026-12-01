@@ -131,7 +131,6 @@ describe("invitation view", () => {
     expect(v.rsvp.by).toBe("6 February");
     expect(v.rsvp.byFull).toBe("6 February 2027");
     expect(v.events.map((e) => e.time)).toEqual(["8:00 AM", "11:00 AM", "12:00 PM"]);
-    expect(v.events[1]?.photoData?.src).toBe("/assets/photos/living-faith-church-card.jpg");
   });
 
   it("derives the monogram when none is given", () => {
@@ -142,7 +141,8 @@ describe("invitation view", () => {
 
   it("resolves template and package features", () => {
     const v = view();
-    expect(v.template.pageClass).toBe("invitation-emerald");
+    expect(v.template.pageClass).toBe("invitation-terracotta");
+    expect(view({ template: "emerald" }).template.pageClass).toBe("invitation-emerald");
     expect(v.features.personalLinks).toBe(true);
     expect(view({ package: "essential" }).features.gallery).toBe(false);
   });

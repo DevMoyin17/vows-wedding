@@ -1,13 +1,20 @@
 {
   "slug": "simeon-janet",
-  "template": "emerald",
+  "template": "terracotta",
   "package": "luxe",
   "status": "published",
   "rsvpDeadline": "2027-02-06T23:59:59+01:00",
   "sharedSeatCap": 2,
   "content": {
-    "couple": { "first": "Simeon", "second": "Janet", "monogram": "S & J" },
-    "families": { "bride": "Mr & Mrs Matthew", "groom": "Elder & Mrs Adewuyi" },
+    "couple": {
+      "first": "Simeon",
+      "second": "Janet",
+      "monogram": "S & J"
+    },
+    "families": {
+      "bride": "Mr & Mrs Matthew",
+      "groom": "Elder & Mrs Adewuyi"
+    },
     "date": "2027-02-20T08:00:00+01:00",
     "timeZone": "Africa/Lagos",
     "city": "Ibadan",
@@ -18,7 +25,10 @@
         "src": "/assets/photos/prewedding-black-cream.jpg",
         "alt": "Simeon and Janet in black and cream"
       },
-      "saveTheDate": { "src": "/assets/photos/save-the-date-couple.webp", "alt": "" },
+      "saveTheDate": {
+        "src": "/assets/photos/save-the-date-couple.webp",
+        "alt": ""
+      },
       "met": {
         "src": "/assets/photos/prewedding-burgundy-traditional.jpg",
         "alt": "Simeon and Janet in burgundy traditional attire"
@@ -38,14 +48,6 @@
       "burgundySuit": {
         "src": "/assets/photos/prewedding-burgundy-suit.jpg",
         "alt": "Simeon and Janet in burgundy suits"
-      },
-      "venue": {
-        "src": "/assets/photos/richbam-event-place.jpg",
-        "alt": "Richbam Junction event centre"
-      },
-      "churchCard": {
-        "src": "/assets/photos/living-faith-church-card.jpg",
-        "alt": "Living Faith Church"
       }
     },
     "heroPhoto": "hero",
@@ -100,8 +102,7 @@
         "address": "Alao-Akala Expressway, Oluyole, Ibadan",
         "fullAddress": "Richbam Junction, Alao-Akala Expressway, Oluyole, Ibadan, Oyo State, Nigeria",
         "start": "2027-02-20T08:00:00+01:00",
-        "end": "2027-02-20T10:30:00+01:00",
-        "photo": "venue"
+        "end": "2027-02-20T10:30:00+01:00"
       },
       {
         "label": "Church wedding",
@@ -109,8 +110,7 @@
         "address": "Akala Express, Ibadan",
         "fullAddress": "Living Faith Church, Akala Express, Ibadan, Oyo State, Nigeria",
         "start": "2027-02-20T11:00:00+01:00",
-        "end": "2027-02-20T12:00:00+01:00",
-        "photo": "churchCard"
+        "end": "2027-02-20T12:00:00+01:00"
       },
       {
         "label": "Reception",
@@ -118,8 +118,7 @@
         "address": "Alao-Akala Expressway, Oluyole, Ibadan",
         "fullAddress": "Richbam Junction, Alao-Akala Expressway, Oluyole, Ibadan, Oyo State, Nigeria",
         "start": "2027-02-20T12:00:00+01:00",
-        "end": "2027-02-20T17:00:00+01:00",
-        "photo": "venue"
+        "end": "2027-02-20T17:00:00+01:00"
       }
     ],
     "dressCode": {
@@ -128,19 +127,48 @@
       "intro": "We ask that men wear a native outfit — agbada, dansiki or sokoto — or a suit in blush pink or cream. Women are encouraged to wear a gele, iro and buba, or an evening gown in blush pink or cream.",
       "guide": "To help us capture consistent photos, please dress in our two-colour palette below. Kindly avoid neon colours and all-white.",
       "palette": [
-        { "name": "Blush pink", "color": "#e7b4b8" },
-        { "name": "Cream", "color": "#f3e8d5" }
+        {
+          "name": "Blush pink",
+          "color": "#e7b4b8"
+        },
+        {
+          "name": "Cream",
+          "color": "#f3e8d5"
+        }
       ]
     },
     "gallery": [
-      { "photo": "met", "caption": "Traditional colours" },
-      { "photo": "hero", "caption": "The shoot" },
-      { "photo": "weddingDay", "caption": "In green" },
-      { "photo": "burgundySuit", "caption": "Burgundy" },
-      { "photo": "firstDate", "caption": "Our first date" },
-      { "photo": "proposal", "caption": "She said yes" }
+      {
+        "photo": "met",
+        "caption": "Traditional colours"
+      },
+      {
+        "photo": "hero",
+        "caption": "The shoot"
+      },
+      {
+        "photo": "weddingDay",
+        "caption": "In green"
+      },
+      {
+        "photo": "burgundySuit",
+        "caption": "Burgundy"
+      },
+      {
+        "photo": "firstDate",
+        "caption": "Our first date"
+      },
+      {
+        "photo": "proposal",
+        "caption": "She said yes"
+      }
     ],
-    "music": { "label": "Our song", "src": "/assets/audio/our-song.mp3" },
-    "contact": { "whatsapp": "+2349035517399" }
+    "music": {
+      "label": "Our song",
+      "src": "/assets/audio/our-song.mp3"
+    },
+    "contact": {
+      "whatsapp": "+2349035517399"
+    }
   }
 }

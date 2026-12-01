@@ -3,6 +3,7 @@
 import { motion, useReducedMotion, type Variants } from "framer-motion";
 import { useInvitation } from "../context";
 import { inView } from "../lib/motion";
+import { Flourish } from "../components/Flourish";
 
 const riseChild: Variants = {
   initial: { opacity: 0, y: 24 },
@@ -38,6 +39,8 @@ export function Scene09Closing({
         whileHover={reduced ? undefined : { y: -4 }}
         variants={{ animate: { transition: { staggerChildren: 0.09, delayChildren: 0.15 } } }}
       >
+        <Flourish corner="tl" />
+        <Flourish corner="br" />
         <motion.p className="thanks-card__script" variants={child}>
           With gratitude
         </motion.p>

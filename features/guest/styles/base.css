@@ -797,3 +797,11 @@ select {
 .error-page .vbtn {
   margin-top: 8px;
 }
+
+/* Decorative extras that templates opt into (flourishes, timeline icons,
+   the large RSVP mark). Hidden unless a template's stylesheet shows them. */
+.flourish,
+.venue-card__icon,
+.reply-mark {
+  display: none;
+}

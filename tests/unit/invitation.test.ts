@@ -1,0 +1,217 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import {
+  formatDateFooter,
+  formatDateLong,
+  formatDateShort,
+  formatDayMonth,
+  formatTime,
+} from "@/lib/invitation/dates";
+import { buildIcs, escapeText, fold } from "@/lib/invitation/ics";
+import { featuresFor } from "@/lib/invitation/packages";
+import { invitationContentSchema } from "@/lib/invitation/schema";
+import { templateFor } from "@/lib/invitation/templates";
+import { buildInvitationView, type InvitationView } from "@/lib/invitation/view";
+
+const seed = JSON.parse(readFileSync("supabase/seed/simeon-janet.json", "utf8"));
+
+/** Shape the seed like the get_invitation RPC response. */
+function record(overrides: Record<string, unknown> = {}) {
+  return {
+    slug: seed.slug,
+    template: seed.template,
+    package: seed.package,
+    content: structuredClone(seed.content),
+    rsvpDeadline: "2027-02-06T22:59:59+00:00",
+    sharedSeatCap: 2,
+    updatedAt: "2026-12-01T15:00:00+00:00",
+    ...overrides,
+  };
+}
+
+function view(overrides: Record<string, unknown> = {}): InvitationView {
+  const result = buildInvitationView(record(overrides));
+  if (!result.ok) throw new Error(`${result.error}: ${result.issues?.join("; ")}`);
+  return result.view;
+}
+
+describe("content schema", () => {
+  it("accepts the Simeon & Janet seed", () => {
+    expect(invitationContentSchema.safeParse(seed.content).success).toBe(true);
+  });
+
+  it("rejects a reference to a photo that does not exist", () => {
+    const content = structuredClone(seed.content);
+    content.gallery.push({ photo: "missing" });
+    const result = invitationContentSchema.safeParse(content);
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]?.path).toEqual(["gallery", 6, "photo"]);
+  });
+
+  it("rejects an event that ends before it starts", () => {
+    const content = structuredClone(seed.content);
+    content.events[0].end = "2027-02-20T07:00:00+01:00";
+    expect(invitationContentSchema.safeParse(content).success).toBe(false);
+  });
+
+  it("requires dates with a time zone offset", () => {
+    const content = structuredClone(seed.content);
+    content.date = "2027-02-20T08:00:00";
+    expect(invitationContentSchema.safeParse(content).success).toBe(false);
+  });
+
+  it("rejects an unknown time zone", () => {
+    const content = structuredClone(seed.content);
+    content.timeZone = "Mars/Olympus";
+    expect(invitationContentSchema.safeParse(content).success).toBe(false);
+  });
+
+  it("rejects bad colours and photo sources", () => {
+    const content = structuredClone(seed.content);
+    content.dressCode.palette[0].color = "pink";
+    content.photos.hero.src = "http://insecure.example/x.jpg";
+    const result = invitationContentSchema.safeParse(content);
+    expect(result.success).toBe(false);
+    expect(result.error?.issues).toHaveLength(2);
+  });
+
+  it("fills sensible defaults for a minimal invitation", () => {
+    const parsed = invitationContentSchema.parse({
+      couple: { first: "Ada", second: "Obi" },
+      date: "2027-06-12T10:00:00+01:00",
+      city: "Lagos",
+      events: [
+        {
+          label: "Ceremony",
+          venue: "The Hall",
+          address: "1 Road, Lagos",
+          fullAddress: "The Hall, 1 Road, Lagos, Nigeria",
+          start: "2027-06-12T10:00:00+01:00",
+        },
+      ],
+    });
+    expect(parsed.timeZone).toBe("Africa/Lagos");
+    expect(parsed.gallery).toEqual([]);
+    expect(parsed.requestLine).toMatch(/request the honour/);
+  });
+});
+
+describe("dates are formatted in the invitation's time zone", () => {
+  const iso = "2027-02-20T08:00:00+01:00";
+  const tz = "Africa/Lagos";
+
+  it("formats every date style", () => {
+    expect(formatDateShort(iso, tz)).toBe("20 · 02 · 2027");
+    expect(formatDateLong(iso, tz)).toBe("Saturday, 20 February 2027");
+    expect(formatDateFooter(iso, tz, "Ibadan")).toBe("SATURDAY · 20 FEBRUARY 2027 · IBADAN");
+    expect(formatDayMonth("2027-02-06T22:59:59+00:00", tz)).toBe("6 February");
+  });
+
+  it("formats times the way the old invitation did", () => {
+    expect(formatTime(iso, tz)).toBe("8:00 AM");
+    expect(formatTime("2027-02-20T12:00:00+01:00", tz)).toBe("12:00 PM");
+    expect(formatTime("2027-02-20T17:30:00+01:00", tz)).toBe("5:30 PM");
+  });
+
+  it("does not shift the day for a late-evening UTC timestamp", () => {
+    // 23:30 UTC on the 19th is 00:30 on the 20th in Lagos.
+    expect(formatDateShort("2027-02-19T23:30:00Z", tz)).toBe("20 · 02 · 2027");
+  });
+});
+
+describe("invitation view", () => {
+  it("reproduces every text the old invitation showed", () => {
+    const v = view();
+    expect(v.couple.names).toBe("Simeon & Janet");
+    expect(v.couple.monogram).toBe("S & J");
+    expect(v.couple.initials).toBe("SJ");
+    expect(v.dates.short).toBe("20 · 02 · 2027");
+    expect(v.dates.long).toBe("Saturday, 20 February 2027");
+    expect(v.dates.footer).toBe("SATURDAY · 20 FEBRUARY 2027 · IBADAN");
+    expect(v.rsvp.by).toBe("6 February");
+    expect(v.rsvp.byFull).toBe("6 February 2027");
+    expect(v.events.map((e) => e.time)).toEqual(["8:00 AM", "11:00 AM", "12:00 PM"]);
+    expect(v.events[1]?.photoData?.src).toBe("/assets/photos/living-faith-church-card.jpg");
+  });
+
+  it("derives the monogram when none is given", () => {
+    const content = structuredClone(seed.content);
+    delete content.couple.monogram;
+    expect(view({ content }).couple.monogram).toBe("S & J");
+  });
+
+  it("resolves template and package features", () => {
+    const v = view();
+    expect(v.template.pageClass).toBe("invitation-emerald");
+    expect(v.features.cinematicEntrance).toBe(true);
+    expect(view({ package: "essential" }).features.gallery).toBe(false);
+  });
+
+  it("handles invitations without an RSVP deadline", () => {
+    const v = view({ rsvpDeadline: null });
+    expect(v.rsvp.by).toBeNull();
+    expect(v.rsvp.byFull).toBeNull();
+  });
+
+  it("is plain data that can be sent to the browser", () => {
+    const v = view();
+    expect(JSON.parse(JSON.stringify(v))).toEqual(v);
+  });
+
+  it("reports invalid content instead of throwing", () => {
+    const result = buildInvitationView(record({ content: { couple: {} } }));
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error).toBe("invalid_content");
+      expect(result.issues?.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("reports an unknown package as an invalid record", () => {
+    const result = buildInvitationView(record({ package: "platinum" }));
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error).toBe("invalid_record");
+  });
+});
+
+describe("packages and templates", () => {
+  it("unlocks more with each package", () => {
+    expect(featuresFor("essential")).toMatchObject({ story: false, personalLinks: false });
+    expect(featuresFor("signature")).toMatchObject({ story: true, personalLinks: false });
+    expect(featuresFor("luxe")).toMatchObject({ story: true, personalLinks: true });
+  });
+
+  it("falls back to the default template for an unknown slug", () => {
+    expect(templateFor("does-not-exist").slug).toBe("emerald");
+  });
+});
+
+describe("calendar file", () => {
+  it("escapes commas and semicolons (the old calendar did not)", () => {
+    expect(escapeText("Richbam Junction, Oluyole; Ibadan")).toBe(
+      "Richbam Junction\\, Oluyole\\; Ibadan",
+    );
+    const ics = buildIcs(view(), new Date("2026-12-01T00:00:00Z"));
+    expect(ics).toContain("LOCATION:Richbam Junction\\, Alao-Akala Expressway");
+    expect(ics).not.toMatch(/LOCATION:[^\r]*[^\\],/);
+  });
+
+  it("contains one event per ceremony with UTC times", () => {
+    const ics = buildIcs(view(), new Date("2026-12-01T00:00:00Z"));
+    expect(ics.match(/BEGIN:VEVENT/g)).toHaveLength(3);
+    expect(ics).toContain("DTSTART:20270220T070000Z");
+    expect(ics).toContain("DTEND:20270220T093000Z");
+    expect(ics.split("\r\n").every((line) => new TextEncoder().encode(line).length <= 75)).toBe(
+      true,
+    );
+  });
+
+  it("folds long lines without breaking multi-byte characters", () => {
+    const line = "SUMMARY:" + "é".repeat(60);
+    const folded = fold(line);
+    expect(folded.replace(/\r\n /g, "")).toBe(line);
+    for (const part of folded.split("\r\n")) {
+      expect(new TextEncoder().encode(part).length).toBeLessThanOrEqual(75);
+    }
+  });
+});

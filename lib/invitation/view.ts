@@ -1,0 +1,126 @@
+import {
+  formatDateFooter,
+  formatDateLong,
+  formatDateShort,
+  formatDayMonth,
+  formatDayMonthYear,
+  formatTime,
+} from "./dates";
+import { featuresFor, type Features } from "./packages";
+import {
+  invitationContentSchema,
+  invitationRecordSchema,
+  type InvitationContent,
+  type InvitationEvent,
+  type PackageSlug,
+  type Photo,
+} from "./schema";
+import { templateFor, type Template } from "./templates";
+
+/**
+ * Everything the guest experience renders, computed once on the server from
+ * the database record. Components read this and never format dates themselves.
+ * It is plain data (no functions) so it can be passed to client components.
+ */
+export type InvitationView = {
+  slug: string;
+  package: PackageSlug;
+  template: Template;
+  features: Features;
+  content: InvitationContent;
+  couple: {
+    first: string;
+    second: string;
+    /** "Simeon & Janet" */
+    names: string;
+    /** "S & J" */
+    monogram: string;
+    /** "SJ" */
+    initials: string;
+  };
+  dates: {
+    iso: string;
+    /** "20 · 02 · 2027" */
+    short: string;
+    /** "Saturday, 20 February 2027" */
+    long: string;
+    /** "SATURDAY · 20 FEBRUARY 2027 · IBADAN" */
+    footer: string;
+  };
+  rsvp: {
+    deadlineIso: string | null;
+    /** "6 February", or null when there is no deadline */
+    by: string | null;
+    /** "6 February 2027", or null when there is no deadline */
+    byFull: string | null;
+    sharedSeatCap: number;
+  };
+  events: (InvitationEvent & { time: string; photoData?: Photo })[];
+  updatedAt: string;
+};
+
+export type InvitationViewResult =
+  { ok: true; view: InvitationView } | { ok: false; error: string; issues?: string[] };
+
+export function buildInvitationView(raw: unknown): InvitationViewResult {
+  const record = invitationRecordSchema.safeParse(raw);
+  if (!record.success) {
+    return { ok: false, error: "invalid_record", issues: record.error.issues.map(formatIssue) };
+  }
+
+  const parsed = invitationContentSchema.safeParse(record.data.content);
+  if (!parsed.success) {
+    return { ok: false, error: "invalid_content", issues: parsed.error.issues.map(formatIssue) };
+  }
+
+  const r = record.data;
+  const content = parsed.data;
+  const tz = content.timeZone;
+  const { first, second } = content.couple;
+  const photo = (key: string | undefined) => (key ? content.photos[key] : undefined);
+
+  return {
+    ok: true,
+    view: {
+      slug: r.slug,
+      package: r.package,
+      template: templateFor(r.template),
+      features: featuresFor(r.package),
+      content,
+      couple: {
+        first,
+        second,
+        names: `${first} & ${second}`,
+        monogram: content.couple.monogram ?? `${initial(first)} & ${initial(second)}`,
+        initials: `${initial(first)}${initial(second)}`,
+      },
+      dates: {
+        iso: content.date,
+        short: formatDateShort(content.date, tz),
+        long: formatDateLong(content.date, tz),
+        footer: formatDateFooter(content.date, tz, content.city),
+      },
+      rsvp: {
+        deadlineIso: r.rsvpDeadline,
+        by: r.rsvpDeadline ? formatDayMonth(r.rsvpDeadline, tz) : null,
+        byFull: r.rsvpDeadline ? formatDayMonthYear(r.rsvpDeadline, tz) : null,
+        sharedSeatCap: r.sharedSeatCap,
+      },
+      events: content.events.map((e) => ({
+        ...e,
+        time: formatTime(e.start, tz),
+        photoData: photo(e.photo),
+      })),
+      updatedAt: r.updatedAt,
+    },
+  };
+}
+
+function initial(name: string): string {
+  return name.trim().charAt(0).toUpperCase();
+}
+
+function formatIssue(issue: { path: PropertyKey[]; message: string }): string {
+  const path = issue.path.map(String).join(".");
+  return path ? `${path}: ${issue.message}` : issue.message;
+}

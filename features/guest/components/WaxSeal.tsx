@@ -1,6 +1,12 @@
-/* eslint-disable @next/next/no-img-element -- a fixed 64–72px decorative render; next/image adds nothing */
+"use client";
 
-/** The gold wax seal from the design. */
+import { useInvitation } from "../context";
+
+/**
+ * A wax seal pressed with the couple's own initials, drawn in CSS so every
+ * invitation gets its monogram (the old seal was a render with "SJ" baked in).
+ * Its colours come from the template: --seal-light, --seal-dark, --seal-ink.
+ */
 export function WaxSeal({
   size = 64,
   className = "",
@@ -10,23 +16,21 @@ export function WaxSeal({
   className?: string;
   alt?: string;
 }) {
+  const { view } = useInvitation();
+  const [a = "", b = ""] = view.couple.initials;
   return (
-    <img
-      src="/assets/renders/wax-seal.webp"
-      alt={alt}
-      width={size}
-      height={size}
+    <span
       className={`wax-seal${className ? ` ${className}` : ""}`}
-      draggable={false}
-      style={{
-        width: size,
-        height: size,
-        borderRadius: "50%",
-        objectFit: "cover",
-        maskImage: "radial-gradient(circle closest-side, black 66%, transparent 72%)",
-        WebkitMaskImage: "radial-gradient(circle closest-side, black 66%, transparent 72%)",
-        boxShadow: "var(--elev-wax-seal)",
-      }}
-    />
+      role={alt ? "img" : undefined}
+      aria-label={alt || undefined}
+      aria-hidden={alt ? undefined : true}
+      style={{ width: size, height: size, fontSize: size * 0.34 }}
+    >
+      <span className="wax-seal__rim" />
+      <span className="wax-seal__mono">
+        {a}
+        <span className="wax-seal__b">{b}</span>
+      </span>
+    </span>
   );
 }

@@ -10,11 +10,11 @@
 begin;
 
 -- Fixtures (as the table owner) -------------------------------------------------
-insert into public.invitations (id, slug, status, content, shared_seat_cap)
+insert into public.invitations (id, slug, template, status, content, shared_seat_cap)
 values
-  ('00000000-0000-0000-0000-0000000000a1', 'test-published', 'published', '{"couple":{"one":"A","two":"B"}}', 2),
-  ('00000000-0000-0000-0000-0000000000a2', 'test-draft', 'draft', '{}', 2),
-  ('00000000-0000-0000-0000-0000000000a3', 'test-closed', 'published', '{}', 2);
+  ('00000000-0000-0000-0000-0000000000a1', 'test-published', 'terracotta', 'published', '{"couple":{"one":"A","two":"B"}}', 2),
+  ('00000000-0000-0000-0000-0000000000a2', 'test-draft', 'terracotta', 'draft', '{}', 2),
+  ('00000000-0000-0000-0000-0000000000a3', 'test-closed', 'terracotta', 'published', '{}', 2);
 update public.invitations set rsvp_deadline = now() - interval '1 day'
 where slug = 'test-closed';
 
@@ -89,6 +89,7 @@ begin
   -- get_invitation -----------------------------------------------------------------
   j := public.get_invitation('test-published');
   assert j ->> 'slug' = 'test-published', 'published invitation is visible';
+  assert j ->> 'template' = 'terracotta', 'the template is returned';
   assert (j ->> 'sharedSeatCap')::int = 2, 'seat cap returned';
   assert public.get_invitation('TEST-Published ') is not null, 'slug is case/space-insensitive';
   assert public.get_invitation('test-draft') is null, 'draft invitation is hidden';

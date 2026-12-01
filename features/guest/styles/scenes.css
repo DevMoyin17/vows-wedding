@@ -2339,3 +2339,265 @@
 .e3d-stage[data-tappable] {
   cursor: pointer;
 }
+
+/* ============================================================ wax seal === */
+/* Drawn in CSS with the couple's initials; templates set the colours. */
+.wax-seal {
+  --seal-light: #e7c983;
+  --seal-dark: #9b7633;
+  --seal-ink: rgba(82, 54, 12, 0.78);
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.55), transparent 32%),
+    radial-gradient(circle at 50% 50%, var(--seal-light) 0%, var(--seal-dark) 78%);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.4),
+    inset 0 -5px 9px rgba(0, 0, 0, 0.22),
+    0 6px 16px rgba(0, 0, 0, 0.22);
+  color: var(--seal-ink);
+  font-family: var(--font-display);
+  user-select: none;
+}
+.wax-seal__rim {
+  position: absolute;
+  inset: 13%;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+}
+.wax-seal__mono {
+  position: relative;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.wax-seal__b {
+  position: relative;
+  top: 0.16em;
+  margin-left: -0.06em;
+}
+
+/* ======================================================= gatefold opening === */
+/* Essential and Signature: a folded card closed with a band and a seal.
+   Templates set the --gf-* colours on .opening-page--<tier> .scene-gatefold. */
+.scene-gatefold {
+  --gf-bg: #f4efe6;
+  --gf-paper: #fdfbf6;
+  --gf-door: #2b2a27;
+  --gf-door-line: rgba(255, 255, 255, 0.25);
+  --gf-band: #e9e3d6;
+  --gf-ink: #1f1e1b;
+  --gf-accent: #1f1e1b;
+  --gf-gold: #8a9a82;
+  --gf-line: rgba(31, 30, 27, 0.2);
+  position: relative;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  align-items: center;
+  gap: clamp(14px, 3vh, 28px);
+  padding: calc(58px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom));
+  background: var(--gf-bg);
+  color: var(--gf-ink);
+  text-align: center;
+  overflow: hidden;
+}
+.gatefold__chip {
+  position: absolute;
+  top: calc(14px + env(safe-area-inset-top));
+  right: 14px;
+  z-index: 3;
+}
+.gatefold__head .type-overline {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gf-accent);
+}
+.gatefold__names {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0 0.28em;
+  margin: 10px 0 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(34px, 8.6vw, 62px);
+  line-height: 1.05;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gf-ink);
+}
+.gatefold__amp {
+  font-family: var(--font-script);
+  font-size: 0.82em;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--gf-gold);
+}
+.gatefold__stage {
+  width: min(70vw, 320px, calc((100dvh - 330px) * 0.72));
+  min-width: 190px;
+  aspect-ratio: 5 / 7;
+  perspective: 1400px;
+}
+.gatefold {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  filter: drop-shadow(0 26px 40px rgba(0, 0, 0, 0.18));
+  -webkit-tap-highlight-color: transparent;
+}
+.gatefold:disabled {
+  cursor: default;
+}
+.gatefold:focus-visible {
+  outline: 2px solid var(--gf-accent);
+  outline-offset: 6px;
+  border-radius: 8px;
+}
+.gatefold__inside {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 24px 18px;
+  border-radius: 6px;
+  background: var(--gf-paper);
+  outline: 1px solid var(--gf-line);
+  outline-offset: -10px;
+  color: var(--gf-ink);
+}
+.gatefold__inside-over {
+  font-family: var(--font-body);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--gf-accent);
+}
+.gatefold__inside-names {
+  display: grid;
+  font-family: var(--font-display);
+  font-size: clamp(24px, 6vw, 32px);
+  line-height: 1.05;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.gatefold__inside-names em {
+  font-family: var(--font-script);
+  font-style: normal;
+  font-size: 0.85em;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--gf-gold);
+}
+.gatefold__inside-date {
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+}
+.gatefold__door {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background: var(--gf-door);
+  backface-visibility: hidden;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+.gatefold__door::after {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  border: 1px solid var(--gf-door-line);
+}
+.gatefold__door--left {
+  left: 0;
+  border-radius: 6px 0 0 6px;
+}
+.gatefold__door--left::after {
+  border-right: 0;
+}
+.gatefold__door--right {
+  right: 0;
+  border-radius: 0 6px 6px 0;
+  box-shadow:
+    inset 1px 0 0 rgba(0, 0, 0, 0.18),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+.gatefold__door--right::after {
+  border-left: 0;
+}
+.gatefold__band {
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  top: 50%;
+  height: 30px;
+  margin-top: -15px;
+  background: var(--gf-band);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.14);
+}
+.gatefold__seal {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin: -43px 0 0 -43px;
+  display: block;
+}
+.gatefold__seal .wax-seal {
+  animation: none;
+}
+.gatefold__cta {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+.gatefold__prompt {
+  margin: 0;
+  font-family: var(--font-script);
+  font-size: 28px;
+  line-height: 1;
+  color: var(--gf-accent);
+}
+.gatefold__open {
+  min-width: 0;
+  min-height: 50px;
+  padding: 0 34px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.gatefold__music {
+  margin: 0;
+  font-size: 12px;
+  color: var(--gf-ink);
+  opacity: 0.65;
+}
+.scene-gatefold[data-phase]:not([data-phase="idle"]) .gatefold__cta,
+.scene-gatefold[data-phase]:not([data-phase="idle"]) .gatefold__head {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}

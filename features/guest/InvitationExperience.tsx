@@ -13,6 +13,7 @@ import { invitationBase, pathFor, sceneFromPath, type SceneNumber } from "./lib/
 import { buildSections, mainSections, sectionFor } from "./lib/sections";
 import { sound } from "./lib/sound";
 import { Scene01Entrance3D } from "./scenes/Scene01Entrance3D";
+import { Scene01EntranceCard } from "./scenes/Scene01EntranceCard";
 import { Scene02Card } from "./scenes/Scene02Card";
 import { Scene03SaveDate } from "./scenes/Scene03SaveDate";
 import { Scene04Letters } from "./scenes/Scene04Letters";
@@ -111,7 +112,7 @@ function Experience({ initialScene }: { initialScene: SceneNumber }) {
       pendingTarget,
       webgl: view.features.cinematicEntrance && supportsWebGL2(),
     });
-  }, [base, initialScene, sections]);
+  }, [base, initialScene, sections, view.features.cinematicEntrance]);
 
   if (!boot) return <main className="opening-page" />;
   return <Invitation boot={boot} />;
@@ -455,7 +456,11 @@ function Invitation({ boot }: { boot: Boot }) {
   if (mode === "opening") {
     return (
       <main className={`opening-page opening-page--${view.template.slug}`}>
-        <Scene01Entrance3D onOpened={openInvitation} webgl={boot.webgl} />
+        {boot.webgl ? (
+          <Scene01Entrance3D onOpened={openInvitation} />
+        ) : (
+          <Scene01EntranceCard onOpened={openInvitation} />
+        )}
       </main>
     );
   }

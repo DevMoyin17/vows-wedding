@@ -420,19 +420,8 @@
   display: block;
   width: 72px;
   height: 72px;
-  overflow: hidden;
   border-radius: 50%;
   filter: drop-shadow(0 8px 14px rgba(90, 52, 28, 0.32));
-}
-.invitation-terracotta .invite-card__seal .wax-seal {
-  display: block;
-  width: 98px !important;
-  height: 98px !important;
-  margin: -13px;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  -webkit-mask-image: radial-gradient(circle closest-side, #000 65%, transparent 71%) !important;
-  mask-image: radial-gradient(circle closest-side, #000 65%, transparent 71%) !important;
 }
 
 .invitation-terracotta .invite-card__content {
@@ -1307,4 +1296,38 @@
 }
 .invitation-terracotta .thanks-card .flourish {
   width: clamp(56px, 11vw, 78px);
+}
+
+/* --------------------------------------------- seal & gatefold opening -- */
+
+.invitation-terracotta,
+.opening-page--terracotta {
+  --seal-light: #ecd49b;
+  --seal-dark: #a8853f;
+  --seal-ink: rgba(92, 60, 14, 0.78);
+}
+.invitation-terracotta .wax-seal,
+.opening-page--terracotta .wax-seal {
+  --seal-light: #ecd49b;
+  --seal-dark: #a8853f;
+  --seal-ink: rgba(92, 60, 14, 0.78);
+}
+.opening-page--terracotta .scene-gatefold {
+  --gf-bg:
+    radial-gradient(120% 70% at 50% 0%, rgba(255, 252, 246, 0.95), transparent 60%),
+    radial-gradient(90% 60% at 50% 100%, rgba(201, 138, 99, 0.12), transparent 70%), #f3eadc;
+  --gf-paper: #fcf8f1;
+  --gf-door: linear-gradient(160deg, #b5612f, #a9542b 55%, #8a4221);
+  --gf-door-line: rgba(232, 202, 150, 0.55);
+  --gf-band: linear-gradient(180deg, #f3e6cf, #e3cfa8);
+  --gf-ink: #3b2a20;
+  --gf-accent: #a9542b;
+  --gf-gold: #b8935a;
+  --gf-line: rgba(184, 147, 90, 0.45);
+}
+.opening-page--terracotta .gatefold__open {
+  background: #a9542b;
+  color: #fcf8f1;
+  border: 0;
+  box-shadow: 0 12px 28px rgba(138, 66, 33, 0.26);
 }

@@ -80,6 +80,8 @@ export function buildInvitationView(raw: unknown): InvitationViewResult {
   }
 
   const r = record.data;
+  const template = templateFor(r.template);
+  if (!template) return { ok: false, error: "unknown_template", issues: [r.template] };
   const content = parsed.data;
   const tz = content.timeZone;
   const { first, second } = content.couple;
@@ -90,7 +92,7 @@ export function buildInvitationView(raw: unknown): InvitationViewResult {
     view: {
       slug: r.slug,
       package: r.package,
-      template: templateFor(r.template),
+      template,
       features,
       content,
       couple: {

@@ -10,7 +10,7 @@ import {
 import { buildIcs, escapeText, fold } from "@/lib/invitation/ics";
 import { featuresFor } from "@/lib/invitation/packages";
 import { invitationContentSchema } from "@/lib/invitation/schema";
-import { templateFor } from "@/lib/invitation/templates";
+import { templateAllowed, templateFor, templatesFor, TEMPLATES } from "@/lib/invitation/templates";
 import { buildInvitationView, type InvitationView } from "@/lib/invitation/view";
 
 const seed = JSON.parse(readFileSync("supabase/seed/simeon-janet.json", "utf8"));
@@ -139,12 +139,23 @@ describe("invitation view", () => {
     expect(view({ content }).couple.monogram).toBe("S & J");
   });
 
-  it("resolves template and package features", () => {
+  it("takes the look from the template and the features from the package", () => {
     const v = view();
-    expect(v.template.pageClass).toBe("invitation-terracotta");
-    expect(view({ template: "emerald" }).template.pageClass).toBe("invitation-emerald");
+    expect(v.template.pageClass).toBe("invitation-velvet");
     expect(v.features.personalLinks).toBe(true);
-    expect(view({ package: "essential" }).features.gallery).toBe(false);
+    const ivoryLuxe = view({ template: "ivory", package: "luxe" });
+    expect(ivoryLuxe.template.pageClass).toBe("invitation-ivory");
+    expect(ivoryLuxe.features.cinematicEntrance).toBe(true);
+    expect(view({ template: "terracotta", package: "signature" }).template.pageClass).toBe(
+      "invitation-terracotta",
+    );
+    expect(view({ template: "ivory", package: "essential" }).features.gallery).toBe(false);
+  });
+
+  it("reports an unknown template instead of throwing", () => {
+    const result = buildInvitationView(record({ template: "emerald" }));
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error).toBe("unknown_template");
   });
 
   it("handles invitations without an RSVP deadline", () => {
@@ -181,8 +192,25 @@ describe("packages and templates", () => {
     expect(featuresFor("luxe")).toMatchObject({ story: true, personalLinks: true });
   });
 
-  it("falls back to the default template for an unknown slug", () => {
-    expect(templateFor("does-not-exist").slug).toBe("emerald");
+  it("knows each template by its database slug", () => {
+    expect(templateFor("ivory")?.pageClass).toBe("invitation-ivory");
+    expect(templateFor("terracotta")?.pageClass).toBe("invitation-terracotta");
+    expect(templateFor("velvet")?.pageClass).toBe("invitation-velvet");
+    expect(templateFor("luxe")).toBeNull();
+  });
+
+  it("opens more templates with each package; Luxe gets them all", () => {
+    expect(templatesFor("essential").map((t) => t.slug)).toEqual(["ivory"]);
+    expect(templatesFor("signature").map((t) => t.slug)).toEqual(["ivory", "terracotta"]);
+    expect(templatesFor("luxe").map((t) => t.slug)).toEqual(["ivory", "terracotta", "velvet"]);
+    expect(templateAllowed(TEMPLATES.velvet, "signature")).toBe(false);
+  });
+
+  it("matches the minimum packages in the database migration", () => {
+    const sql = readFileSync("supabase/migrations/20261201200000_self_serve_schema.sql", "utf8");
+    for (const t of Object.values(TEMPLATES)) {
+      expect(sql).toContain(`('${t.slug}', '${t.name}', '${t.minPackage}'`);
+    }
   });
 });
 

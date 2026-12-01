@@ -16,10 +16,10 @@ values
 
 update public.profiles set role = 'admin' where id = '00000000-0000-0000-0000-00000000ad01';
 
-insert into public.invitations (id, slug, owner_id, status)
+insert into public.invitations (id, slug, template, owner_id, status)
 values
-  ('00000000-0000-0000-0000-0000000000a1', 'test-one', '00000000-0000-0000-0000-00000000c001', 'published'),
-  ('00000000-0000-0000-0000-0000000000a2', 'test-two', '00000000-0000-0000-0000-00000000c002', 'draft');
+  ('00000000-0000-0000-0000-0000000000a1', 'test-one', 'terracotta', '00000000-0000-0000-0000-00000000c001', 'published'),
+  ('00000000-0000-0000-0000-0000000000a2', 'test-two', 'terracotta', '00000000-0000-0000-0000-00000000c002', 'draft');
 
 insert into public.guests (invitation_id, name, seats_allowed)
 values
@@ -52,14 +52,22 @@ begin
   assert (select count(*) from public.rsvps where name like 'Reply to %') = 1, 'couple sees only own replies';
   assert (select count(*) from public.profiles where email like '%@test.vows') = 1, 'couple sees only own profile';
 
-  -- Couples cannot write in phase 1 (writes are silently filtered by RLS or rejected).
-  update public.invitations set template = 'hacked' where slug = 'test-one';
+  -- Other couples' rows are invisible to writes (silently filtered by RLS).
+  update public.invitations set package = 'luxe' where slug = 'test-two';
   get diagnostics n = row_count;
-  assert n = 0, 'couple cannot update invitations';
+  assert n = 0, 'couple cannot update another couple''s invitation';
 
-  update public.profiles set role = 'admin' where id = '00000000-0000-0000-0000-00000000c001';
+  -- Their own invitation: allowed columns only (the self-serve rules are in self_serve.test.sql).
+  update public.invitations set shared_seat_cap = 3 where slug = 'test-one';
   get diagnostics n = row_count;
-  assert n = 0, 'couple cannot promote themselves to admin';
+  assert n = 1, 'couple can edit their own invitation';
+
+  begin
+    update public.profiles set role = 'admin' where id = '00000000-0000-0000-0000-00000000c001';
+    raise exception 'couple could promote themselves to admin';
+  exception when raise_exception then
+    if sqlerrm <> 'forbidden_change' then raise; end if;
+  end;
 
   delete from public.rsvps where name like 'Reply to %';
   get diagnostics n = row_count;

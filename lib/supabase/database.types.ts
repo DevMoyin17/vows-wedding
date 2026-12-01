@@ -14,6 +14,59 @@ export type Database = {
   }
   public: {
     Tables: {
+      audit_log: {
+        Row: {
+          action: string
+          actor_id: string | null
+          created_at: string
+          details: Json | null
+          id: number
+          invitation_id: string | null
+          order_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id?: string | null
+          created_at?: string
+          details?: Json | null
+          id?: never
+          invitation_id?: string | null
+          order_id?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          created_at?: string
+          details?: Json | null
+          id?: never
+          invitation_id?: string | null
+          order_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "audit_log_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "audit_log_invitation_id_fkey"
+            columns: ["invitation_id"]
+            isOneToOne: false
+            referencedRelation: "invitations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "audit_log_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       guests: {
         Row: {
           created_at: string
@@ -23,6 +76,7 @@ export type Database = {
           name: string
           phone: string | null
           seats_allowed: number
+          sent_at: string | null
           token: string
           updated_at: string
         }
@@ -35,6 +89,7 @@ export type Database = {
           name: string
           phone?: string | null
           seats_allowed?: number
+          sent_at?: string | null
           token?: string
           updated_at?: string
         }
@@ -46,6 +101,7 @@ export type Database = {
           name?: string
           phone?: string | null
           seats_allowed?: number
+          sent_at?: string | null
           token?: string
           updated_at?: string
         }
@@ -63,9 +119,12 @@ export type Database = {
         Row: {
           content: NonNullable<Json>
           created_at: string
+          draft_content: NonNullable<Json>
+          expires_at: string | null
           id: string
           owner_id: string | null
           package: Database["public"]["Enums"]["invitation_package"]
+          paid_package: Database["public"]["Enums"]["invitation_package"] | null
           published_at: string | null
           rsvp_deadline: string | null
           shared_seat_cap: number
@@ -78,23 +137,33 @@ export type Database = {
         Insert: {
           content?: NonNullable<Json>
           created_at?: string
+          draft_content?: NonNullable<Json>
+          expires_at?: string | null
           id?: string
           owner_id?: string | null
           package?: Database["public"]["Enums"]["invitation_package"]
+          paid_package?:
+            | Database["public"]["Enums"]["invitation_package"]
+            | null
           published_at?: string | null
           rsvp_deadline?: string | null
           shared_seat_cap?: number
           slug: string
           status?: Database["public"]["Enums"]["invitation_status"]
-          template?: string
+          template: string
           updated_at?: string
         }
         Update: {
           content?: NonNullable<Json>
           created_at?: string
+          draft_content?: NonNullable<Json>
+          expires_at?: string | null
           id?: string
           owner_id?: string | null
           package?: Database["public"]["Enums"]["invitation_package"]
+          paid_package?:
+            | Database["public"]["Enums"]["invitation_package"]
+            | null
           published_at?: string | null
           rsvp_deadline?: string | null
           shared_seat_cap?: number
@@ -111,7 +180,158 @@ export type Database = {
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "invitations_template_fkey"
+            columns: ["template"]
+            isOneToOne: false
+            referencedRelation: "templates"
+            referencedColumns: ["slug"]
+          },
         ]
+      }
+      media: {
+        Row: {
+          bytes: number
+          created_at: string
+          height: number | null
+          id: string
+          invitation_id: string
+          kind: Database["public"]["Enums"]["media_kind"]
+          mime: string
+          owner_id: string
+          path: string
+          width: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          bytes: number
+          created_at?: string
+          height?: number | null
+          id?: string
+          invitation_id: string
+          kind: Database["public"]["Enums"]["media_kind"]
+          mime: string
+          owner_id: string
+          path: string
+          width?: number | null
+        }
+        Update: {
+          bytes?: number
+          created_at?: string
+          height?: number | null
+          id?: string
+          invitation_id?: string
+          kind?: Database["public"]["Enums"]["media_kind"]
+          mime?: string
+          owner_id?: string
+          path?: string
+          width?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "media_invitation_id_fkey"
+            columns: ["invitation_id"]
+            isOneToOne: false
+            referencedRelation: "invitations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "media_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      orders: {
+        Row: {
+          amount_kobo: number
+          created_at: string
+          currency: string
+          id: string
+          invitation_id: string | null
+          kind: Database["public"]["Enums"]["order_kind"]
+          package: Database["public"]["Enums"]["invitation_package"]
+          paid_at: string | null
+          provider: string
+          provider_payload: Json | null
+          provider_reference: string | null
+          status: Database["public"]["Enums"]["order_status"]
+          updated_at: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount_kobo: number
+          created_at?: string
+          currency?: string
+          id?: string
+          invitation_id?: string | null
+          kind: Database["public"]["Enums"]["order_kind"]
+          package: Database["public"]["Enums"]["invitation_package"]
+          paid_at?: string | null
+          provider?: string
+          provider_payload?: Json | null
+          provider_reference?: string | null
+          status?: Database["public"]["Enums"]["order_status"]
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          amount_kobo?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          invitation_id?: string | null
+          kind?: Database["public"]["Enums"]["order_kind"]
+          package?: Database["public"]["Enums"]["invitation_package"]
+          paid_at?: string | null
+          provider?: string
+          provider_payload?: Json | null
+          provider_reference?: string | null
+          status?: Database["public"]["Enums"]["order_status"]
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orders_invitation_id_fkey"
+            columns: ["invitation_id"]
+            isOneToOne: false
+            referencedRelation: "invitations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      plans: {
+        Row: {
+          active: boolean
+          package: Database["public"]["Enums"]["invitation_package"]
+          price_kobo: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          package: Database["public"]["Enums"]["invitation_package"]
+          price_kobo: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          package?: Database["public"]["Enums"]["invitation_package"]
+          price_kobo?: number
+          updated_at?: string
+        }
+        Relationships: []
       }
       profiles: {
         Row: {
@@ -138,6 +358,19 @@ export type Database = {
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
           updated_at?: string
+        }
+        Relationships: []
+      }
+      reserved_slugs: {
+        Row: {
+          slug: string
+        }
+        ComputedFields: never
+        Insert: {
+          slug: string
+        }
+        Update: {
+          slug?: string
         }
         Relationships: []
       }
@@ -203,6 +436,64 @@ export type Database = {
           },
         ]
       }
+      slug_redirects: {
+        Row: {
+          created_at: string
+          invitation_id: string
+          old_slug: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          invitation_id: string
+          old_slug: string
+        }
+        Update: {
+          created_at?: string
+          invitation_id?: string
+          old_slug?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "slug_redirects_invitation_id_fkey"
+            columns: ["invitation_id"]
+            isOneToOne: false
+            referencedRelation: "invitations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      templates: {
+        Row: {
+          active: boolean
+          created_at: string
+          min_package: Database["public"]["Enums"]["invitation_package"]
+          name: string
+          slug: string
+          sort: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          min_package: Database["public"]["Enums"]["invitation_package"]
+          name: string
+          slug: string
+          sort?: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          min_package?: Database["public"]["Enums"]["invitation_package"]
+          name?: string
+          slug?: string
+          sort?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -221,10 +512,17 @@ export type Database = {
         }
         Returns: Json
       }
+      change_slug: {
+        Args: { p_invitation: string; p_slug: string }
+        Returns: undefined
+      }
+      check_slug: { Args: { p_slug: string }; Returns: string }
+      create_order: { Args: { p_invitation: string }; Returns: Json }
       get_guest: { Args: { p_slug: string; p_token: string }; Returns: Json }
       get_invitation: { Args: { p_slug: string }; Returns: Json }
       invitation_route: { Args: { p_slug: string }; Returns: Json }
       normalize_phone: { Args: { p_phone: string }; Returns: string }
+      publish_invitation: { Args: { p_invitation: string }; Returns: Json }
       submit_rsvp_personal: {
         Args: {
           p_choice: string
@@ -251,6 +549,9 @@ export type Database = {
       app_role: "couple" | "admin"
       invitation_package: "essential" | "signature" | "luxe"
       invitation_status: "draft" | "published" | "archived"
+      media_kind: "photo" | "audio"
+      order_kind: "purchase" | "upgrade"
+      order_status: "pending" | "paid" | "failed" | "cancelled" | "refunded"
       rsvp_choice: "accepts" | "declines"
       rsvp_source: "personal" | "shared"
     }
@@ -383,6 +684,9 @@ export const Constants = {
       app_role: ["couple", "admin"],
       invitation_package: ["essential", "signature", "luxe"],
       invitation_status: ["draft", "published", "archived"],
+      media_kind: ["photo", "audio"],
+      order_kind: ["purchase", "upgrade"],
+      order_status: ["pending", "paid", "failed", "cancelled", "refunded"],
       rsvp_choice: ["accepts", "declines"],
       rsvp_source: ["personal", "shared"],
     },

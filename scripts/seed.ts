@@ -10,6 +10,7 @@
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { invitationContentSchema, PACKAGES } from "../lib/invitation/schema.ts";
+import { TEMPLATES, isTemplateSlug, templateAllowed } from "../lib/invitation/templates.ts";
 
 const SEED_DIR = "supabase/seed";
 const OUT = "supabase/seed.sql";
@@ -47,6 +48,13 @@ for (const file of files) {
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(seed.slug)) problems.push("slug: invalid");
   if (!(PACKAGES as readonly string[]).includes(seed.package)) problems.push("package: invalid");
   if (!STATUSES.includes(seed.status)) problems.push("status: invalid");
+  if (!isTemplateSlug(seed.template)) problems.push("template: unknown");
+  else if (
+    (PACKAGES as readonly string[]).includes(seed.package) &&
+    !templateAllowed(TEMPLATES[seed.template], seed.package as (typeof PACKAGES)[number])
+  ) {
+    problems.push("template: not available on this package");
+  }
 
   if (problems.length) {
     failed = true;
@@ -61,13 +69,16 @@ for (const file of files) {
   statements.push(
     [
       `-- ${file}`,
-      `insert into public.invitations (slug, template, package, status, content, rsvp_deadline, shared_seat_cap, published_at)`,
+      `insert into public.invitations (slug, template, package, status, content, draft_content, paid_package, rsvp_deadline, shared_seat_cap, published_at)`,
       `values (${literal(seed.slug)}, ${literal(seed.template)}, ${literal(seed.package)}, ${literal(seed.status)},`,
-      `        ${DELIMITER}${json}${DELIMITER}::jsonb, ${literal(seed.rsvpDeadline)}, ${Number(seed.sharedSeatCap)},`,
+      `        ${DELIMITER}${json}${DELIMITER}::jsonb, ${DELIMITER}${json}${DELIMITER}::jsonb,`,
+      `        ${seed.status === "published" ? literal(seed.package) : "null"}, ${literal(seed.rsvpDeadline)}, ${Number(seed.sharedSeatCap)},`,
       `        ${seed.status === "published" ? "now()" : "null"})`,
       `on conflict (slug) do update set`,
       `  template = excluded.template,`,
       `  package = excluded.package,`,
+      `  draft_content = excluded.draft_content,`,
+      `  paid_package = excluded.paid_package,`,
       `  status = excluded.status,`,
       `  content = excluded.content,`,
       `  rsvp_deadline = excluded.rsvp_deadline,`,

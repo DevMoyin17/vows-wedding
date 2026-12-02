@@ -9,6 +9,7 @@ import { Sparkles } from "../components/Sparkles";
 import { WaxSeal } from "../components/WaxSeal";
 import { Flourish } from "../components/Flourish";
 import { useInvitation } from "../context";
+import { headingsFor } from "../lib/headings";
 import { downloadWeddingIcs } from "../lib/calendar";
 import { inView, riseChild, reducedChild } from "../lib/motion";
 import {
@@ -295,6 +296,7 @@ export function Scene08Rsvp({ onNext, onDetails }: { onNext: () => void; onDetai
 
   /* ---------------------------------------------------------------- form -- */
   const initial = (name.trim()[0] || "G").toUpperCase();
+  const titled = headingsFor(view.template.slug).rsvp;
 
   return (
     <section className="scene scene-reply" aria-label="RSVP">
@@ -305,11 +307,22 @@ export function Scene08Rsvp({ onNext, onDetails }: { onNext: () => void; onDetai
         whileInView="animate"
         viewport={inView}
       >
-        <p className="kicker">The favour of a reply</p>
-        <p className="reply-mark" aria-hidden="true">
-          RS<span>VP</span>
-        </p>
-        {view.rsvp.by && <h1>by {view.rsvp.by}</h1>}
+        {titled ? (
+          <>
+            <p className="kicker">
+              {view.rsvp.by ? `Kindly reply by ${view.rsvp.by}` : "Kindly reply"}
+            </p>
+            <h1 className="type-display reply-title">{titled.title}</h1>
+          </>
+        ) : (
+          <>
+            <p className="kicker">The favour of a reply</p>
+            <p className="reply-mark" aria-hidden="true">
+              RS<span>VP</span>
+            </p>
+            {view.rsvp.by && <h1>by {view.rsvp.by}</h1>}
+          </>
+        )}
       </motion.header>
 
       <motion.form

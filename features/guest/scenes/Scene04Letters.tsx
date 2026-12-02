@@ -2,17 +2,21 @@
 
 import { useState } from "react";
 import { motion, useReducedMotion, type Variants } from "framer-motion";
-import type { StoryChapter } from "@/lib/invitation/schema";
+import type { Photo as PhotoData, StoryChapter } from "@/lib/invitation/schema";
 import { useInvitation } from "../context";
 import { inView, riseChild, reducedChild } from "../lib/motion";
+import { headingsFor } from "../lib/headings";
+import { Photo } from "../components/Photo";
 
 function StoryCard({
   item,
+  photo,
   child,
   reduced,
   wide = false,
 }: {
   item: StoryChapter;
+  photo?: PhotoData;
   child: Variants;
   reduced: boolean;
   wide?: boolean;
@@ -28,6 +32,18 @@ function StoryCard({
       whileHover={reduced ? undefined : { y: -6 }}
       transition={{ type: "spring", stiffness: 280, damping: 22 }}
     >
+      {photo && (
+        <figure className="letter-card__photo">
+          <Photo
+            photo={photo}
+            alt=""
+            width={360}
+            height={420}
+            sizes="(min-width: 700px) 320px, 60vw"
+          />
+          <figcaption>{item.label}</figcaption>
+        </figure>
+      )}
       <div className="letter-card__heading">
         <p className="letter-card__date">{item.label}</p>
         <h2 className="letter-card__title">{item.title}</h2>
@@ -61,6 +77,7 @@ export function Scene04Letters() {
   const child = reduced ? reducedChild : riseChild;
   const story = view.content.story;
   const chapters = story?.chapters ?? [];
+  const head = headingsFor(view.template.slug).story;
 
   return (
     <section className="scene scene-letters" aria-label="Our story">
@@ -71,8 +88,8 @@ export function Scene04Letters() {
         whileInView="animate"
         viewport={inView}
       >
-        <p className="kicker">Letters from</p>
-        <h1 className="type-display">Our Love Story</h1>
+        <p className="kicker">{head.kicker}</p>
+        <h1 className="type-display">{head.title}</h1>
         {story?.intro && <p className="story-intro">{story.intro}</p>}
       </motion.header>
 
@@ -84,7 +101,14 @@ export function Scene04Letters() {
         viewport={inView}
       >
         {chapters.map((m, index) => (
-          <StoryCard key={m.title} item={m} child={child} reduced={reduced} wide={index === 3} />
+          <StoryCard
+            key={m.title}
+            item={m}
+            photo={m.photo ? view.content.photos[m.photo] : undefined}
+            child={child}
+            reduced={reduced}
+            wide={index === 3}
+          />
         ))}
       </motion.ol>
     </section>

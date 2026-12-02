@@ -1008,3 +1008,306 @@
   height: 42px;
   border: 1.5px dashed var(--tc-gold-line);
 }
+
+/* ===================================================== story photos ==== */
+/* Chapter photos appear in the designs that use them; Terracotta and Velvet
+   keep their text-only letters. */
+.letter-card__photo {
+  display: none;
+  margin: 0;
+}
+/* (scenes.css sizes an older thumbnail with this class; reset it) */
+.scene-letters .letter-card .letter-card__photo {
+  width: auto;
+  height: auto;
+  border-radius: 0;
+}
+.letter-card__photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.letter-card__photo figcaption {
+  display: none;
+}
+:is(
+    .invitation-garden,
+    .invitation-lace,
+    .invitation-coast,
+    .invitation-midnight,
+    .invitation-royalty
+  )
+  .letter-card__photo {
+  display: block;
+}
+/* garden: arched photo beside the text, alternating sides */
+.invitation-garden.invitation-garden .letter-card {
+  display: grid;
+  grid-template-columns: 42% 1fr;
+  gap: 16px;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.invitation-garden.invitation-garden .letter-card::before {
+  display: none;
+}
+.invitation-garden.invitation-garden .letter-card > :not(.letter-card__photo) {
+  grid-column: 2;
+}
+.invitation-garden.invitation-garden .letter-card__photo {
+  grid-column: 1;
+  grid-row: 1 / span 4;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: 999px 999px 10px 10px;
+}
+.invitation-garden.invitation-garden .letter-card:nth-child(even) {
+  grid-template-columns: 1fr 42%;
+}
+.invitation-garden.invitation-garden .letter-card:nth-child(even) > :not(.letter-card__photo) {
+  grid-column: 1;
+  text-align: right;
+}
+.invitation-garden.invitation-garden .letter-card:nth-child(even) .letter-card__photo {
+  grid-column: 2;
+}
+/* lace: a small square print beside the heading */
+.invitation-lace.invitation-lace .letter-card {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  column-gap: 14px;
+}
+.invitation-lace.invitation-lace .letter-card > :not(.letter-card__photo) {
+  grid-column: 1 / -1;
+}
+.invitation-lace.invitation-lace .letter-card__photo {
+  grid-column: 1;
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+  border-radius: 4px;
+}
+.invitation-lace.invitation-lace .letter-card__photo + .letter-card__heading {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+}
+/* coast: a polaroid on each postcard */
+.invitation-coast.invitation-coast .letter-card__photo {
+  width: 62%;
+  margin: 0 auto 6px;
+  padding: 8px 8px 0;
+  background: #fff;
+  box-shadow: 0 10px 22px rgba(30, 50, 60, 0.14);
+  rotate: -2deg;
+}
+.invitation-coast.invitation-coast .letter-card:nth-child(even) .letter-card__photo {
+  rotate: 2deg;
+}
+.invitation-coast.invitation-coast .letter-card__photo img {
+  aspect-ratio: 1;
+}
+.invitation-coast.invitation-coast .letter-card__photo figcaption {
+  display: block;
+  padding: 8px 0 10px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 15px;
+  text-align: center;
+  color: var(--tc-ink);
+}
+/* midnight: a full-width figure with a caption */
+.invitation-midnight.invitation-midnight .letter-card__photo img {
+  aspect-ratio: 4 / 3;
+}
+.invitation-midnight.invitation-midnight .letter-card__photo figcaption {
+  display: block;
+  padding-top: 8px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  opacity: 0.7;
+}
+.invitation-midnight.invitation-midnight .letter-card__photo figcaption::before {
+  content: "Fig. — ";
+}
+
+/* ============================================================ gallery ==== */
+.gl-grid {
+  max-width: 620px;
+  margin: 28px auto 0;
+  padding: 0 18px;
+}
+.gl-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gl-print,
+.gl-cover button {
+  display: grid;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: center;
+  cursor: zoom-in;
+}
+.gl-print__img {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+}
+.gl-print__img img,
+.gl-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.gl-print__caption {
+  min-height: 1em;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 17px;
+  color: var(--tc-ink);
+}
+.gl-print__caption:empty {
+  display: none;
+}
+/* garden: alternate arches, staggered columns */
+.gl--garden .gl-print__img {
+  border-radius: 14px;
+}
+.gl--garden .gl-item:nth-child(4n + 1) .gl-print__img,
+.gl--garden .gl-item:nth-child(4n + 4) .gl-print__img {
+  border-radius: 999px 999px 14px 14px;
+  aspect-ratio: 3 / 4.4;
+}
+.gl--garden .gl-item:nth-child(even) {
+  margin-top: 26px;
+}
+.gl--garden .gl-print__caption {
+  display: none;
+}
+/* lace: mounted prints */
+.gl--lace .gl-print {
+  gap: 10px;
+  padding: 8px 8px 12px;
+  background: var(--tc-paper);
+  box-shadow:
+    0 0 0 1px var(--tc-gold-line),
+    0 14px 30px rgba(60, 40, 40, 0.06);
+}
+/* coast: tilted polaroids */
+.gl--coast .gl-print {
+  gap: 10px;
+  padding: 9px 9px 14px;
+  background: #fff;
+  box-shadow: 0 16px 30px rgba(30, 50, 60, 0.14);
+  rotate: -2deg;
+}
+.gl--coast .gl-item:nth-child(even) .gl-print {
+  rotate: 2.2deg;
+}
+.gl--coast .gl-item:nth-child(3n) .gl-print {
+  rotate: -0.6deg;
+}
+.gl--coast .gl-print__img {
+  aspect-ratio: 1 / 1.05;
+}
+/* midnight: contact sheet */
+.gl--midnight .gl-cover {
+  margin: 0 0 18px;
+}
+.gl--midnight .gl-cover img {
+  aspect-ratio: 4 / 3;
+}
+.gl--midnight .gl-cover figcaption {
+  padding-top: 8px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  text-align: left;
+  opacity: 0.75;
+}
+.gl--midnight .gl-list {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.gl--midnight .gl-print {
+  gap: 4px;
+  text-align: left;
+}
+.gl--midnight .gl-print__img {
+  aspect-ratio: 1;
+}
+.gl--midnight .gl-print__caption {
+  font-family: var(--font-body);
+  font-style: normal;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  opacity: 0.7;
+}
+
+/* ======================================================= rsvp titles ==== */
+.page-section .scene-reply .scene-head h1.reply-title {
+  margin-top: 8px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(38px, 10vw, 56px);
+  line-height: 1.05;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--tc-ink);
+}
+.invitation-coast .page-section .scene-reply .scene-head h1.reply-title {
+  font-style: italic;
+}
+.invitation-midnight.invitation-midnight .scene-reply .scene-head {
+  text-align: left;
+  padding-inline: 22px;
+}
+.invitation-midnight .page-section .scene-reply .scene-head h1.reply-title {
+  font-weight: 500;
+  font-size: clamp(44px, 12vw, 70px);
+}
+.invitation-midnight.invitation-midnight .scene-reply .scene-head .kicker {
+  display: block;
+  padding-top: 12px;
+  border-top: 1.5px solid currentColor;
+  font-family: var(--font-body);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+}
+.invitation-midnight .page-section .scene-reply .scene-head h1.reply-title::after {
+  display: none;
+}
+/* story photos sit above the heading with room to breathe */
+.invitation-coast.invitation-coast .letter-card__photo {
+  margin-bottom: 14px;
+}
+.invitation-coast.invitation-coast .letter-card__photo figcaption {
+  display: none;
+}
+.invitation-coast.invitation-coast .letter-card__photo {
+  padding-bottom: 8px;
+}
+.invitation-midnight.invitation-midnight .letter-card__photo {
+  align-self: stretch;
+  width: 100%;
+  margin-bottom: 14px;
+}
+.letter-card .letter-card__photo {
+  flex-shrink: 0;
+}
+:is(.invitation-coast, .invitation-midnight) .letter-card .letter-card__photo img {
+  height: auto;
+}

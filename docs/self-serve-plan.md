@@ -2,7 +2,7 @@
 
 **Couples create, customise, pay for and publish their own invitation, with no WhatsApp step.**
 
-Status: all decisions agreed 2026-12-01. No code yet.
+Status: all decisions agreed 2026-12-01. Steps 1–5 done, step 8 built (waiting on keys); see §14.
 
 ## 1. What changes from phase 1
 
@@ -196,8 +196,9 @@ stablecoins, and signed webhooks for payments and refunds.
 
 - Flow: "Go live" → server creates a pending order with the price from our database → Bachs
   checkout → Bachs webhook → we verify the signature, the amount and the currency → order paid →
-  package unlocked → invitation published → receipt email. The browser's return page only shows
-  "confirming…" and never publishes anything itself.
+  package unlocked → invitation published → receipt email. The return page (`/pay/return`) and the
+  webhook both settle the order the same way: our server asks Bachs for the checkout session and
+  only a fully paid session completes the order. Neither trusts what the browser or the event says.
 - A daily job re-checks orders still pending with the Bachs API, in case a webhook was missed.
 - Upgrades after going live: pay the difference (Essential → Luxe = ₦25,000).
 - Prices live in a `plans` table read by the landing page, checkout and receipts.
@@ -279,23 +280,23 @@ section choices are checked against the package in the database as well as in th
 
 ## 14. Order of work
 
-| Step | What                                                                                                                                                                                                                                            |
-| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0    | Finish phase 1 (e2e tests, Vercel preview). Buy the .ng domain, point it at Vercel, set up ZeptoMail sending (placeholders `ROOT_DOMAIN`, `ZEPTOMAIL_TOKEN`, `MAIL_FROM` until then). Bachs sandbox key: in `.env.local` as `BACHS_SECRET_KEY`. |
-| 1 ✓  | Data model: migrations, RLS, types; `templates` and `plans` tables; template column back. Done 2026-12-01 (`20261201200000_self_serve_schema.sql` + two fixes; tests in `supabase/tests/self_serve.test.sql`).                                  |
-| 2 ✓  | Accounts: email + password sign-up/in, verification, reset, protected `/dashboard` and `/admin`. Done 2026-12-01. ZeptoMail as Supabase SMTP waits for the domain; Supabase's built-in sender is used meanwhile (a few emails per hour).        |
-| 3    | Onboarding: template gallery → package → names/date/address → account → draft created.                                                                                                                                                          |
-| 4    | Editor I: dashboard shell, template picker, checklist, core sections, autosave, live preview.                                                                                                                                                   |
-| 5    | Media: Storage, uploads, cropping, compression.                                                                                                                                                                                                 |
-| 6    | Editor II: package-gated sections, Luxe colours, lock + upgrade prompts.                                                                                                                                                                        |
-| 7    | Preview and publish: private preview link, publish/republish, cache revalidation.                                                                                                                                                               |
-| 8    | Payments: Bachs checkout, webhook, verification job, receipts, upgrades.                                                                                                                                                                        |
-| 9    | Subdomains: host routing, wildcard domain, redirects, share kit + QR.                                                                                                                                                                           |
-| 10   | Guests and RSVPs: replies view by package, guest list, import, personal links, WhatsApp links, reports.                                                                                                                                         |
-| 11   | Emails and lifecycle: reminders, RSVP updates, archiving 10 days after the event.                                                                                                                                                               |
-| 12   | Two new templates (one Essential, one Signature).                                                                                                                                                                                               |
-| 13   | Admin dashboard.                                                                                                                                                                                                                                |
-| 14   | Landing page and legal updates (privacy covers guests' phone numbers under the Nigeria Data Protection Act); launch.                                                                                                                            |
+| Step | What                                                                                                                                                                                                                                                                                                                                                               |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 0    | Finish phase 1 (e2e tests, Vercel preview). Buy the .ng domain, point it at Vercel, set up ZeptoMail sending (placeholders `ROOT_DOMAIN`, `ZEPTOMAIL_TOKEN`, `MAIL_FROM` until then). Bachs sandbox key: in `.env.local` as `BACHS_SECRET_KEY`.                                                                                                                    |
+| 1 ✓  | Data model: migrations, RLS, types; `templates` and `plans` tables; template column back. Done 2026-12-01 (`20261201200000_self_serve_schema.sql` + two fixes; tests in `supabase/tests/self_serve.test.sql`).                                                                                                                                                     |
+| 2 ✓  | Accounts: email + password sign-up/in, verification, reset, protected `/dashboard` and `/admin`. Done 2026-12-01. ZeptoMail as Supabase SMTP waits for the domain; Supabase's built-in sender is used meanwhile (a few emails per hour).                                                                                                                           |
+| 3 ✓  | Onboarding: package → design → names/date/address → account → draft created. Done 2026-12-01 (package first; it decides which designs are shown).                                                                                                                                                                                                                  |
+| 4 ✓  | Editor I: dashboard shell, checklist, every section, save + live preview. Done 2026-12-01.                                                                                                                                                                                                                                                                         |
+| 5 ✓  | Media: Storage uploads, compression to WebP in the browser, gallery limits by package, music. Done 2026-12-01 (no cropping yet).                                                                                                                                                                                                                                   |
+| 6 ✓  | Editor II: package-gated sections, curated colours (any colour on Luxe), locks. Done 2026-12-01; upgrades are paid from the Go live panel.                                                                                                                                                                                                                         |
+| 7    | Preview and publish: private preview link, publish/republish, cache revalidation.                                                                                                                                                                                                                                                                                  |
+| 8 ◐  | Payments: Bachs checkout, return page, signed webhook, upgrades (pay the difference). Built 2026-12-02 and checked against the sandbox up to checkout creation. To finish: `SUPABASE_SERVICE_ROLE_KEY`, `BACHS_WEBHOOK_SECRET` (webhook at `/api/webhooks/bachs`), a public `NEXT_PUBLIC_SITE_URL` (Bachs refuses localhost), the daily re-check job and receipts. |
+| 9    | Subdomains: host routing, wildcard domain, redirects, share kit + QR.                                                                                                                                                                                                                                                                                              |
+| 10   | Guests and RSVPs: replies view by package, guest list, import, personal links, WhatsApp links, reports.                                                                                                                                                                                                                                                            |
+| 11   | Emails and lifecycle: reminders, RSVP updates, archiving 10 days after the event.                                                                                                                                                                                                                                                                                  |
+| 12   | Two new templates (one Essential, one Signature).                                                                                                                                                                                                                                                                                                                  |
+| 13   | Admin dashboard.                                                                                                                                                                                                                                                                                                                                                   |
+| 14   | Landing page and legal updates (privacy covers guests' phone numbers under the Nigeria Data Protection Act); launch.                                                                                                                                                                                                                                               |
 
 Steps 1–7 give a product that works end to end with payment switched off; 8–9 make it sellable;
 10–14 complete what the pricing promises. Step 12 can run in parallel with any other step.

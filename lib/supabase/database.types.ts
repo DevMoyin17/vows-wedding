@@ -512,11 +512,25 @@ export type Database = {
         }
         Returns: Json
       }
+      attach_checkout: {
+        Args: { p_checkout: string; p_order: string }
+        Returns: undefined
+      }
       change_slug: {
         Args: { p_invitation: string; p_slug: string }
         Returns: undefined
       }
       check_slug: { Args: { p_slug: string }; Returns: string }
+      complete_order: {
+        Args: {
+          p_amount_kobo: number
+          p_currency: string
+          p_order: string
+          p_payload: Json
+          p_provider_reference: string
+        }
+        Returns: Json
+      }
       create_order: { Args: { p_invitation: string }; Returns: Json }
       get_guest: { Args: { p_slug: string; p_token: string }; Returns: Json }
       get_invitation: { Args: { p_slug: string }; Returns: Json }

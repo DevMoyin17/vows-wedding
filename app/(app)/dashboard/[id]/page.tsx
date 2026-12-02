@@ -4,15 +4,38 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { HeaderSkeleton } from "@/features/dashboard/DashboardShell";
 import { EditorFrame, SectionList } from "@/features/editor/EditorFrame";
+import { Alert } from "@/features/auth/forms";
+import { GoLivePanel } from "@/features/editor/GoLive";
 import { PreviewFrame } from "@/features/editor/ui";
+import { formatNaira, getCatalogue } from "@/lib/catalogue";
 import { requireUser } from "@/lib/auth/user";
 import { draftView, getEditableInvitation } from "@/lib/editor/load";
 import { SECTIONS, sectionDone, sectionUnlocked } from "@/lib/editor/sections";
 
 export const metadata: Metadata = { title: "Your invitation" };
 
-async function Overview({ params }: PageProps<"/dashboard/[id]">) {
+const RANK = { essential: 0, signature: 1, luxe: 2 } as const;
+
+const NOTICES: Record<string, { tone: "notice" | "error"; text: string }> = {
+  paid: { tone: "notice", text: "Payment received. Thank you! Your invitation is live." },
+  published: { tone: "notice", text: "Published. Your guests now see the latest version." },
+  pending: {
+    tone: "notice",
+    text: "We are waiting for Bachs to confirm your payment. This page will show it once it does; refresh in a minute.",
+  },
+  failed: {
+    tone: "error",
+    text: "That payment didn't go through. You have not been charged; please try again.",
+  },
+  cancelled: {
+    tone: "notice",
+    text: "Payment cancelled. Your draft is safe; go live whenever you are ready.",
+  },
+};
+
+async function Overview({ params, searchParams }: PageProps<"/dashboard/[id]">) {
   const { id } = await params;
+  const query = await searchParams;
   const user = await requireUser(`/dashboard/${id}`);
   const inv = await getEditableInvitation(id);
   if (!inv) notFound();
@@ -26,12 +49,28 @@ async function Overview({ params }: PageProps<"/dashboard/[id]">) {
     sectionDone(s.key, inv.draft, { rsvpDeadline: inv.rsvpDeadline }),
   ).length;
   const ready = draftView(inv).ok;
+  const { prices } = await getCatalogue();
+  const paid = inv.paidPackage !== null && RANK[inv.paidPackage] >= RANK[inv.package];
+  const due = prices[inv.package] - (inv.paidPackage ? prices[inv.paidPackage] : 0);
+  const notice =
+    query.paid === "1"
+      ? NOTICES.paid
+      : query.published === "1"
+        ? NOTICES.published
+        : typeof query.payment === "string"
+          ? NOTICES[query.payment]
+          : undefined;
   const next = required.find(
     (s) => !sectionDone(s.key, inv.draft, { rsvpDeadline: inv.rsvpDeadline }),
   );
 
   return (
     <EditorFrame user={user} inv={inv}>
+      {notice && (
+        <div className="mb-6">
+          <Alert tone={notice.tone}>{notice.text}</Alert>
+        </div>
+      )}
       <h1 className="font-display text-4xl font-medium text-ink sm:text-5xl">
         Personalise your invitation
       </h1>
@@ -62,9 +101,6 @@ async function Overview({ params }: PageProps<"/dashboard/[id]">) {
               >
                 Open the preview
               </Link>
-              <span className="rounded-full border border-ink/15 px-5 py-2.5 text-sm text-muted">
-                Go live: coming with payments
-              </span>
             </div>
           </>
         ) : (
@@ -85,6 +121,23 @@ async function Overview({ params }: PageProps<"/dashboard/[id]">) {
             )}
           </>
         )}
+      </div>
+
+      <div className="mt-6">
+        <GoLivePanel
+          id={inv.id}
+          ready={ready}
+          live={inv.status === "published"}
+          paid={paid}
+          pkg={inv.package}
+          paidPkg={inv.paidPackage}
+          dueLabel={`${formatNaira(Math.max(due, 0))}${inv.paidPackage ? " (upgrade)" : ""}`}
+          prices={{
+            essential: formatNaira(prices.essential),
+            signature: formatNaira(prices.signature),
+            luxe: formatNaira(prices.luxe),
+          }}
+        />
       </div>
 
       <section className="mt-8 lg:hidden" aria-label="Sections">

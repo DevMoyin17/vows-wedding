@@ -539,6 +539,57 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_grant_package: {
+        Args: {
+          p_invitation: string
+          p_package: Database["public"]["Enums"]["invitation_package"]
+          p_reason: string
+        }
+        Returns: undefined
+      }
+      admin_mark_refunded: {
+        Args: { p_note: string; p_order: string }
+        Returns: undefined
+      }
+      admin_reserve_slug: {
+        Args: { p_reserve: boolean; p_slug: string }
+        Returns: undefined
+      }
+      admin_set_expiry: {
+        Args: { p_expires: string; p_invitation: string; p_reason: string }
+        Returns: undefined
+      }
+      admin_set_invitation_status: {
+        Args: {
+          p_invitation: string
+          p_reason: string
+          p_status: Database["public"]["Enums"]["invitation_status"]
+        }
+        Returns: undefined
+      }
+      admin_set_price: {
+        Args: {
+          p_package: Database["public"]["Enums"]["invitation_package"]
+          p_price_kobo: number
+        }
+        Returns: undefined
+      }
+      admin_set_role: {
+        Args: {
+          p_role: Database["public"]["Enums"]["app_role"]
+          p_user: string
+        }
+        Returns: undefined
+      }
+      admin_set_template: {
+        Args: {
+          p_active: boolean
+          p_min: Database["public"]["Enums"]["invitation_package"]
+          p_slug: string
+        }
+        Returns: undefined
+      }
+      admin_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       attach_checkout: {
         Args: { p_checkout: string; p_order: string }
         Returns: undefined

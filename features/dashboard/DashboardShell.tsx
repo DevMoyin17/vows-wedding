@@ -12,6 +12,11 @@ export function DashboardHeader({ user }: { user: CurrentUser }) {
           VOWS<span className="text-wine">.</span>
         </Link>
         <div className="flex items-center gap-4">
+          {user.role === "admin" && (
+            <Link href="/admin" className="text-sm font-semibold text-wine hover:underline">
+              Admin
+            </Link>
+          )}
           <span className="hidden text-sm text-muted sm:inline">{name}</span>
           <form action={signOut}>
             <button

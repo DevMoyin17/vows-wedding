@@ -171,7 +171,11 @@ export function GuestList({
                       href={whatsappLink(normalizePhone(g.phone)!, messageFor(g))}
                       target="_blank"
                       rel="noreferrer"
-                      onClick={() => start(() => void markSent(id, g.id))}
+                      onClick={() =>
+                        start(async () => {
+                          await markSent(id, g.id);
+                        })
+                      }
                       className="rounded-full bg-[#1f8f4e] px-4 py-2 font-semibold text-white hover:brightness-95"
                     >
                       {g.sentAt ? "Send again" : "Send on WhatsApp"}
@@ -199,7 +203,9 @@ export function GuestList({
                     disabled={busy}
                     onClick={() => {
                       if (confirm(`Remove ${g.name}? Their link and any reply will be removed.`)) {
-                        start(() => void removeGuest(id, g.id));
+                        start(async () => {
+                          await removeGuest(id, g.id);
+                        });
                       }
                     }}
                     className="text-muted hover:text-wine-dark"

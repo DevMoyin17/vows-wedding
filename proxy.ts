@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { safeNext } from "@/lib/auth/validation";
 import { parseInvitationPath, sectionExists, SLUG_PATTERN } from "@/lib/invitation/routing";
 import { PACKAGES, type PackageSlug } from "@/lib/invitation/schema";
+import { slugFromHost } from "@/lib/invitation/hosts";
 import { redirectKeepingSession, refreshSession } from "@/lib/supabase/proxy-session";
 
 /**
@@ -13,6 +14,10 @@ import { redirectKeepingSession, refreshSession } from "@/lib/supabase/proxy-ses
  *    every page and action checks again close to the data.
  *
  * 2. Real 404s for invitation URLs.
+ *
+ * 3. Couples' own addresses. With ROOT_DOMAIN set, <slug>.<root>/ and
+ *    <slug>.<root>/<section> are served from /i/<slug>/…, and the old
+ *    /i/<slug> links on the main site redirect there.
  *
  * With Cache Components the invitation page sends its static shell first, so
  * a notFound() inside the page can only show the not-found UI with a 200.
@@ -35,6 +40,10 @@ export const config = {
     "/reset-password",
     "/new/finish",
     "/preview/:path*",
+    "/s/:path*",
+    // an invitation's own subdomain: its opening and sections
+    "/",
+    "/:section(the-couple|save-the-date|our-story|wedding-details|photographs|rsvp|with-love)",
   ],
 };
 
@@ -93,23 +102,94 @@ async function lookup(slug: string): Promise<PackageSlug | null | undefined> {
   }
 }
 
-function notFound(request: NextRequest) {
-  return NextResponse.rewrite(new URL("/invitation-not-found", request.url), { status: 404 });
+/**
+ * The "invitation not found" page with a real 404 status. A rewrite cannot
+ * carry the status (the page is prerendered and served from the cache with
+ * 200), so its HTML is fetched once from this same server, kept for a few
+ * minutes, and returned as a 404. If that fetch fails, the rewrite still shows
+ * the right page.
+ */
+const NOT_FOUND_TTL = 5 * 60_000;
+let notFoundHtml: { html: string; expires: number } | null = null;
+
+async function notFound(request: NextRequest) {
+  const page = new URL("/invitation-not-found", request.url);
+  if (!notFoundHtml || notFoundHtml.expires < Date.now()) {
+    try {
+      const res = await fetch(new URL(page.pathname, request.nextUrl.origin), {
+        cache: "no-store",
+        signal: AbortSignal.timeout(2500),
+      });
+      if (res.ok) notFoundHtml = { html: await res.text(), expires: Date.now() + NOT_FOUND_TTL };
+    } catch {
+      /* fall back to the rewrite below */
+    }
+  }
+  if (notFoundHtml) {
+    return new NextResponse(notFoundHtml.html, {
+      status: 404,
+      headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
+    });
+  }
+  return NextResponse.rewrite(page, { status: 404 });
 }
 
-export async function proxy(request: NextRequest) {
-  if (!request.nextUrl.pathname.startsWith("/i/")) return accounts(request);
+/** Root and section paths: only invitation subdomains use them here. */
+const SUBDOMAIN_PATH =
+  /^\/(the-couple|save-the-date|our-story|wedding-details|photographs|rsvp|with-love)?\/?$/;
 
-  const path = parseInvitationPath(request.nextUrl.pathname);
+export async function proxy(request: NextRequest) {
+  const { pathname, search } = request.nextUrl;
+  const hostSlug = slugFromHost(request.headers.get("host"));
+  const root = process.env.ROOT_DOMAIN?.trim().toLowerCase();
+
+  if (hostSlug) {
+    // <slug>.<root>/i/<slug>/x (links drawn before hydration) → <slug>.<root>/x
+    const prefix = `/i/${hostSlug}`;
+    if (pathname === prefix || pathname.startsWith(`${prefix}/`)) {
+      const rest = pathname.slice(prefix.length) || "/";
+      return NextResponse.redirect(new URL(rest + search, request.url), 308);
+    }
+    if (!SUBDOMAIN_PATH.test(pathname)) return notFound(request);
+    const section = pathname === "/" ? "" : pathname.replace(/\/$/, "");
+    const checked = await invitation(request, `${prefix}${section}`);
+    if (checked) return checked;
+    // /s/<slug> draws the same invitation with its section URLs at the root
+    return NextResponse.rewrite(new URL(`/s/${hostSlug}${section}${search}`, request.url));
+  }
+
+  // /s/<slug> is only reached by the rewrite above
+  if (pathname === "/s" || pathname.startsWith("/s/")) return notFound(request);
+
+  // the main site's own "/" (the landing page) needs nothing from the proxy
+  if (SUBDOMAIN_PATH.test(pathname)) return NextResponse.next();
+
+  if (!pathname.startsWith("/i/")) return accounts(request);
+
+  // the main site's /i/<slug> moves to the couple's own address once the domain exists
+  if (root) {
+    const path = parseInvitationPath(pathname);
+    if (path && SLUG_PATTERN.test(path.slug) && path.segments[0] !== "preview.png") {
+      const rest = path.segments.length ? `/${path.segments.join("/")}` : "/";
+      return NextResponse.redirect(`https://${path.slug}.${root}${rest}${search}`, 308);
+    }
+  }
+
+  return (await invitation(request, pathname)) ?? NextResponse.next();
+}
+
+/** A 404 response for an unknown invitation or section, or null to carry on. */
+async function invitation(request: NextRequest, pathname: string): Promise<NextResponse | null> {
+  const path = parseInvitationPath(pathname);
   if (!path || !SLUG_PATTERN.test(path.slug)) return notFound(request);
 
   const pkg = await lookup(path.slug);
   // If the database cannot be reached, let the page decide (it shows its own
   // not-found UI) rather than turning an outage into 404s.
-  if (pkg === undefined) return NextResponse.next();
+  if (pkg === undefined) return null;
   if (pkg === null) return notFound(request);
   // the link preview (/i/<slug>/preview.png) only needs the invitation to exist
-  if (path.segments.length === 1 && path.segments[0] === "preview.png") return NextResponse.next();
+  if (path.segments.length === 1 && path.segments[0] === "preview.png") return null;
   if (!sectionExists(path.segments, pkg)) return notFound(request);
-  return NextResponse.next();
+  return null;
 }

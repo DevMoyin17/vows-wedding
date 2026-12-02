@@ -48,5 +48,6 @@ export function sceneFromPath(pathname: string, base: string): SceneNumber {
 }
 
 export function pathFor(n: SceneNumber, base: string): string {
-  return n === 1 ? base : `${base}/${SLUGS[n]}`;
+  // base is "" on the couple's own subdomain, where the opening is "/"
+  return n === 1 ? base || "/" : `${base}/${SLUGS[n]}`;
 }

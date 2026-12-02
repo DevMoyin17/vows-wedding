@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { Alert } from "@/features/auth/forms";
 import { DashboardHeader, HeaderSkeleton } from "@/features/dashboard/DashboardShell";
 import { requireUser } from "@/lib/auth/user";
+import { invitationUrl } from "@/lib/invitation/hosts";
 import { sessionClient } from "@/lib/supabase/session";
 
 export const metadata: Metadata = { title: "Your invitations" };
@@ -108,12 +109,14 @@ async function Dashboard({ searchParams }: PageProps<"/dashboard">) {
                       Edit
                     </Link>
                     {inv.status === "published" && (
-                      <Link
-                        href={`/i/${inv.slug}`}
+                      <a
+                        href={invitationUrl(inv.slug)}
+                        target="_blank"
+                        rel="noreferrer"
                         className="text-sm font-semibold text-wine underline underline-offset-4"
                       >
-                        Open the invitation
-                      </Link>
+                        {invitationUrl(inv.slug).replace(/^https?:\/\//, "")}
+                      </a>
                     )}
                   </div>
                 </li>

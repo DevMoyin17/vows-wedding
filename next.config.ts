@@ -14,6 +14,14 @@ const nextConfig: NextConfig = {
     qualities: [75],
     formats: ["image/avif", "image/webp"],
     localPatterns: [{ pathname: "/assets/**" }],
+    // couples' photos, uploaded to Supabase Storage (public bucket, random paths)
+    remotePatterns: process.env.NEXT_PUBLIC_SUPABASE_URL
+      ? [
+          new URL(
+            `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/invitation-media/**`,
+          ),
+        ]
+      : [],
   },
   turbopack: {
     rules: {

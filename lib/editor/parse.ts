@@ -281,6 +281,12 @@ export function parseSection(
       return { ok: true, change: { draft: { contact: { whatsapp: phone } } } };
     }
 
+    case "photos":
+    case "gallery":
+    case "music":
+      // saved as each file is uploaded (features/editor/media-actions.ts)
+      return { ok: false, fields: {}, error: "Photos and music save as you upload them." };
+
     case "design": {
       const template = get("template");
       if (!isTemplateSlug(template)) return { ok: false, fields: { template: "Choose a design" } };

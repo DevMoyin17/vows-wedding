@@ -11,9 +11,9 @@ const ctx = (pkg: "essential" | "signature" | "luxe" = "signature", draft = {}) 
 });
 
 describe("sections and packages", () => {
-  it("locks story, dress code and messages on Essential", () => {
+  it("locks story, gallery, music, dress code and messages on Essential", () => {
     const locked = SECTIONS.filter((s) => !sectionUnlocked(s, "essential")).map((s) => s.key);
-    expect(locked).toEqual(["story", "dressCode", "messages"]);
+    expect(locked).toEqual(["story", "gallery", "music", "dressCode", "messages"]);
     expect(SECTIONS.every((s) => sectionUnlocked(s, "luxe"))).toBe(true);
   });
 
@@ -184,5 +184,58 @@ describe("design and colours", () => {
     expect(invitationContentSchema.safeParse({ ...base, theme: { accent: "red" } }).success).toBe(
       false,
     );
+  });
+});
+
+describe("photos in the draft", () => {
+  it("places a photo by role and drops the one it replaces", async () => {
+    const { placePhoto, droppedKeys, removePhoto, roleAllowed, newPhotoKey } =
+      await import("@/lib/editor/media");
+    const d0 = {};
+    const d1 = placePhoto(d0, "pOld", { src: "/a.webp" }, "hero");
+    expect(d1.heroPhoto).toBe("pOld");
+    const d2 = placePhoto(d1, "pNew", { src: "/b.webp" }, "hero");
+    expect(d2.heroPhoto).toBe("pNew");
+    expect(droppedKeys(d1, d2)).toEqual(["pOld"]);
+
+    const g = placePhoto(
+      placePhoto(d2, "g1", { src: "/1" }, "gallery"),
+      "g2",
+      { src: "/2" },
+      "gallery",
+    );
+    expect((g.gallery as unknown[]).length).toBe(2);
+    const g2 = removePhoto(g, "g1");
+    expect(g2.gallery).toEqual([{ photo: "g2" }]);
+    expect(Object.keys(g2.photos as object).sort()).toEqual(["g2", "pNew"]);
+
+    expect(roleAllowed("gallery", "essential")).toBe(false);
+    expect(roleAllowed("hero", "essential")).toBe(true);
+    expect(newPhotoKey()).toMatch(/^[a-zA-Z][a-zA-Z0-9]*$/);
+  });
+
+  it("a placed photo passes the content schema", async () => {
+    const { placePhoto } = await import("@/lib/editor/media");
+    const base = {
+      couple: { first: "A", second: "B" },
+      date: "2027-03-06T12:00:00+01:00",
+      city: "Lagos",
+      events: [
+        {
+          label: "Church",
+          venue: "St Peter",
+          address: "VI",
+          fullAddress: "VI",
+          start: "2027-03-06T10:00:00+01:00",
+        },
+      ],
+    };
+    const d = placePhoto(
+      base,
+      "pHero",
+      { src: "https://x.supabase.co/storage/v1/object/public/invitation-media/a/b.webp" },
+      "hero",
+    );
+    expect(invitationContentSchema.safeParse(d).success).toBe(true);
   });
 });

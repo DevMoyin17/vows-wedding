@@ -15,6 +15,7 @@ import {
   RsvpForm,
   StoryForm,
 } from "@/features/editor/forms";
+import { GalleryEditor, MusicEditor, PhotoSlot } from "@/features/editor/media";
 import { requireUser } from "@/lib/auth/user";
 import { getCatalogue } from "@/lib/catalogue";
 import {
@@ -29,6 +30,7 @@ import {
   themeValues,
 } from "@/lib/editor/initial";
 import { getEditableInvitation, type EditableInvitation } from "@/lib/editor/load";
+import { GALLERY_LIMIT } from "@/lib/editor/media";
 import { packageFor, sectionDef, sectionUnlocked, type SectionDef } from "@/lib/editor/sections";
 import { templateAllowed, TEMPLATES } from "@/lib/invitation/templates";
 import { SWATCHES } from "@/lib/invitation/theme";
@@ -36,6 +38,15 @@ import { SWATCHES } from "@/lib/invitation/theme";
 export const metadata: Metadata = { title: "Edit your invitation" };
 
 const PACKAGE_NAMES = { essential: "Essential", signature: "Signature", luxe: "Luxe" } as const;
+
+type Draft = Record<string, unknown>;
+
+/** The photo behind a key in the draft, for thumbnails. */
+function photoOf(d: Draft, key: unknown): { key: string; src: string } | undefined {
+  if (typeof key !== "string") return undefined;
+  const photo = (d.photos as Record<string, { src?: string }> | undefined)?.[key];
+  return photo?.src ? { key, src: photo.src } : undefined;
+}
 
 async function SectionEditor({ inv, section }: { inv: EditableInvitation; section: SectionDef }) {
   const d = inv.draft;
@@ -48,8 +59,67 @@ async function SectionEditor({ inv, section }: { inv: EditableInvitation; sectio
       return <EventsForm id={inv.id} initial={eventValues(d)} />;
     case "rsvp":
       return <RsvpForm id={inv.id} initial={rsvpValues(inv.rsvpDeadline, inv.sharedSeatCap)} />;
-    case "story":
-      return <StoryForm id={inv.id} initial={storyValues(d)} />;
+    case "story": {
+      const story = storyValues(d);
+      const chapters = (d.story as { chapters?: { photo?: string }[] } | undefined)?.chapters ?? [];
+      return (
+        <>
+          <StoryForm id={inv.id} initial={story} />
+          {chapters.length > 0 && (
+            <div className="mt-10 space-y-3">
+              <h2 className="font-display text-2xl text-ink">Chapter photos</h2>
+              {story.chapters.map((c, i) => (
+                <PhotoSlot
+                  key={i}
+                  id={inv.id}
+                  role={`story:${i}`}
+                  label={c.title || `Chapter ${i + 1}`}
+                  current={photoOf(d, chapters[i]?.photo)}
+                />
+              ))}
+            </div>
+          )}
+        </>
+      );
+    }
+    case "photos":
+      return (
+        <div className="space-y-4">
+          <PhotoSlot
+            id={inv.id}
+            role="hero"
+            label="Your portrait"
+            hint="On the invitation card. A portrait (taller than wide) looks best."
+            current={photoOf(d, d.heroPhoto)}
+          />
+          <PhotoSlot
+            id={inv.id}
+            role="saveTheDate"
+            label="Countdown photo"
+            hint="Behind the countdown to your day."
+            current={photoOf(d, d.saveTheDatePhoto)}
+          />
+        </div>
+      );
+    case "gallery": {
+      const items = Array.isArray(d.gallery) ? (d.gallery as { photo?: string }[]) : [];
+      return (
+        <GalleryEditor
+          id={inv.id}
+          limit={GALLERY_LIMIT[inv.package]}
+          photos={items.map((g) => photoOf(d, g.photo)).filter((p) => p !== undefined)}
+        />
+      );
+    }
+    case "music": {
+      const music = d.music as { label?: string; src?: string } | undefined;
+      return (
+        <MusicEditor
+          id={inv.id}
+          current={music?.src ? { label: music.label ?? "Our song", src: music.src } : undefined}
+        />
+      );
+    }
     case "dressCode":
       return <DressCodeForm id={inv.id} initial={dressCodeValues(d)} />;
     case "messages":

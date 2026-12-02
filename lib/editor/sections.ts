@@ -7,7 +7,18 @@ import type { PackageSlug } from "@/lib/invitation/schema";
  * not include it; the server refuses to save it too.
  */
 export type SectionKey =
-  "couple" | "date" | "events" | "rsvp" | "story" | "dressCode" | "messages" | "contact" | "design";
+  | "couple"
+  | "date"
+  | "events"
+  | "photos"
+  | "rsvp"
+  | "story"
+  | "gallery"
+  | "music"
+  | "dressCode"
+  | "messages"
+  | "contact"
+  | "design";
 
 export type SectionDef = {
   key: SectionKey;
@@ -39,6 +50,12 @@ export const SECTIONS: SectionDef[] = [
     required: true,
   },
   {
+    key: "photos",
+    title: "Photos",
+    blurb: "The portrait on your invitation card and the photo behind your countdown.",
+    required: false,
+  },
+  {
     key: "rsvp",
     title: "Replies",
     blurb: "When replies close and how many seats a shared-link guest may ask for.",
@@ -49,6 +66,20 @@ export const SECTIONS: SectionDef[] = [
     title: "Our love story",
     blurb: "Chapters of how you met, told your way.",
     feature: "story",
+    required: false,
+  },
+  {
+    key: "gallery",
+    title: "Gallery",
+    blurb: "Your favourite photographs, in a gallery guests can open full-screen.",
+    feature: "gallery",
+    required: false,
+  },
+  {
+    key: "music",
+    title: "Music",
+    blurb: "Your song, playing softly as guests open the invitation.",
+    feature: "music",
     required: false,
   },
   {
@@ -115,6 +146,12 @@ export function sectionDone(
       return filled(draft.date) && filled(draft.city);
     case "events":
       return Array.isArray(draft.events) && draft.events.length > 0;
+    case "photos":
+      return filled(draft.heroPhoto);
+    case "gallery":
+      return Array.isArray(draft.gallery) && draft.gallery.length > 0;
+    case "music":
+      return filled(obj(draft.music).src);
     case "rsvp":
       return extra.rsvpDeadline !== null;
     case "story":

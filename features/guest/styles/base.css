@@ -916,7 +916,7 @@ html:has(.page, .opening-page, .scene-entrance) {
     transform var(--motion-base) cubic-bezier(0.32, 0.72, 0, 1),
     visibility 0s;
 }
-/* the 3D opening sits on dark satin: the cue reads in gold there */
-.scene-entrance--3d .tap-hint {
+/* Velvet's opening sits on dark satin: the cue reads in pale gold there */
+.opening-page--velvet .tap-hint {
   color: var(--tc-gold-soft, #e6d0a7);
 }

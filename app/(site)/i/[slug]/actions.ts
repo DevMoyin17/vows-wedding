@@ -1,6 +1,8 @@
 "use server";
 
 import { z } from "zod";
+import { after } from "next/server";
+import { sendReplyAlert } from "@/lib/mail/notify";
 import { guestApi } from "@/lib/supabase/server";
 import {
   RSVP_ERROR_CODES,
@@ -100,7 +102,9 @@ export async function submitPersonalReply(input: PersonalReplyInput): Promise<Rs
       p_count: v.count,
       p_note: v.note?.trim() || undefined,
     });
-    return toResult(data, error);
+    const result = toResult(data, error);
+    if (result.ok) after(() => sendReplyAlert(v.slug, result.reply));
+    return result;
   } catch (err) {
     console.error("submitPersonalReply failed:", err);
     return { ok: false, error: "network" };
@@ -120,7 +124,9 @@ export async function submitSharedReply(input: SharedReplyInput): Promise<RsvpRe
       p_count: v.count,
       p_note: v.note?.trim() || undefined,
     });
-    return toResult(data, error);
+    const result = toResult(data, error);
+    if (result.ok) after(() => sendReplyAlert(v.slug, result.reply));
+    return result;
   } catch (err) {
     console.error("submitSharedReply failed:", err);
     return { ok: false, error: "network" };

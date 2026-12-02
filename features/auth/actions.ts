@@ -1,5 +1,7 @@
 "use server";
 
+import { after } from "next/server";
+import { sendWelcome } from "@/lib/mail/notify";
 import { redirect } from "next/navigation";
 import { authMessage, GENERIC_ERROR } from "@/lib/auth/errors";
 import { pendingEmail, rememberPendingEmail } from "@/lib/auth/pending-email";
@@ -53,6 +55,10 @@ export async function signUp(_prev: AuthFormState, data: FormData): Promise<Auth
     },
   });
   if (error) return { error: authMessage(error), values };
+  if (result.user && (result.user.identities?.length ?? 0) > 0) {
+    const to = { email: parsed.data.email, name: parsed.data.fullName };
+    after(() => sendWelcome(to));
+  }
 
   // email confirmation off (local development): signed in straight away
   if (result.session) redirect(next);

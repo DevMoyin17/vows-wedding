@@ -20,7 +20,8 @@ const VIEWPORT = { width: 390, height: 844 };
 const SHOTS = [
   ["luxe-opening", "/i/demo-luxe", "envelope"],
   ["signature-opening", "/i/demo-signature", "gatefold"],
-  ["essential-opening", "/i/demo-essential", "gatefold"],
+  // Essential has no opening: guests land straight on the invitation
+  ["essential-opening", "/i/demo-essential", "page"],
   ["luxe-card", "/i/demo-luxe/the-couple", "page"],
   ["signature-card", "/i/demo-signature/the-couple", "page"],
   ["essential-card", "/i/demo-essential/the-couple", "page"],
@@ -30,13 +31,15 @@ const SHOTS = [
   ["luxe-rsvp", "/i/demo-luxe/rsvp", "page"],
   ["signature-rsvp", "/i/demo-signature/rsvp", "page"],
   ["luxe-closing", "/i/demo-luxe/with-love", "page"],
-  // one opening and one card per template, for the design gallery (/new)
+  // one opening and one card per template, for the design gallery (/new).
+  // The openings show each design's own 3D envelope, so capture them with the
+  // demos set to Luxe (scripts/demos-luxe.sql), then put the packages back.
   ...[
-    ["royalty", "demo-essential", "gatefold"],
-    ["garden", "demo-garden", "gatefold"],
-    ["lace", "demo-lace", "gatefold"],
-    ["coast", "demo-coast", "gatefold"],
-    ["terracotta", "demo-signature", "gatefold"],
+    ["royalty", "demo-essential", "envelope"],
+    ["garden", "demo-garden", "envelope"],
+    ["lace", "demo-lace", "envelope"],
+    ["coast", "demo-coast", "envelope"],
+    ["terracotta", "demo-signature", "envelope"],
     ["velvet", "demo-luxe", "envelope"],
     ["midnight", "demo-midnight", "envelope"],
   ].flatMap(([t, demo, opening]) => [
@@ -52,7 +55,7 @@ const browser = await chromium.launch({
 });
 
 const only = process.env.ONLY;
-for (const [name, path, wait] of SHOTS.filter(([n]) => !only || n.startsWith(only))) {
+for (const [name, path, wait] of SHOTS.filter(([n]) => !only || new RegExp(only).test(n))) {
   const context = await browser.newContext({
     viewport: VIEWPORT,
     deviceScaleFactor: 2,
@@ -69,7 +72,7 @@ for (const [name, path, wait] of SHOTS.filter(([n]) => !only || n.startsWith(onl
 
   if (wait === "envelope") {
     await page.waitForSelector("[data-ready]", { timeout: 60_000 });
-    await page.waitForTimeout(2500);
+    await page.waitForTimeout(5000);
   } else if (wait === "gatefold") {
     await page.waitForSelector(".scene-gatefold", { timeout: 30_000 });
     await page.waitForTimeout(1200);

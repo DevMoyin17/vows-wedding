@@ -216,6 +216,46 @@ export type Database = {
           },
         ]
       }
+      mail_log: {
+        Row: {
+          id: number
+          invitation_id: string | null
+          kind: string
+          sent_at: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          id?: never
+          invitation_id?: string | null
+          kind: string
+          sent_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          id?: never
+          invitation_id?: string | null
+          kind?: string
+          sent_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mail_log_invitation_id_fkey"
+            columns: ["invitation_id"]
+            isOneToOne: false
+            referencedRelation: "invitations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mail_log_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       media: {
         Row: {
           bytes: number

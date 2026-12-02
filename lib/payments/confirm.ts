@@ -1,5 +1,7 @@
 import "server-only";
 import { getCheckout } from "./bachs";
+import { after } from "next/server";
+import { sendReceipt } from "@/lib/mail/notify";
 import { adminClient } from "@/lib/supabase/admin";
 
 export type ConfirmResult =
@@ -67,10 +69,13 @@ export async function confirmOrder(orderId: string): Promise<ConfirmResult> {
       reason: result.reason ?? "rejected",
     };
   }
+  // first time this order is settled: send the receipt (and "you're live")
+  const published = Boolean(result.published);
+  after(() => sendReceipt(order.id, published));
   return {
     status: "paid",
     invitationId: order.invitation_id,
     slug: await slugOf(),
-    published: Boolean(result.published),
+    published,
   };
 }

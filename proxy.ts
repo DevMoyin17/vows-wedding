@@ -70,10 +70,12 @@ async function accounts(request: NextRequest) {
 
 const FOUND_TTL = 60_000;
 const MISSING_TTL = 15_000;
-const routeCache = new Map<string, { pkg: PackageSlug | null; expires: number }>();
+/** a live invitation's package, "archived" once it has ended, or null */
+type Route = PackageSlug | "archived" | null;
+const routeCache = new Map<string, { pkg: Route; expires: number }>();
 
 /** The package of a published invitation, null if there is none, undefined if unknown (lookup failed). */
-async function lookup(slug: string): Promise<PackageSlug | null | undefined> {
+async function lookup(slug: string): Promise<Route | undefined> {
   const hit = routeCache.get(slug);
   if (hit && hit.expires > Date.now()) return hit.pkg;
 
@@ -90,9 +92,10 @@ async function lookup(slug: string): Promise<PackageSlug | null | undefined> {
       signal: AbortSignal.timeout(2500),
     });
     if (!res.ok) return undefined;
-    const data = (await res.json()) as { package?: string } | null;
-    const pkg =
-      data && (PACKAGES as readonly string[]).includes(data.package ?? "")
+    const data = (await res.json()) as { package?: string; archived?: boolean } | null;
+    const pkg: Route = data?.archived
+      ? "archived"
+      : data && (PACKAGES as readonly string[]).includes(data.package ?? "")
         ? (data.package as PackageSlug)
         : null;
     routeCache.set(slug, { pkg, expires: Date.now() + (pkg ? FOUND_TTL : MISSING_TTL) });
@@ -103,36 +106,43 @@ async function lookup(slug: string): Promise<PackageSlug | null | undefined> {
 }
 
 /**
- * The "invitation not found" page with a real 404 status. A rewrite cannot
- * carry the status (the page is prerendered and served from the cache with
- * 200), so its HTML is fetched once from this same server, kept for a few
- * minutes, and returned as a 404. If that fetch fails, the rewrite still shows
- * the right page.
+ * A prerendered page sent with a real status: "invitation not found" (404)
+ * or "this celebration has passed" (410). A rewrite cannot carry the status
+ * (the page is served from the cache with 200), so its HTML is fetched once
+ * from this same server, kept for a few minutes, and returned with the
+ * status. If that fetch fails, the rewrite still shows the right page.
  */
-const NOT_FOUND_TTL = 5 * 60_000;
-let notFoundHtml: { html: string; expires: number } | null = null;
+const PAGE_TTL = 5 * 60_000;
+const pageHtml = new Map<string, { html: string; expires: number }>();
 
-async function notFound(request: NextRequest) {
-  const page = new URL("/invitation-not-found", request.url);
-  if (!notFoundHtml || notFoundHtml.expires < Date.now()) {
+async function staticPage(request: NextRequest, path: string, status: number) {
+  const page = new URL(path, request.url);
+  let hit = pageHtml.get(path);
+  if (!hit || hit.expires < Date.now()) {
     try {
-      const res = await fetch(new URL(page.pathname, request.nextUrl.origin), {
+      const res = await fetch(new URL(path, request.nextUrl.origin), {
         cache: "no-store",
         signal: AbortSignal.timeout(2500),
       });
-      if (res.ok) notFoundHtml = { html: await res.text(), expires: Date.now() + NOT_FOUND_TTL };
+      if (res.ok) {
+        hit = { html: await res.text(), expires: Date.now() + PAGE_TTL };
+        pageHtml.set(path, hit);
+      }
     } catch {
       /* fall back to the rewrite below */
     }
   }
-  if (notFoundHtml) {
-    return new NextResponse(notFoundHtml.html, {
-      status: 404,
+  if (hit) {
+    return new NextResponse(hit.html, {
+      status,
       headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
     });
   }
-  return NextResponse.rewrite(page, { status: 404 });
+  return NextResponse.rewrite(page, { status });
 }
+
+const notFound = (request: NextRequest) => staticPage(request, "/invitation-not-found", 404);
+const ended = (request: NextRequest) => staticPage(request, "/invitation-ended", 410);
 
 /** Root and section paths: only invitation subdomains use them here. */
 const SUBDOMAIN_PATH =
@@ -188,6 +198,7 @@ async function invitation(request: NextRequest, pathname: string): Promise<NextR
   // not-found UI) rather than turning an outage into 404s.
   if (pkg === undefined) return null;
   if (pkg === null) return notFound(request);
+  if (pkg === "archived") return ended(request);
   // the link preview (/i/<slug>/preview.png) only needs the invitation to exist
   if (path.segments.length === 1 && path.segments[0] === "preview.png") return null;
   if (!sectionExists(path.segments, pkg)) return notFound(request);

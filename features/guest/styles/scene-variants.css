@@ -1,0 +1,1010 @@
+/* ==========================================================================
+   Scenes 03–09 composed per design, after the Figma "04 — Templates" frames,
+   so each template reads as its own invitation. Colours come from each
+   template's tokens; this file only changes shape and composition.
+
+   - Countdown (Scene03SaveDate.tsx) and closing (Scene09Closing.tsx) have
+     their own markup per template: .sd--<slug> and .cl--<slug>.
+   - Headings, story, details and RSVP are restyled here.
+   Selectors double the template class so they win over invitation-<slug>.css
+   whatever the import order. Terracotta and Velvet keep their original look.
+   ========================================================================== */
+
+/* ------------------------------------------------- shared new markup ---- */
+
+.page-section .scene.sd,
+.page-section .scene.cl {
+  position: relative;
+  overflow: hidden;
+  padding: calc(96px + env(safe-area-inset-top)) 22px calc(110px + env(safe-area-inset-bottom));
+  text-align: center;
+}
+.sd-kicker {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--tc-gold);
+}
+.sd-title {
+  margin: 8px 0 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(40px, 11vw, 60px);
+  line-height: 1.05;
+  color: var(--tc-ink);
+}
+.sd-when {
+  margin: 22px 0 0;
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--tc-ink);
+  opacity: 0.85;
+}
+.sd-btn,
+.cl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  margin-top: 22px;
+  padding: 0 26px;
+  border: 1px solid var(--tc-gold-line);
+  border-radius: 999px;
+  background: var(--tc-paper);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--tc-ink);
+  cursor: pointer;
+  transition: filter 0.2s ease;
+}
+.sd-btn:hover,
+.cl-btn:hover {
+  filter: brightness(0.97);
+}
+.sd-btn--outline {
+  border-radius: 0;
+  border-color: currentColor;
+  background: transparent;
+  color: #fff;
+}
+.sd-btn--foil,
+.cl-btn--main {
+  border: 0;
+  background: var(--foil-gradient, var(--tc-gold));
+  color: #1d160c;
+}
+.cl-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 18px;
+  margin-top: 6px;
+}
+.cl-btn--text {
+  border: 0;
+  background: transparent;
+  padding: 0 6px;
+}
+.cl-inner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  max-width: 460px;
+  margin: 0 auto;
+}
+.cl-script {
+  margin: 18px 0 0;
+  font-family: var(--font-script);
+  font-weight: 400;
+  font-size: clamp(50px, 14vw, 72px);
+  line-height: 1.05;
+  color: var(--tc-terracotta);
+}
+.cl-names {
+  margin: 6px 0 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(34px, 9.4vw, 50px);
+  line-height: 1.1;
+  color: var(--tc-ink);
+}
+.cl-amp {
+  font-family: var(--font-script);
+  color: var(--tc-gold);
+}
+.cl-line {
+  margin: 14px 0 0;
+  max-width: 34ch;
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--tc-ink);
+}
+.cl-date {
+  margin: 14px 0 10px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--tc-ink);
+  opacity: 0.8;
+}
+.cl-seal {
+  margin-top: -40px;
+  position: relative;
+  z-index: 2;
+}
+.cl-footer {
+  position: relative;
+  z-index: 1;
+  margin-top: 28px;
+}
+
+/* full-bleed photo backgrounds (royalty countdown and closing) */
+.sd-royalty__bg,
+.cl-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sd-royalty__veil,
+.cl-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(14, 10, 6, 0.55),
+    rgba(14, 10, 6, 0.72) 45%,
+    rgba(14, 10, 6, 0.9)
+  );
+}
+
+/* ============================================================ royalty ==== */
+/* Modern Royalty: dark photographic countdown and closing, gold type. */
+
+.invitation-royalty.invitation-royalty .scene:not(.scene-reply) .scene-head .kicker,
+.invitation-royalty.invitation-royalty .save-date__head .kicker {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(18px, 4.6vw, 22px);
+  color: var(--tc-gold);
+}
+.invitation-royalty.invitation-royalty .scene:not(.scene-reply) .scene-head h1,
+.invitation-royalty.invitation-royalty .scene:not(.scene-reply) .scene-head .type-display {
+  font-weight: 400;
+  font-size: clamp(36px, 9.4vw, 54px);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.invitation-royalty.invitation-royalty .scene:not(.scene-reply) .scene-head h1::after,
+.invitation-royalty.invitation-royalty .scene:not(.scene-reply) .scene-head .type-display::after {
+  content: "";
+  width: 64px;
+  height: 1px;
+  background: var(--tc-gold);
+}
+
+.page-section .scene.sd--royalty,
+.page-section .scene.cl--royalty {
+  min-height: 100svh;
+  display: grid;
+  align-content: center;
+  background: #120d08;
+}
+.sd-royalty__inner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+}
+.sd--royalty .sd-kicker {
+  color: var(--tc-gold-soft);
+}
+.sd--royalty .sd-title,
+.sd--royalty .sd-when {
+  color: #fff;
+}
+.sd-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: min(100%, 360px);
+  margin-top: 28px;
+}
+.sd-grid-unit {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 22px 8px 18px;
+  border: 1px solid rgba(220, 199, 143, 0.45);
+  border-radius: 4px;
+  background: rgba(10, 8, 5, 0.28);
+  backdrop-filter: blur(2px);
+}
+.sd-grid-num {
+  font-family: var(--font-display);
+  font-size: clamp(54px, 15vw, 72px);
+  line-height: 1;
+  background: var(--foil-gradient, var(--tc-gold));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.sd-grid-label {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.85);
+}
+.cl--royalty .cl-script,
+.cl--royalty .cl-names,
+.cl--royalty .cl-line,
+.cl--royalty .cl-date,
+.cl--royalty .cl-btn--text {
+  color: #fff;
+}
+.cl--royalty .cl-amp,
+.cl--royalty .cl-date {
+  color: var(--tc-gold-soft);
+}
+.cl--royalty .cl-script {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(44px, 12vw, 64px);
+}
+.cl--royalty .cl-btn--main {
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 0;
+  background: transparent;
+  color: #fff;
+}
+.cl--royalty .cl-footer {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.invitation-royalty.invitation-royalty .details-list::before {
+  display: none;
+}
+.invitation-royalty.invitation-royalty .venue-card {
+  margin-bottom: 18px;
+  padding: 26px 22px;
+  border: 1px solid var(--tc-gold-line);
+  border-radius: 4px;
+  background: var(--tc-paper);
+  box-shadow: 0 18px 40px rgba(42, 38, 32, 0.06);
+}
+.invitation-royalty.invitation-royalty .venue-card__icon {
+  border-radius: 4px;
+}
+.invitation-royalty.invitation-royalty .reply-card {
+  border-radius: 4px;
+}
+
+/* ============================================================= garden ==== */
+/* Garden Romance: arches everywhere, rose-gold, sentence-case headings. */
+
+.invitation-garden.invitation-garden .scene:not(.scene-reply) .scene-head .kicker,
+.invitation-garden.invitation-garden .save-date__head .kicker {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(18px, 4.6vw, 22px);
+}
+.invitation-garden.invitation-garden .scene:not(.scene-reply) .scene-head h1,
+.invitation-garden.invitation-garden .scene:not(.scene-reply) .scene-head .type-display {
+  font-weight: 400;
+  font-size: clamp(36px, 9.4vw, 54px);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.invitation-garden.invitation-garden .scene:not(.scene-reply) .scene-head h1::after,
+.invitation-garden.invitation-garden .scene:not(.scene-reply) .scene-head .type-display::after {
+  content: "\2766";
+  font-size: 14px;
+}
+.sd-garden,
+.cl--garden .cl-inner {
+  display: grid;
+  justify-items: center;
+}
+.sd-garden__arch,
+.cl-arch {
+  width: min(62vw, 250px);
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: 999px 999px 14px 14px;
+  background: var(--tc-blush);
+  box-shadow: 0 22px 44px rgba(60, 40, 40, 0.12);
+}
+.cl-arch {
+  width: min(86vw, 340px);
+}
+.sd-garden__arch img,
+.cl-arch img,
+.cl-polaroid img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sd--garden .sd-kicker {
+  margin-top: 30px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 20px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--tc-terracotta);
+}
+.sd--garden .sd-title {
+  font-style: normal;
+}
+.sd-arches {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  width: min(100%, 360px);
+  margin-top: 24px;
+}
+.sd-arches-unit {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 22px 4px 14px;
+  border: 1px solid var(--tc-gold-line);
+  border-radius: 999px 999px 10px 10px;
+  background: var(--tc-paper);
+}
+.sd-arches-num {
+  font-family: var(--font-display);
+  font-size: clamp(30px, 8vw, 40px);
+  line-height: 1;
+  color: var(--tc-terracotta);
+}
+.sd-arches-label {
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--tc-ink);
+}
+.sd--garden .sd-btn,
+.cl--garden .cl-btn--main {
+  border-radius: 4px;
+  background: var(--tc-blush);
+  color: var(--tc-ink);
+}
+.cl--garden .cl-script {
+  margin-top: 6px;
+}
+
+.invitation-garden.invitation-garden .details-list {
+  gap: 22px;
+}
+.invitation-garden.invitation-garden .details-list::before {
+  display: none;
+}
+.invitation-garden.invitation-garden .venue-card {
+  grid-template-columns: 1fr;
+  justify-items: center;
+  text-align: center;
+  padding: 52px 24px 30px;
+  border: 1px solid var(--tc-gold-line);
+  border-radius: 999px 999px 18px 18px;
+  background: var(--tc-paper);
+  box-shadow: 0 18px 40px rgba(42, 38, 32, 0.06);
+}
+.invitation-garden.invitation-garden .venue-card > * {
+  grid-column: 1;
+  justify-self: center;
+}
+.invitation-garden.invitation-garden .venue-card__icon {
+  grid-row: auto;
+  margin-bottom: 8px;
+}
+.invitation-garden.invitation-garden .venue-card__actions {
+  justify-content: center;
+}
+.invitation-garden.invitation-garden .reply-card {
+  padding-top: 70px;
+  border-radius: 999px 999px 24px 24px;
+}
+
+/* =============================================================== lace ==== */
+/* Heirloom Lace: stationery. A calendar card, bordered detail cards, a
+   thank-you card with a seal. */
+
+.invitation-lace.invitation-lace .scene:not(.scene-reply) .scene-head .kicker,
+.invitation-lace.invitation-lace .save-date__head .kicker {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(18px, 4.6vw, 22px);
+}
+.invitation-lace.invitation-lace .scene:not(.scene-reply) .scene-head h1,
+.invitation-lace.invitation-lace .scene:not(.scene-reply) .scene-head .type-display,
+.invitation-lace.invitation-lace .save-date__head h1 {
+  font-weight: 400;
+  font-size: clamp(34px, 9vw, 50px);
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+.invitation-lace.invitation-lace .scene:not(.scene-reply) .scene-head h1::after,
+.invitation-lace.invitation-lace .scene:not(.scene-reply) .scene-head .type-display::after,
+.invitation-lace.invitation-lace .save-date__head h1::after {
+  display: none;
+}
+.sd-lace__card,
+.cl--lace .cl-card {
+  width: min(100%, 380px);
+  margin: 26px auto 0;
+  padding: 34px 22px 28px;
+  border-block: 1px dashed var(--tc-gold-line);
+  background: var(--tc-paper);
+  box-shadow: 0 24px 50px rgba(60, 40, 40, 0.06);
+}
+.sd-lace__month {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(38px, 10vw, 48px);
+  line-height: 1;
+  color: var(--tc-ink);
+}
+.sd-lace__year {
+  margin: 10px 0 0;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  color: var(--tc-terracotta);
+}
+.sd-lace__grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 10px 0;
+  margin-top: 24px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--tc-ink);
+}
+.sd-lace__wd {
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.6;
+}
+.sd-lace__day {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin: 0 auto;
+}
+.sd-lace__day.is-day {
+  border: 1.5px solid var(--tc-gold);
+  border-radius: 50%;
+  font-weight: 700;
+  color: var(--tc-terracotta);
+}
+.sd-lace__dots,
+.cl-dots {
+  display: block;
+  width: 90px;
+  height: 8px;
+  margin: 20px auto 0;
+  background: radial-gradient(circle, var(--tc-gold-line) 2.5px, transparent 3px) center / 13px 8px
+    repeat-x;
+}
+.sd-lace__left {
+  margin: 16px 0 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 24px;
+  color: var(--tc-ink);
+}
+.sd-lace__small {
+  margin: 6px 0 0;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--tc-ink);
+  opacity: 0.75;
+}
+.cl--lace .cl-card {
+  display: grid;
+  justify-items: center;
+  margin-top: 0;
+}
+.cl--lace .cl-actions {
+  margin-top: 22px;
+}
+
+.invitation-lace.invitation-lace .details-list {
+  gap: 18px;
+}
+.invitation-lace.invitation-lace .details-list::before {
+  display: none;
+}
+.invitation-lace.invitation-lace .venue-card {
+  grid-template-columns: 1fr;
+  justify-items: center;
+  text-align: center;
+  padding: 30px 22px;
+  border: 1px dashed var(--tc-gold-line);
+  border-radius: 6px;
+  background: var(--tc-paper);
+  box-shadow:
+    0 0 0 6px var(--tc-paper),
+    0 0 0 7px var(--tc-gold-line);
+  margin: 8px;
+}
+.invitation-lace.invitation-lace .venue-card > * {
+  grid-column: 1;
+  justify-self: center;
+}
+.invitation-lace.invitation-lace .venue-card__icon {
+  grid-row: auto;
+  margin-bottom: 6px;
+}
+.invitation-lace.invitation-lace .venue-card__actions {
+  justify-content: center;
+}
+.invitation-lace.invitation-lace .letter-card {
+  border: 1px dashed var(--tc-gold-line);
+  border-radius: 6px;
+}
+
+/* ============================================================== coast ==== */
+/* Watercolour Coast: a journey. Boarding pass, itinerary, postcards. */
+
+.invitation-coast.invitation-coast .scene:not(.scene-reply) .scene-head .kicker,
+.invitation-coast.invitation-coast .save-date__head .kicker {
+  font-family: var(--font-body);
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+}
+.invitation-coast.invitation-coast .scene:not(.scene-reply) .scene-head h1,
+.invitation-coast.invitation-coast .scene:not(.scene-reply) .scene-head .type-display,
+.invitation-coast.invitation-coast .save-date__head h1 {
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(40px, 10.6vw, 58px);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.invitation-coast.invitation-coast .scene:not(.scene-reply) .scene-head h1::after,
+.invitation-coast.invitation-coast .scene:not(.scene-reply) .scene-head .type-display::after,
+.invitation-coast.invitation-coast .save-date__head h1::after {
+  display: none;
+}
+.sd-pass {
+  width: min(100%, 380px);
+  margin: 28px auto 0;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 24px 50px rgba(30, 50, 60, 0.14);
+  text-align: left;
+}
+.sd-pass__band {
+  display: flex;
+  justify-content: space-between;
+  padding: 16px 20px;
+  background: var(--tc-terracotta);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #fff;
+}
+.sd-pass__route {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  padding: 22px 20px 6px;
+}
+.sd-pass__to {
+  text-align: right;
+}
+.sd-pass__label,
+.sd-pass__facts dt {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--tc-ink);
+  opacity: 0.6;
+}
+.sd-pass__city {
+  margin: 4px 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(38px, 10vw, 46px);
+  line-height: 1;
+  color: var(--tc-ink);
+}
+.sd-pass__arrow {
+  padding-bottom: 8px;
+  font-size: 24px;
+  color: var(--tc-ink);
+}
+.sd-pass__facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 0;
+  padding: 18px 20px 20px;
+  border-bottom: 2px dashed rgba(30, 50, 60, 0.18);
+}
+.sd-pass__facts dd {
+  margin: 4px 0 0;
+  font-family: var(--font-body);
+  font-size: 15px;
+  color: var(--tc-ink);
+}
+.sd-pass__barcode {
+  display: block;
+  height: 46px;
+  margin: 18px 40px 20px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--tc-ink) 0 2px,
+    transparent 2px 4px,
+    var(--tc-ink) 4px 5px,
+    transparent 5px 8px,
+    var(--tc-ink) 8px 11px,
+    transparent 11px 13px
+  );
+}
+.sd-coast__left {
+  margin: 20px 0 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 20px;
+  color: var(--tc-ink);
+}
+.sd--coast .sd-btn,
+.cl--coast .cl-btn--main {
+  border: 0;
+  border-radius: 10px;
+  background: var(--tc-terracotta);
+  color: #fff;
+}
+.cl-polaroid {
+  width: min(84vw, 330px);
+  margin: 0;
+  padding: 12px 12px 0;
+  background: #fff;
+  rotate: 2deg;
+  box-shadow: 0 26px 50px rgba(30, 50, 60, 0.16);
+}
+.cl-polaroid img {
+  display: block;
+  height: auto;
+  aspect-ratio: 1 / 0.92;
+}
+.cl-polaroid figcaption {
+  padding: 14px 0 18px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 20px;
+  color: var(--tc-ink);
+}
+.cl--coast .cl-inner .cl-seal {
+  margin-top: 26px;
+}
+.cl-polaroid figcaption {
+  position: relative;
+  z-index: 1;
+}
+.cl--coast .cl-script {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(40px, 11vw, 54px);
+  color: var(--tc-ink);
+}
+.cl--coast .cl-line {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 18px;
+}
+
+/* the itinerary: a line of stops */
+.invitation-coast.invitation-coast .details-list::before {
+  left: calc(22px + 6px);
+  background: var(--tc-terracotta);
+  opacity: 0.5;
+}
+.invitation-coast.invitation-coast .venue-card {
+  grid-template-columns: 14px minmax(0, 1fr);
+  padding: 14px 0 24px;
+}
+.invitation-coast.invitation-coast .venue-card__icon {
+  width: 13px;
+  height: 13px;
+  margin-top: 4px;
+  border: 2px solid var(--tc-terracotta);
+  background: var(--tc-paper);
+}
+.invitation-coast.invitation-coast .venue-card__icon svg {
+  display: none;
+}
+.invitation-coast.invitation-coast .venue-card:nth-child(even) .venue-card__icon {
+  background: var(--tc-terracotta);
+}
+.invitation-coast.invitation-coast .reply-card {
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 24px 50px rgba(30, 50, 60, 0.1);
+}
+
+/* =========================================================== midnight ==== */
+/* Midnight Editorial: a magazine. Chapter rules, big Playfair type, ruled
+   listings, drop caps, "Fin." on the back cover. */
+
+.invitation-midnight.invitation-midnight .scene:not(.scene-reply) .scene-head,
+.invitation-midnight.invitation-midnight .save-date__head {
+  text-align: left;
+  padding-inline: 22px;
+}
+.invitation-midnight.invitation-midnight .scene:not(.scene-reply) .scene-head .kicker,
+.invitation-midnight.invitation-midnight .save-date__head .kicker {
+  display: block;
+  padding-top: 12px;
+  border-top: 1.5px solid currentColor;
+  font-family: var(--font-body);
+  font-style: normal;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+.invitation-midnight.invitation-midnight .scene:not(.scene-reply) .scene-head .kicker::after,
+.invitation-midnight.invitation-midnight .save-date__head .kicker::after {
+  content: "The wedding issue";
+  float: right;
+  font-weight: 500;
+  opacity: 0.7;
+}
+.invitation-midnight.invitation-midnight .scene:not(.scene-reply) .scene-head h1,
+.invitation-midnight.invitation-midnight .scene:not(.scene-reply) .scene-head .type-display,
+.invitation-midnight.invitation-midnight .save-date__head h1 {
+  margin-top: 14px;
+  font-weight: 500;
+  font-size: clamp(42px, 11.4vw, 70px);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+.invitation-midnight.invitation-midnight .scene:not(.scene-reply) .scene-head h1::after,
+.invitation-midnight.invitation-midnight .scene:not(.scene-reply) .scene-head .type-display::after,
+.invitation-midnight.invitation-midnight .save-date__head h1::after {
+  display: none;
+}
+.invitation-midnight.invitation-midnight .scene:not(.scene-reply) .scene-head .story-intro {
+  text-align: left;
+  font-style: italic;
+}
+.page-section .scene.sd--midnight,
+.page-section .scene.cl--midnight {
+  min-height: 100svh;
+  padding-inline: 0;
+  background: #121a33;
+  color: #fff;
+  text-align: left;
+}
+.sd--midnight .save-date__head .kicker,
+.sd--midnight .save-date__head h1 {
+  color: #fff;
+}
+.sd-numbers {
+  margin: 26px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.sd-numbers li {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  padding: 26px 22px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+.sd-numbers__big {
+  flex: none;
+  min-width: 2ch;
+  font-family: var(--font-display);
+  font-size: clamp(54px, 15vw, 80px);
+  line-height: 0.9;
+  background: var(--foil-gradient, var(--tc-gold));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.sd-numbers__text {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(19px, 5vw, 24px);
+  line-height: 1.25;
+  color: #fff;
+}
+.sd--midnight .sd-when {
+  padding: 0 22px;
+  color: rgba(255, 255, 255, 0.8);
+}
+.sd--midnight .sd-btn,
+.cl--midnight .cl-actions {
+  margin-left: 22px;
+}
+.sd--midnight .sd-btn,
+.cl--midnight .cl-btn {
+  border-radius: 0;
+}
+.cl--midnight .cl-inner {
+  justify-items: start;
+  max-width: none;
+}
+.cl-fin {
+  margin: 0;
+  padding: 0 22px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 700;
+  font-size: clamp(110px, 34vw, 180px);
+  line-height: 0.9;
+  background: var(--foil-gradient, var(--tc-gold));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.cl-head {
+  margin: 26px 0 0;
+  padding: 0 22px;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(30px, 8.4vw, 44px);
+  line-height: 1.12;
+  color: #fff;
+}
+.cl-colophon {
+  width: 100%;
+  margin: 30px 0 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+.cl-colophon div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 22px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.cl-colophon dt {
+  font-family: var(--font-body);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.6);
+}
+.cl-colophon dd {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 14px;
+  text-align: right;
+  color: #fff;
+}
+.cl--midnight .cl-btn--text {
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  padding: 0 22px;
+  color: #fff;
+}
+.cl--midnight .cl-footer {
+  padding-left: 22px;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+/* the guide: numbered listings, no icons */
+.invitation-midnight.invitation-midnight .details-list {
+  counter-reset: guide;
+}
+.invitation-midnight.invitation-midnight .details-list::before {
+  display: none;
+}
+.invitation-midnight.invitation-midnight .venue-card {
+  counter-increment: guide;
+  grid-template-columns: 1fr;
+  padding: 22px 0 30px;
+  border-top: 1.5px solid var(--tc-ink);
+}
+.invitation-midnight.invitation-midnight .venue-card > * {
+  grid-column: 1;
+}
+.invitation-midnight.invitation-midnight .venue-card::before {
+  display: block;
+  content: counter(guide, decimal-leading-zero);
+  position: static;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 30px;
+  line-height: 1;
+  color: var(--tc-gold);
+  border: 0;
+  background: none;
+  inset: auto;
+}
+.invitation-midnight.invitation-midnight .venue-card__icon {
+  display: none;
+}
+.invitation-midnight.invitation-midnight .venue-card__time {
+  font-weight: 500;
+  font-size: clamp(30px, 8vw, 40px);
+  line-height: 1.05;
+}
+.invitation-midnight.invitation-midnight .venue-card .vbtn {
+  border-radius: 0;
+}
+/* the feature: ruled, with a drop cap */
+.invitation-midnight.invitation-midnight .letter-card {
+  padding: 22px 0 8px;
+  border: 0;
+  border-top: 1.5px solid var(--tc-ink);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.invitation-midnight.invitation-midnight .letter-card::before {
+  display: none;
+}
+.invitation-midnight.invitation-midnight .letter-card__body::first-letter {
+  float: left;
+  margin: 6px 10px 0 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 62px;
+  line-height: 0.8;
+  color: var(--tc-gold);
+}
+.invitation-midnight.invitation-midnight .reply-card {
+  border: 0;
+  border-top: 1.5px solid var(--tc-ink);
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.invitation-midnight.invitation-midnight .reply-card .flourish {
+  display: none;
+}
+
+/* coast story: each chapter a postcard */
+.invitation-coast.invitation-coast .letter-card {
+  border: 0;
+  border-radius: 2px;
+  background: #fff;
+  box-shadow: 0 18px 36px rgba(30, 50, 60, 0.12);
+  rotate: -0.8deg;
+}
+.invitation-coast.invitation-coast .letter-card:nth-child(even) {
+  rotate: 0.9deg;
+}
+.invitation-coast.invitation-coast .letter-card::before {
+  inset: auto 16px auto auto;
+  top: 16px;
+  width: 34px;
+  height: 42px;
+  border: 1.5px dashed var(--tc-gold-line);
+}

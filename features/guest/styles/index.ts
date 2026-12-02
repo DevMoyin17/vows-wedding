@@ -10,3 +10,4 @@ import "@/features/guest/styles/invitation-terracotta.css";
 import "@/features/guest/styles/invitation-velvet.css";
 import "@/features/guest/styles/invitation-midnight.css";
 import "@/features/guest/styles/couple-variants.css";
+import "@/features/guest/styles/scene-variants.css";

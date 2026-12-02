@@ -1249,5 +1249,30 @@
     margin-inline: 0;
     padding-inline: 0;
     grid-auto-columns: minmax(0, 1fr);
+    gap: 18px;
+    overflow: visible;
+  }
+  .lp-designs .lp-design__name {
+    font-size: 21px;
+  }
+  .lp-designs .lp-design__from {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+  }
+  /* seven phones share the row: they shrink to their column */
+  .lp-designs .lp-phone--small {
+    width: 100%;
+    max-width: 210px;
+    border-radius: 26px;
+    padding: 5px;
+  }
+  .lp-designs .lp-phone--small .lp-phone__screen {
+    border-radius: 22px;
+  }
+  .lp-designs .lp-phone--small .lp-phone__notch {
+    top: 10px;
+    width: 44px;
+    height: 12px;
+    margin-left: -22px;
   }
 }

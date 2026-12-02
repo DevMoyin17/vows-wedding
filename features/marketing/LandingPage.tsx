@@ -20,8 +20,8 @@ import { DEMO_SLUG } from "@/lib/site";
 
 const FROM_PACKAGE = {
   essential: "Every package",
-  signature: "Signature and Luxe",
-  luxe: "Luxe",
+  signature: "From Signature",
+  luxe: "Luxe only",
 } as const;
 
 const INVITATION_BASE = `/i/${DEMO_SLUG}`;
@@ -285,7 +285,7 @@ function Designs() {
                     src={t.screens.card}
                     alt={`${t.name}: the invitation card`}
                     className="lp-phone--small"
-                    sizes="(min-width: 1000px) 210px, 52vw"
+                    sizes="(min-width: 1200px) 160px, 210px"
                   />
                   <span className="lp-design__name">{t.name}</span>
                   <span className="lp-design__from">{FROM_PACKAGE[t.minPackage]}</span>

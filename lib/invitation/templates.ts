@@ -14,9 +14,10 @@ import type { PackageSlug } from "./schema";
  * `templates` table holds the same slugs, minimum packages and whether each
  * is on sale; this file holds what the code needs to draw them.
  *
- * Openings follow the package, not the template: Essential and Signature open
- * with the card (gatefold), Luxe with the 3D envelope in the template's
- * envelope theme (features/guest/three/envelope/themes.ts).
+ * Openings follow the package, not the template: Essential has none (the
+ * link lands on the invitation), Signature opens with the card (gatefold),
+ * Luxe with the 3D envelope in the template's envelope theme
+ * (features/guest/three/envelope/themes.ts).
  */
 export const TEMPLATE_SLUGS = [
   "royalty",

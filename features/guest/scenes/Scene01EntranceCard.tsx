@@ -6,6 +6,7 @@ import { useInvitation } from "../context";
 import { sound } from "../lib/sound";
 import { MusicChip } from "../components/MusicChip";
 import { WaxSeal } from "../components/WaxSeal";
+import { TapHint } from "../components/TapHint";
 
 type Phase = "idle" | "opening" | "leaving";
 
@@ -126,14 +127,7 @@ export function Scene01EntranceCard({ onOpened }: { onOpened: () => void }) {
 
       <div className="gatefold__cta">
         <p className="gatefold__prompt">{view.messages.welcome}</p>
-        <button
-          type="button"
-          className="vbtn vbtn--foil gatefold__open"
-          onClick={open}
-          disabled={opening}
-        >
-          Open your invitation
-        </button>
+        <TapHint onOpen={open} disabled={opening} />
         {hasMusic && <p className="gatefold__music">Opens with music. Turn your sound up.</p>}
       </div>
     </motion.section>

@@ -271,6 +271,7 @@ describe("tiers", () => {
       directions: false,
       dressCode: false,
       customMessages: false,
+      opening: false,
       cinematicEntrance: false,
       personalLinks: false,
     });
@@ -284,6 +285,7 @@ describe("tiers", () => {
       directions: true,
       dressCode: true,
       customMessages: true,
+      opening: true,
       cinematicEntrance: false,
       personalLinks: false,
     });

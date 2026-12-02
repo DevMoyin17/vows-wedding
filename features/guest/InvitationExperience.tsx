@@ -102,9 +102,11 @@ function Experience({ initialScene }: { initialScene: SceneNumber }) {
     let initial = sceneFromPath(window.location.pathname, base);
     if (initial === 1 && initialScene !== 1) initial = initialScene;
     if (initial !== 1 && !sectionFor(sections, initial)) initial = 2;
+    // Essential has no opening: its link lands straight on the invitation
+    if (initial === 1 && !view.features.opening) initial = 2;
 
     let pendingTarget: SceneNumber | 0 = 0;
-    if (initial > 1 && initial !== 8) {
+    if (initial > 1 && initial !== 8 && view.features.opening) {
       pendingTarget = initial;
       try {
         // the couple editing a section lands on it, not on the opening
@@ -121,7 +123,14 @@ function Experience({ initialScene }: { initialScene: SceneNumber }) {
       pendingTarget,
       webgl: view.features.cinematicEntrance && supportsWebGL2(),
     });
-  }, [base, initialScene, sections, view.features.cinematicEntrance, preview]);
+  }, [
+    base,
+    initialScene,
+    sections,
+    view.features.cinematicEntrance,
+    view.features.opening,
+    preview,
+  ]);
 
   if (!boot) return <main className="opening-page" />;
   return <Invitation boot={boot} />;
@@ -245,8 +254,12 @@ function Invitation({ boot }: { boot: Boot }) {
       { push = false, smooth = true }: { push?: boolean; smooth?: boolean } = {},
     ) => {
       if (n === 1) {
-        showEnvelope();
-        return;
+        // without an opening, "back to the start" is the top of the invitation
+        if (view.features.opening) {
+          showEnvelope();
+          return;
+        }
+        n = 2;
       }
 
       const section = sectionFor(sections, n);
@@ -273,7 +286,7 @@ function Invitation({ boot }: { boot: Boot }) {
         window.scrollTo(0, targetY);
       }
     },
-    [base, glideTo, sections, showEnvelope, stopScroll],
+    [base, glideTo, sections, showEnvelope, stopScroll, view.features.opening],
   );
 
   /* Stop an in-flight glide if the guest takes over. */
@@ -459,7 +472,10 @@ function Invitation({ boot }: { boot: Boot }) {
 
   const details = useCallback(() => go(6), [go]);
   const rsvp = useCallback(() => go(8, { push: true }), [go]);
-  const replay = useCallback(() => showEnvelope(), [showEnvelope]);
+  const replay = useCallback(
+    () => (view.features.opening ? showEnvelope() : go(2, { push: true })),
+    [go, showEnvelope, view.features.opening],
+  );
   const navigate = useCallback((n: SceneNumber) => go(n, { push: true }), [go]);
 
   if (mode === "opening") {

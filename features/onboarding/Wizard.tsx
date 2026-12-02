@@ -204,7 +204,9 @@ function PackageStep({
             <p className="mt-2 text-sm text-muted">
               {p.slug === "luxe"
                 ? "Opens with the 3D envelope, sealed with your monogram."
-                : "Opens with an animated card."}
+                : p.slug === "signature"
+                  ? "Opens with an animated card."
+                  : "Opens straight onto your invitation."}
             </p>
             <ul className="mt-5 space-y-2 border-t border-ink/10 pt-5 text-sm text-ink">
               {p.features.map((f) => (
@@ -258,6 +260,8 @@ const input =
 
 // ----------------------------------------------------------------- wizard --
 
+const PACKAGE_RANK: Record<PackageSlug, number> = { essential: 0, signature: 1, luxe: 2 };
+
 export function Wizard({
   templates,
   packages,
@@ -279,7 +283,13 @@ export function Wizard({
   const startPackage =
     packages.find((p) => p.slug === initialPackage)?.slug ?? startTemplate?.minPackage ?? null;
 
-  const [step, setStep] = useState(0);
+  // a package chosen on the landing page is already decided: start at the design
+  const chosenPackage = packages.some((p) => p.slug === initialPackage);
+  const designFits =
+    startTemplate !== null &&
+    startPackage !== null &&
+    PACKAGE_RANK[startPackage] >= PACKAGE_RANK[startTemplate.minPackage];
+  const [step, setStep] = useState(chosenPackage ? (designFits ? 2 : 1) : 0);
   const [templateSlug, setTemplateSlug] = useState<string | null>(startTemplate?.slug ?? null);
   const [pkg, setPkg] = useState<PackageSlug | null>(startPackage);
   const [first, setFirst] = useState("");

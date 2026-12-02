@@ -10,14 +10,16 @@ import {
   type CSSProperties,
 } from "react";
 import dynamic from "next/dynamic";
-import { motion, useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "framer-motion";
 import gsap from "gsap";
 import { useInvitation } from "../context";
 import { sound } from "../lib/sound";
 import { fontFamily } from "../lib/fonts";
 import { useEntranceLayout, type EntranceLayout } from "../lib/useEntranceLayout";
 import { MusicChip } from "../components/MusicChip";
-import { PORTRAIT, WIDE } from "../lib/openingGeometry";
+import { TapHint } from "../components/TapHint";
+import { PORTRAIT, WIDE, type OpeningGeometry } from "../lib/openingGeometry";
+import { WaxSeal } from "../components/WaxSeal";
 import { resolveTheme } from "../three/envelope/themes";
 import { Z } from "../three/envelope/framing";
 import type {
@@ -48,6 +50,46 @@ const IDLE_SHIFT: Record<EntranceLayout, number> = {
 };
 
 type Phase = "idle" | "playing" | "hold" | "leaving" | "open";
+
+/**
+ * The envelope drawn at once, in the template's own colours with the couple's
+ * seal, where the 3D envelope will sit. The 3D scene takes a moment to load
+ * and build; this keeps the opening from ever looking empty, and fades out the
+ * instant the real envelope is ready (it does all the opening).
+ */
+function EnvelopePoster({ G, paper, sheen }: { G: OpeningGeometry; paper: string; sheen: string }) {
+  const { IMG, ENV, SEAL, FLAP } = G;
+  const w = ENV.r - ENV.l;
+  const h = ENV.b - ENV.t;
+  const pct = (v: number, total: number) => `${(v / total) * 100}%`;
+  const flap = FLAP.map(([x, y]) => `${pct(x - ENV.l, w)} ${pct(y - ENV.t, h)}`).join(", ");
+  const sealW = (2 * SEAL.r) / w;
+  return (
+    <div
+      className="e3d-poster"
+      aria-hidden="true"
+      style={
+        {
+          left: pct(ENV.l, IMG.w),
+          top: pct(ENV.t, IMG.h),
+          width: pct(w, IMG.w),
+          height: pct(h, IMG.h),
+          "--poster-paper": paper,
+          "--poster-sheen": sheen,
+          "--poster-seal": `${sealW * 100}cqw`,
+        } as CSSProperties
+      }
+    >
+      <span className="e3d-poster__flap" style={{ clipPath: `polygon(${flap})` }} />
+      <span
+        className="e3d-poster__seal"
+        style={{ left: pct(SEAL.cx - ENV.l, w), top: pct(SEAL.cy - ENV.t, h) }}
+      >
+        <WaxSeal size={64} />
+      </span>
+    </div>
+  );
+}
 
 /**
  * Scene 01 — Invitation entrance, in real 3D.
@@ -318,6 +360,13 @@ export function Scene01Entrance3D({
             if (ready && phase === "idle") open();
           }}
         >
+          {webgl && (
+            <EnvelopePoster
+              G={G}
+              paper={theme.paper.color}
+              sheen={theme.paper.sheen ?? theme.paper.color}
+            />
+          )}
           {webgl && fontsReady && (
             <EnvelopeCanvas
               key={layoutKey}
@@ -349,18 +398,7 @@ export function Scene01Entrance3D({
 
         <div className="scene-entrance__cta">
           <p className="scene-entrance__prompt">{view.messages.welcome}</p>
-          {phase === "idle" && (
-            <motion.button
-              type="button"
-              className="vbtn vbtn--foil scene-entrance__open"
-              onClick={open}
-              disabled={!ready}
-              whileTap={reduced ? undefined : { scale: 0.97 }}
-              transition={{ type: "spring", stiffness: 520, damping: 16 }}
-            >
-              Open your invitation
-            </motion.button>
-          )}
+          {phase === "idle" && <TapHint onOpen={open} disabled={!ready} />}
           {hasMusic && (
             <p className="scene-entrance__music">
               <span className="pill__bars" aria-hidden="true">

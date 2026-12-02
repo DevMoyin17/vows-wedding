@@ -2601,3 +2601,36 @@
   opacity: 0;
   transition: opacity 0.4s ease;
 }
+
+/* the envelope shown at once while the 3D one loads (Scene01Entrance3D) */
+.e3d-poster {
+  position: absolute;
+  container-type: inline-size;
+  border-radius: 1.2cqw;
+  background: linear-gradient(160deg, var(--poster-sheen), var(--poster-paper) 55%);
+  box-shadow:
+    0 18px 40px rgba(30, 14, 10, 0.25),
+    0 4px 10px rgba(30, 14, 10, 0.12);
+  transition: opacity 0.6s ease;
+  pointer-events: none;
+}
+.e3d-poster__flap {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, var(--poster-paper), var(--poster-sheen));
+  filter: brightness(0.94);
+}
+.e3d-poster__seal {
+  position: absolute;
+  width: var(--poster-seal);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+}
+.e3d-poster__seal .wax-seal {
+  width: 100% !important;
+  height: 100% !important;
+  font-size: calc(var(--poster-seal) * 0.34) !important;
+}
+.scene-entrance--3d[data-ready] .e3d-poster {
+  opacity: 0;
+}

@@ -10,7 +10,12 @@ import type { PackageSlug } from "@/lib/invitation/schema";
 /** Where a photo is used. */
 export type PhotoRole = "hero" | "saveTheDate" | "gallery" | `story:${number}`;
 
-export const GALLERY_LIMIT: Record<PackageSlug, number> = { essential: 0, signature: 20, luxe: 40 };
+/** Gallery photos per package: Signature 4, Luxe unlimited (Infinity; the schema keeps a technical ceiling). */
+export const GALLERY_LIMIT: Record<PackageSlug, number> = {
+  essential: 0,
+  signature: 4,
+  luxe: Number.POSITIVE_INFINITY,
+};
 export const PHOTO_MAX_BYTES = 8 * 1024 * 1024;
 export const AUDIO_MAX_BYTES = 12 * 1024 * 1024;
 export const PHOTO_TYPES = ["image/webp", "image/jpeg", "image/png"];

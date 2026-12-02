@@ -108,7 +108,8 @@ export const invitationContentSchema = z
       .optional(),
     events: z.array(eventSchema).min(1).max(10),
     dressCode: dressCodeSchema.optional(),
-    gallery: z.array(galleryItemSchema).max(40).default([]),
+    // Luxe galleries are unlimited for couples; 300 is only a safety ceiling
+    gallery: z.array(galleryItemSchema).max(300).default([]),
     music: z.object({ label: text(40), src: z.string().min(1) }).optional(),
     /** The couple's own wording (Signature and Luxe); defaults are used otherwise. */
     messages: z

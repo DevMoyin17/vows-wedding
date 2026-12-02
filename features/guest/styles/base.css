@@ -825,3 +825,98 @@ select {
   white-space: nowrap;
   pointer-events: none;
 }
+
+/* "Tap the seal to open": the cue that replaced the opening button */
+.tap-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin: 14px auto 0;
+  padding: 10px 14px;
+  border: 0;
+  background: none;
+  color: var(--color-text-accent);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.tap-hint:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.tap-hint:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+  border-radius: 999px;
+}
+.tap-hint__ring {
+  position: relative;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.tap-hint__ring::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  animation: tap-hint-pulse 1.8s ease-out infinite;
+}
+@keyframes tap-hint-pulse {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+/* the card's own seal breathes too, so the eye goes to it */
+.gatefold__seal {
+  animation: seal-breathe 2.4s ease-in-out infinite;
+}
+@keyframes seal-breathe {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 0 rgba(199, 165, 106, 0));
+  }
+  50% {
+    filter: drop-shadow(0 0 14px rgba(199, 165, 106, 0.75));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tap-hint__ring::after,
+  .gatefold__seal {
+    animation: none;
+  }
+}
+
+/* iPhone Safari only honours sideways clipping on the root: clip both, so
+   nothing (a rotated card, a floral, the closed menu) can drag the page sideways */
+html:has(.page, .opening-page, .scene-entrance) {
+  overflow-x: clip;
+}
+/* the closed menu sits off-screen: hide it fully once it has slid away */
+.menu-panel {
+  visibility: hidden;
+  transition:
+    transform var(--motion-base) cubic-bezier(0.32, 0.72, 0, 1),
+    visibility 0s linear var(--motion-base);
+}
+.menu-panel.is-open {
+  visibility: visible;
+  transition:
+    transform var(--motion-base) cubic-bezier(0.32, 0.72, 0, 1),
+    visibility 0s;
+}
+/* the 3D opening sits on dark satin: the cue reads in gold there */
+.scene-entrance--3d .tap-hint {
+  color: var(--tc-gold-soft, #e6d0a7);
+}

@@ -163,7 +163,7 @@ preview renders the real invitation components with the draft, in a phone frame.
 switched at any time within the package.
 
 **Media.** Upload, crop, compress in the browser, store in Supabase Storage. Limits per package
-(for example gallery: Signature 20, Luxe 40). Music: a small licensed library or the couple's own
+(gallery: Signature 4, Luxe unlimited). Music: a small licensed library or the couple's own
 song (Signature and up).
 
 **Colours (Luxe).** Curated palettes per template plus a custom accent, checked for contrast.

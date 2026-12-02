@@ -18,12 +18,6 @@ import {
 import { TEMPLATE_SLUGS, TEMPLATES } from "@/lib/invitation/templates";
 import { DEMO_SLUG } from "@/lib/site";
 
-const FROM_PACKAGE = {
-  essential: "Every package",
-  signature: "From Signature",
-  luxe: "Luxe only",
-} as const;
-
 const INVITATION_BASE = `/i/${DEMO_SLUG}`;
 
 function Reveal({
@@ -93,6 +87,9 @@ function MarketingNav() {
         <a className="lp-nav__preview" href={INVITATION_BASE}>
           Live invitation
         </a>
+        <Link className="lp-nav__preview" href="/signin">
+          Sign in
+        </Link>
         <Link className="lp-btn lp-btn--wine lp-nav__cta" href="/new">
           Create invitation
         </Link>
@@ -118,6 +115,9 @@ function MarketingNav() {
           <a href={INVITATION_BASE} onClick={() => setOpen(false)}>
             Live invitation
           </a>
+          <Link href="/signin" onClick={() => setOpen(false)}>
+            Sign in
+          </Link>
           <Link className="lp-btn lp-btn--wine" href="/new" onClick={() => setOpen(false)}>
             Create invitation
           </Link>
@@ -290,7 +290,6 @@ function Designs() {
                     sizes="(min-width: 1200px) 160px, 210px"
                   />
                   <span className="lp-design__name">{t.name}</span>
-                  <span className="lp-design__from">{FROM_PACKAGE[t.minPackage]}</span>
                 </Link>
               </Reveal>
             );
@@ -382,9 +381,6 @@ function Templates({ prices }: { prices: Prices }) {
         </div>
 
         <Reveal className="lp-pricing-note">
-          <p>
-            Prices in Nigerian Naira. Custom domains and bespoke designs are available on request.
-          </p>
           <a
             className="lp-link"
             href={`${CONTACT_WHATSAPP}?text=${encodeURIComponent("Hello VOWS, I'd like to ask about a custom invitation.")}`}
@@ -427,7 +423,9 @@ function FirstYes() {
         <Reveal className="lp-first__copy" delay={0.08}>
           <p className="lp-kicker">The first yes</p>
           <h2 className="lp-title" id="vows-first-title">
-            A real celebration, <em>built here first.</em>
+            A real celebration,
+            <br />
+            <em>built here first.</em>
           </h2>
           <p className="lp-first__names">Simeon &amp; Janet</p>
           <p className="lp-first__place">Ibadan · 20 February 2027 · Luxe</p>

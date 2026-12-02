@@ -95,9 +95,7 @@ async function InvitationRoute({ params, searchParams, base }: InvitationRoutePr
   const token = typeof query.g === "string" ? query.g.trim() : "";
   const guest = view.features.personalLinks && token ? await getGuest(slug, token) : null;
 
-  return (
-    <InvitationExperience view={view} guest={guest} initialScene={initialScene} base={base} />
-  );
+  return <InvitationExperience view={view} guest={guest} initialScene={initialScene} base={base} />;
 }
 
 /**

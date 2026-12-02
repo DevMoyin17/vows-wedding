@@ -172,7 +172,9 @@ export function GalleryEditor({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted">
-          {photos.length} of {limit} photos
+          {Number.isFinite(limit)
+            ? `${photos.length} of ${limit} photos`
+            : `${photos.length} photo${photos.length === 1 ? "" : "s"}, no limit`}
         </p>
         {room > 0 && (
           <label className={`${button} cursor-pointer`}>

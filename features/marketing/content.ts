@@ -23,7 +23,7 @@ export const journey = [
   {
     number: "01",
     title: "The opening",
-    copy: "Your guests tap the link and break a wax seal pressed with your initials. On Luxe, a 3D velvet envelope opens.",
+    copy: "On Signature, your guests tap the link and break a wax seal pressed with your initials. On Luxe, a 3D velvet envelope opens.",
     screen: "/assets/marketing/screens/luxe-opening.webp",
     alt: "The Luxe opening: a wine velvet envelope with a gold wax seal",
   },
@@ -133,7 +133,7 @@ export const packages: Package[] = [
     description: "A beautiful invitation with everything your guests need.",
     features: [
       { text: "2 designs: Modern Royalty and Garden Romance" },
-      { text: "An elegant animated card opening" },
+      { text: "Opens straight onto your invitation, no waiting" },
       { text: "Your names, families and wedding date" },
       { text: "A live countdown to the big day" },
       { text: "Your day as a timeline, with times and venues" },
@@ -153,8 +153,9 @@ export const packages: Package[] = [
     features: [
       { text: "Everything in Essential" },
       { text: "5 designs, adding Heirloom Lace, Watercolour Coast and Terracotta & Gold" },
+      { text: "An animated card opening, sealed with your initials" },
       { text: "“Our Love Story” chapters with your photos" },
-      { text: "A photo gallery guests can open full-screen" },
+      { text: "A gallery of 4 photographs guests can open full-screen" },
       { text: "Your song playing in the background" },
       { text: "Google Maps directions to every venue" },
       { text: "Dress code with your colour palette" },
@@ -173,6 +174,7 @@ export const packages: Package[] = [
       { text: "All 7 designs, including Velvet Vows and Midnight Editorial" },
       { text: "A 3D envelope opening, sealed with your monogram in wax" },
       { text: "Your own colours across the whole invitation" },
+      { text: "An unlimited photo gallery" },
       { text: "A personal link for every guest: greeted by name, seats reserved" },
       { text: "Guest list management: import, groups and seat limits" },
       { text: "Send each guest their invitation on WhatsApp in one tap" },

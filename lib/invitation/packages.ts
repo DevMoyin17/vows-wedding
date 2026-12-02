@@ -18,6 +18,8 @@ export type Features = {
   dressCode: boolean;
   /** The couple's own welcome and thank-you messages (content.messages). */
   customMessages: boolean;
+  /** An opening before the invitation (the card; on Luxe the 3D envelope). Essential opens straight onto the invitation. */
+  opening: boolean;
   /** The 3D envelope opening ("advanced cinematic animations"). */
   cinematicEntrance: boolean;
   /** Personal guest links (?g=token) with names and seat limits. */
@@ -31,6 +33,7 @@ const ESSENTIAL: Features = {
   directions: false,
   dressCode: false,
   customMessages: false,
+  opening: false,
   cinematicEntrance: false,
   personalLinks: false,
 };
@@ -43,6 +46,7 @@ const SIGNATURE: Features = {
   directions: true,
   dressCode: true,
   customMessages: true,
+  opening: true,
 };
 
 const LUXE: Features = {

@@ -1,0 +1,46 @@
+/* ------------------------------------------------ Garden Romance extras -- */
+
+.invitation-garden .vbtn {
+  border-radius: 4px;
+}
+.invitation-garden .vbtn--foil,
+.opening-page--garden .gatefold__open {
+  background: var(--foil-gradient);
+  color: #2b3125;
+  border: 0;
+  box-shadow: 0 8px 18px rgba(126, 79, 70, 0.22);
+}
+.invitation-garden .vbtn--foil:hover:not([disabled]) {
+  background: var(--foil-gradient);
+  filter: brightness(1.05);
+}
+/* the arched portrait sits on a soft sage mat */
+.invitation-garden .invite-card__portrait {
+  background: #e5e9de;
+}
+
+.invitation-garden,
+.opening-page--garden,
+.invitation-garden .wax-seal,
+.opening-page--garden .wax-seal {
+  --seal-light: #ebd2c9;
+  --seal-dark: #9a6457;
+  --seal-ink: rgba(94, 58, 51, 0.78);
+}
+.opening-page--garden .scene-gatefold {
+  --gf-door: linear-gradient(160deg, #b2c2a8, #9aad90 55%, #82967a);
+  --gf-door-line: rgba(235, 218, 218, 0.75);
+  --gf-band: linear-gradient(180deg, #f3e6e2, #dcbfb6);
+  --gf-accent: #7e4f46;
+}
+
+/* the 3D opening (Luxe) uses the same foil button */
+.opening-page--garden .scene-entrance__open {
+  border-radius: 4px;
+  background: var(--foil-gradient);
+  color: #2b3125;
+}
+.opening-page--garden .scene-entrance__open:hover:not([disabled]) {
+  background: var(--foil-gradient);
+  filter: brightness(1.05);
+}

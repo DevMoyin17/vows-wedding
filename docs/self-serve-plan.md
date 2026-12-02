@@ -59,40 +59,48 @@ After going live, edits stay in the draft until "Publish changes". Edits are fre
 - **Package** = the price, the sections and features unlocked, and **which templates may be used**.
 - Content is the same shape for every template, so switching template never loses anything.
 
-### Which templates each package can use
+### The collection (decided 2026-12-01, from Figma)
 
-| Package   | Templates                               | Count (target) |
-| --------- | --------------------------------------- | -------------- |
-| Essential | the Essential set                       | 2              |
-| Signature | Essential set + Signature set           | 4              |
-| Luxe      | everything, including Luxe-only designs | all            |
+The designs come from the Figma file "Moyin's Design", page **04 — Templates** (six templates,
+each drawn for mobile, tablet and desktop), plus Terracotta & Gold, built earlier from the couple's
+reference image.
 
-Each template gets a `min_package` (`essential`, `signature` or `luxe`). Templates above the
-couple's package show in the editor with a lock and "Upgrade to …".
+| Template           | Look                                                      | From      |
+| ------------------ | --------------------------------------------------------- | --------- |
+| Modern Royalty     | white satin, gold foil, square portrait in a double rule  | Essential |
+| Garden Romance     | sage linen, rose gold, arched portrait                    | Essential |
+| Heirloom Lace      | blush and pearls, oval portrait in a stitched lace border | Signature |
+| Watercolour Coast  | sea-glass washes, silver foil, polaroid portrait          | Signature |
+| Terracotta & Gold  | warm ivory, terracotta, arched portrait                   | Signature |
+| Velvet Vows        | wine velvet, gold, oval gold-framed portrait              | Luxe      |
+| Midnight Editorial | magazine cover, navy ink, gold foil, Playfair Display     | Luxe      |
 
-**Luxe gets everything.** On a Luxe invitation every template also gets the 3D envelope opening,
-the couple's own colours and every section. On Essential and Signature the same template opens with
-the gatefold card.
+So Essential can use 2 designs, Signature 5, Luxe all 7. Ivory & Ink is retired (Modern Royalty
+replaces it). Each template has a `min_package`; templates above the couple's package show with a
+lock and "Upgrade to …".
 
-### Designs we have and designs to build
+**Openings follow the package, not the template:**
 
-| Template (internal name) | Status   | Proposed set |
-| ------------------------ | -------- | ------------ |
-| Ivory & Ink              | built    | Essential    |
-| _new design_             | to build | Essential    |
-| Terracotta & Gold        | built    | Signature    |
-| _new design_             | to build | Signature    |
-| Velvet & Gold            | built    | Luxe only    |
-| _more later_             | –        | Luxe only    |
+| Package   | Opening                                                                      |
+| --------- | ---------------------------------------------------------------------------- |
+| Essential | the animated card (gatefold) in the template's colours; no envelope          |
+| Signature | the animated card (gatefold) in the template's colours; no envelope          |
+| Luxe      | the Three.js 3D envelope, themed per template (envelope, liner, seal, satin) |
 
-So launch needs **two new designs** (one Essential, one Signature). Each template needs: its page
-styles, a gatefold colour set, a 3D envelope theme (for Luxe), a link-preview colour set, and phone
-screenshots for the gallery. Customers see template names chosen for them, not the internal colour
-names.
+The Figma entrance screens are references only: the envelope is never an image, it is the 3D model
+(`features/guest/three/envelope/themes.ts` has a theme for every Figma template). Sections and
+features still follow the package (§4), whatever the template.
 
-Work in code: bring back `invitations.template` (dropped in the templates-are-tiers migration),
-add a `templates` table (`slug`, `name`, `min_package`, `active`, `sort`), and make every template
-support both openings.
+**How a template is built:** `scripts/templates/make-figma-templates.cjs` generates each page
+stylesheet from the token-driven terracotta one with the Figma palette (colours by role, radii,
+metal foil), then appends the template's extras (`scripts/templates/extras/<slug>.css`: portrait
+frame, buttons, seal and gatefold colours, type). A template also needs an entry in
+`lib/invitation/templates.ts` (envelope theme, link-preview colours, screens), a row in the
+`templates` table and a demo invitation for its phone screens (`scripts/capture-screens.mjs`).
+
+**Later (polish):** closer fidelity to the Figma layouts per scene (Royalty's full-bleed couple
+photo, Midnight's table of contents, Coast's postage stamp), the tablet and desktop frames, and
+the per-template floral and lace artwork.
 
 ## 4. What each package unlocks
 
@@ -102,7 +110,7 @@ Taken from the landing-page pricing; every "Coming soon" item becomes a real fea
 
 | Section / feature                  | Essential | Signature | Luxe |
 | ---------------------------------- | :-------: | :-------: | :--: |
-| Templates available                |     2     |     4     | all  |
+| Templates available                |     2     |     5     | all  |
 | Couple & families, cover photo     |     ✓     |     ✓     |  ✓   |
 | Date and live countdown            |     ✓     |     ✓     |  ✓   |
 | Events timeline, add to calendar   |     ✓     |     ✓     |  ✓   |
@@ -265,7 +273,7 @@ section choices are checked against the package in the database as well as in th
 - "Ready in 3–5 days" becomes "Ready in minutes; pay when you go live".
 - "How it works": choose a design → choose a package → personalise → go live.
 - Templates section shows the designs with "Essential and up" / "Signature and up" / "Luxe";
-  pricing becomes a package table with "2 templates / 4 templates / every template".
+  pricing becomes a package table with "2 designs / 5 designs / all 7 designs".
 - "Coming soon" tags removed as features ship; FAQ updated (payment, editing after going live,
   upgrades, refunds, how long it stays online). WhatsApp stays as "Questions? Chat with us".
 

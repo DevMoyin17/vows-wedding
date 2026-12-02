@@ -21,6 +21,8 @@ export type InvitationContextValue = {
   base: string;
   /** Sections included by this invitation's package, in page order. */
   sections: Section[];
+  /** The couple previewing their draft: nothing is sent, replies are switched off. */
+  preview: boolean;
 };
 
 const InvitationContext = createContext<InvitationContextValue | null>(null);

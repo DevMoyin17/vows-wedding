@@ -30,6 +30,19 @@ const SHOTS = [
   ["luxe-rsvp", "/i/demo-luxe/rsvp", "page"],
   ["signature-rsvp", "/i/demo-signature/rsvp", "page"],
   ["luxe-closing", "/i/demo-luxe/with-love", "page"],
+  // one opening and one card per template, for the design gallery (/new)
+  ...[
+    ["royalty", "demo-essential", "gatefold"],
+    ["garden", "demo-garden", "gatefold"],
+    ["lace", "demo-lace", "gatefold"],
+    ["coast", "demo-coast", "gatefold"],
+    ["terracotta", "demo-signature", "gatefold"],
+    ["velvet", "demo-luxe", "envelope"],
+    ["midnight", "demo-midnight", "envelope"],
+  ].flatMap(([t, demo, opening]) => [
+    [`template-${t}-opening`, `/i/${demo}`, opening],
+    [`template-${t}-card`, `/i/${demo}/the-couple`, "page"],
+  ]),
 ];
 
 await mkdir(OUT, { recursive: true });
@@ -38,7 +51,8 @@ const browser = await chromium.launch({
   args: ["--use-angle=d3d11", "--ignore-gpu-blocklist", "--enable-gpu"],
 });
 
-for (const [name, path, wait] of SHOTS) {
+const only = process.env.ONLY;
+for (const [name, path, wait] of SHOTS.filter(([n]) => !only || n.startsWith(only))) {
   const context = await browser.newContext({
     viewport: VIEWPORT,
     deviceScaleFactor: 2,

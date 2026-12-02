@@ -1,0 +1,133 @@
+import { featuresFor, type Features } from "@/lib/invitation/packages";
+import type { PackageSlug } from "@/lib/invitation/schema";
+
+/**
+ * The sections a couple edits in the dashboard, in checklist order. A section
+ * tied to a package feature is locked ("Upgrade to …") when the package does
+ * not include it; the server refuses to save it too.
+ */
+export type SectionKey =
+  "couple" | "date" | "events" | "rsvp" | "story" | "dressCode" | "messages" | "contact" | "design";
+
+export type SectionDef = {
+  key: SectionKey;
+  title: string;
+  blurb: string;
+  /** The package feature this section needs; none = every package. */
+  feature?: keyof Features;
+  /** Needed before going live. */
+  required: boolean;
+};
+
+export const SECTIONS: SectionDef[] = [
+  {
+    key: "couple",
+    title: "Names & families",
+    blurb: "Your names, your families and the line that invites your guests.",
+    required: true,
+  },
+  {
+    key: "date",
+    title: "Date & city",
+    blurb: "The wedding day that drives the countdown, and where it happens.",
+    required: true,
+  },
+  {
+    key: "events",
+    title: "Programme",
+    blurb: "Each ceremony and reception, with times and venues.",
+    required: true,
+  },
+  {
+    key: "rsvp",
+    title: "Replies",
+    blurb: "When replies close and how many seats a shared-link guest may ask for.",
+    required: false,
+  },
+  {
+    key: "story",
+    title: "Our love story",
+    blurb: "Chapters of how you met, told your way.",
+    feature: "story",
+    required: false,
+  },
+  {
+    key: "dressCode",
+    title: "Dress code",
+    blurb: "What to wear, with your colour palette.",
+    feature: "dressCode",
+    required: false,
+  },
+  {
+    key: "messages",
+    title: "Your words",
+    blurb: "Your own welcome line and thank-you note.",
+    feature: "customMessages",
+    required: false,
+  },
+  {
+    key: "contact",
+    title: "Contact",
+    blurb: "A WhatsApp number guests can message with questions.",
+    required: false,
+  },
+  {
+    key: "design",
+    title: "Design",
+    blurb: "Choose the design your guests see.",
+    required: false,
+  },
+];
+
+export const SECTION_KEYS = SECTIONS.map((s) => s.key);
+
+export function sectionDef(key: string): SectionDef | null {
+  return SECTIONS.find((s) => s.key === key) ?? null;
+}
+
+/** Can this package edit the section? */
+export function sectionUnlocked(section: SectionDef, pkg: PackageSlug): boolean {
+  return !section.feature || featuresFor(pkg)[section.feature];
+}
+
+/** The lowest package that unlocks a feature, for "Upgrade to …". */
+export function packageFor(feature: keyof Features): PackageSlug {
+  if (featuresFor("essential")[feature]) return "essential";
+  if (featuresFor("signature")[feature]) return "signature";
+  return "luxe";
+}
+
+type Draft = Record<string, unknown>;
+const obj = (v: unknown): Record<string, unknown> =>
+  v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
+const filled = (v: unknown) => typeof v === "string" && v.trim().length > 0;
+
+/** Has the couple filled this section in? (For the checklist; going live checks the full schema.) */
+export function sectionDone(
+  key: SectionKey,
+  draft: Draft,
+  extra: { rsvpDeadline: string | null },
+): boolean {
+  switch (key) {
+    case "couple":
+      return filled(obj(draft.couple).first) && filled(obj(draft.couple).second);
+    case "date":
+      return filled(draft.date) && filled(draft.city);
+    case "events":
+      return Array.isArray(draft.events) && draft.events.length > 0;
+    case "rsvp":
+      return extra.rsvpDeadline !== null;
+    case "story":
+      return (
+        Array.isArray(obj(draft.story).chapters) && (obj(draft.story).chapters as []).length > 0
+      );
+    case "dressCode":
+      return filled(obj(draft.dressCode).title);
+    case "messages":
+      return filled(obj(draft.messages).welcome) || filled(obj(draft.messages).thankYou);
+    case "contact":
+      return filled(obj(draft.contact).whatsapp);
+    case "design":
+      return true;
+  }
+}

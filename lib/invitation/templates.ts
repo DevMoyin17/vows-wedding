@@ -3,19 +3,35 @@ import type { PackageSlug } from "./schema";
 /**
  * The designs. A template is only the look; the package decides the features
  * (packages.ts) and which templates may be used: each template has a minimum
- * package (Essential: 2 templates, Signature: 4, Luxe: all).
+ * package, and Luxe may use every template.
  *
- * The database `templates` table holds the same slugs with their minimum
- * package and whether they are on sale; this file holds what the code needs to
- * draw them. Every template supports both openings: the gatefold card
- * (Essential, Signature) and the 3D envelope (Luxe).
+ *   Essential  Modern Royalty, Garden Romance
+ *   Signature  + Heirloom Lace, Watercolour Coast, Terracotta & Gold
+ *   Luxe       + Velvet Vows, Midnight Editorial
+ *
+ * Six come from Figma ("Moyin's Design", page 04 — Templates); Terracotta &
+ * Gold was built first from the couple's reference image. The database
+ * `templates` table holds the same slugs, minimum packages and whether each
+ * is on sale; this file holds what the code needs to draw them.
+ *
+ * Openings follow the package, not the template: Essential and Signature open
+ * with the card (gatefold), Luxe with the 3D envelope in the template's
+ * envelope theme (features/guest/three/envelope/themes.ts).
  */
-export const TEMPLATE_SLUGS = ["ivory", "terracotta", "velvet"] as const;
+export const TEMPLATE_SLUGS = [
+  "royalty",
+  "garden",
+  "lace",
+  "coast",
+  "terracotta",
+  "velvet",
+  "midnight",
+] as const;
 export type TemplateSlug = (typeof TEMPLATE_SLUGS)[number];
 
 export type Template = {
   slug: TemplateSlug;
-  /** Internal design name, for the team; couples see the package names. */
+  /** The design's name, shown to couples (the database copy wins in galleries). */
   name: string;
   /** The lowest package that may use this template. Mirrors the database. */
   minPackage: PackageSlug;
@@ -25,23 +41,75 @@ export type Template = {
   envelopeTheme: string;
   /** Colours for the generated link-preview image (WhatsApp, social). */
   preview: { background: string; paper: string; ink: string; accent: string; gold: string };
+  /** Real phone screens of the demo (scripts/capture-screens.mjs), for galleries. */
+  screens: { opening: string; card: string };
 };
 
+const screens = (slug: string) => ({
+  opening: `/assets/marketing/screens/template-${slug}-opening.webp`,
+  card: `/assets/marketing/screens/template-${slug}-card.webp`,
+});
+
 export const TEMPLATES: Record<TemplateSlug, Template> = {
-  ivory: {
-    slug: "ivory",
-    name: "Ivory & Ink",
+  royalty: {
+    slug: "royalty",
+    name: "Modern Royalty",
     minPackage: "essential",
-    pageClass: "invitation-ivory",
-    // no ivory envelope yet: the velvet one until the design gets its own
-    envelopeTheme: "velvet-vows",
+    pageClass: "invitation-royalty",
+    envelopeTheme: "modern-royalty",
     preview: {
-      background: "#f3f0e8",
-      paper: "#fdfbf6",
-      ink: "#1d1c1a",
-      accent: "#1d1c1a",
-      gold: "#8a9a82",
+      background: "#eeeeee",
+      paper: "#fcfcfc",
+      ink: "#1c1c1c",
+      accent: "#7a5f1e",
+      gold: "#b8933a",
     },
+    screens: screens("royalty"),
+  },
+  garden: {
+    slug: "garden",
+    name: "Garden Romance",
+    minPackage: "essential",
+    pageClass: "invitation-garden",
+    envelopeTheme: "garden-romance",
+    preview: {
+      background: "#e5e9de",
+      paper: "#fcfcfa",
+      ink: "#2b3125",
+      accent: "#7e4f46",
+      gold: "#b9877a",
+    },
+    screens: screens("garden"),
+  },
+  lace: {
+    slug: "lace",
+    name: "Heirloom Lace",
+    minPackage: "signature",
+    pageClass: "invitation-lace",
+    envelopeTheme: "heirloom-lace",
+    preview: {
+      background: "#f5ebeb",
+      paper: "#fffefd",
+      ink: "#1c1c1c",
+      accent: "#7e4f46",
+      gold: "#b8933a",
+    },
+    screens: screens("lace"),
+  },
+  coast: {
+    slug: "coast",
+    name: "Watercolour Coast",
+    minPackage: "signature",
+    pageClass: "invitation-coast",
+    envelopeTheme: "watercolour-coast",
+    preview: {
+      background: "#e6eff0",
+      paper: "#ffffff",
+      ink: "#24393b",
+      accent: "#3e6669",
+      gold: "#9ea6ac",
+    },
+    screens: screens("coast"),
   },
   terracotta: {
     slug: "terracotta",
@@ -56,10 +124,11 @@ export const TEMPLATES: Record<TemplateSlug, Template> = {
       accent: "#a9542b",
       gold: "#b8935a",
     },
+    screens: screens("terracotta"),
   },
   velvet: {
     slug: "velvet",
-    name: "Velvet & Gold",
+    name: "Velvet Vows",
     minPackage: "luxe",
     pageClass: "invitation-velvet",
     envelopeTheme: "velvet-vows",
@@ -70,6 +139,22 @@ export const TEMPLATES: Record<TemplateSlug, Template> = {
       accent: "#6b1a29",
       gold: "#c9a04e",
     },
+    screens: screens("velvet"),
+  },
+  midnight: {
+    slug: "midnight",
+    name: "Midnight Editorial",
+    minPackage: "luxe",
+    pageClass: "invitation-midnight",
+    envelopeTheme: "midnight-editorial",
+    preview: {
+      background: "#0d1428",
+      paper: "#ffffff",
+      ink: "#18213a",
+      accent: "#18213a",
+      gold: "#b8933a",
+    },
+    screens: screens("midnight"),
   },
 };
 

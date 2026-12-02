@@ -33,11 +33,13 @@ export const config = {
     "/check-email",
     "/forgot-password",
     "/reset-password",
+    "/new/finish",
+    "/preview/:path*",
   ],
 };
 
 /** Pages that need someone signed in. */
-const PROTECTED = /^\/(dashboard|admin|reset-password)(\/|$)/;
+const PROTECTED = /^\/(dashboard|admin|reset-password|new\/finish|preview)(\/|$)/;
 /** Pages for people who are not signed in yet. */
 const GUEST_ONLY = /^\/(signin|signup)$/;
 

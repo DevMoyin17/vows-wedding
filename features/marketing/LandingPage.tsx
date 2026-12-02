@@ -15,7 +15,14 @@ import {
   steps,
   templates,
 } from "./content";
+import { TEMPLATE_SLUGS, TEMPLATES } from "@/lib/invitation/templates";
 import { DEMO_SLUG } from "@/lib/site";
+
+const FROM_PACKAGE = {
+  essential: "Every package",
+  signature: "Signature and Luxe",
+  luxe: "Luxe",
+} as const;
 
 const INVITATION_BASE = `/i/${DEMO_SLUG}`;
 
@@ -86,7 +93,7 @@ function MarketingNav() {
         <a className="lp-nav__preview" href={INVITATION_BASE}>
           Live invitation
         </a>
-        <Link className="lp-btn lp-btn--wine lp-nav__cta" href="/start">
+        <Link className="lp-btn lp-btn--wine lp-nav__cta" href="/new">
           Create invitation
         </Link>
         <button
@@ -111,7 +118,7 @@ function MarketingNav() {
           <a href={INVITATION_BASE} onClick={() => setOpen(false)}>
             Live invitation
           </a>
-          <Link className="lp-btn lp-btn--wine" href="/start" onClick={() => setOpen(false)}>
+          <Link className="lp-btn lp-btn--wine" href="/new" onClick={() => setOpen(false)}>
             Create invitation
           </Link>
         </div>
@@ -152,9 +159,7 @@ function Hero() {
       <div className="lp-hero__wash" aria-hidden="true" />
       <div className="lp-wrap lp-hero__inner">
         <div className="lp-hero__copy">
-          <p className="lp-eyebrow">
-            Digital wedding invitations
-          </p>
+          <p className="lp-eyebrow">Digital wedding invitations</p>
           <h1 id="vows-hero-title">
             Every love story deserves an <em>extraordinary</em> invitation.
           </h1>
@@ -254,6 +259,46 @@ function Experience() {
   );
 }
 
+/** Every design, with the lowest package that includes it. */
+function Designs() {
+  return (
+    <section className="lp-section" id="designs" aria-labelledby="vows-designs-title">
+      <div className="lp-wrap">
+        <SectionHead
+          id="vows-designs-title"
+          kicker="The designs"
+          title={
+            <>
+              Seven designs, <em>one of them yours.</em>
+            </>
+          }
+          lede="Each design changes the paper, the colours, the type and the way your portrait is framed. Your package decides which ones you can choose."
+          align="center"
+        />
+        <ul className="lp-designs">
+          {TEMPLATE_SLUGS.map((slug, index) => {
+            const t = TEMPLATES[slug];
+            return (
+              <Reveal key={slug} className="lp-design" delay={Math.min(index, 4) * 0.05}>
+                <Link href={`/new?template=${slug}`} className="lp-design__link">
+                  <Phone
+                    src={t.screens.card}
+                    alt={`${t.name}: the invitation card`}
+                    className="lp-phone--small"
+                    sizes="(min-width: 1000px) 210px, 52vw"
+                  />
+                  <span className="lp-design__name">{t.name}</span>
+                  <span className="lp-design__from">{FROM_PACKAGE[t.minPackage]}</span>
+                </Link>
+              </Reveal>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
 function Templates() {
   return (
     <section
@@ -264,13 +309,13 @@ function Templates() {
       <div className="lp-wrap">
         <SectionHead
           id="vows-templates-title"
-          kicker="Templates & pricing"
+          kicker="Packages & pricing"
           title={
             <>
               Choose your template, then <em>message us.</em>
             </>
           }
-          lede="Three templates, three experiences. Each is a complete design with its own opening and features. Pay once, keep your invitation."
+          lede="Three packages, three experiences. Each one decides your sections, your opening and which designs you can choose. Pay once, when you go live."
           align="center"
         />
 
@@ -321,7 +366,7 @@ function Templates() {
                 <div className="lp-tier__actions">
                   <Link
                     className="lp-btn lp-btn--wine lp-tier__cta"
-                    href={`/start?package=${pkg.slug}`}
+                    href={`/new?package=${pkg.slug}`}
                   >
                     {pkg.cta}
                   </Link>
@@ -393,7 +438,7 @@ function FirstYes() {
             <a className="lp-btn lp-btn--wine" href={INVITATION_BASE}>
               Open their invitation <Icon name="arrow" size={16} />
             </a>
-            <Link className="lp-link" href="/start">
+            <Link className="lp-link" href="/new">
               Start yours <Icon name="arrow" size={14} />
             </Link>
           </div>
@@ -526,7 +571,7 @@ function FinalCta() {
             rest of the day follow.
           </p>
           <div className="lp-actions">
-            <Link className="lp-btn lp-btn--gold" href="/start">
+            <Link className="lp-btn lp-btn--gold" href="/new">
               Create your invitation <Icon name="arrow" size={17} />
             </Link>
             <a className="lp-btn lp-btn--light-outline" href={INVITATION_BASE}>
@@ -584,6 +629,7 @@ export function LandingPage() {
         <Hero />
         <Promises />
         <Experience />
+        <Designs />
         <Templates />
         <FirstYes />
         <HowItWorks />

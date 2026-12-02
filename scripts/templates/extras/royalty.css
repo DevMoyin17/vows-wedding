@@ -1,0 +1,60 @@
+/* ------------------------------------------------ Modern Royalty extras -- */
+
+.invitation-royalty .vbtn {
+  border-radius: 2px;
+}
+.invitation-royalty .vbtn--foil,
+.opening-page--royalty .gatefold__open {
+  background: var(--foil-gradient);
+  color: #1c1c1c;
+  border: 0;
+  box-shadow: 0 8px 18px rgba(90, 67, 19, 0.22);
+}
+.invitation-royalty .vbtn--foil:hover:not([disabled]) {
+  background: var(--foil-gradient);
+  filter: brightness(1.05);
+}
+/* a classic portrait: square corners inside a fine double gold rule */
+.invitation-royalty .invite-card__portrait {
+  aspect-ratio: 4 / 5;
+  padding: 6px;
+  border-radius: 2px;
+  background: #ffffff;
+  box-shadow:
+    0 0 0 5px #fcfcfc,
+    0 0 0 6px rgba(184, 147, 58, 0.55);
+}
+.invitation-royalty .invite-card__portrait img,
+.invitation-royalty .invite-card__portrait::after {
+  border-radius: 0;
+}
+.invitation-royalty .invite-card__names {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.invitation-royalty,
+.opening-page--royalty,
+.invitation-royalty .wax-seal,
+.opening-page--royalty .wax-seal {
+  --seal-light: #f6e7b8;
+  --seal-dark: #9c7a2c;
+  --seal-ink: rgba(90, 67, 19, 0.78);
+}
+.opening-page--royalty .scene-gatefold {
+  --gf-door: linear-gradient(160deg, #ffffff, #f2f2f0 55%, #e3e3df);
+  --gf-door-line: rgba(184, 147, 58, 0.7);
+  --gf-band: linear-gradient(180deg, #f6e7b8, #d9bd78);
+  --gf-accent: #7a5f1e;
+}
+
+/* the 3D opening (Luxe) uses the same foil button */
+.opening-page--royalty .scene-entrance__open {
+  border-radius: 2px;
+  background: var(--foil-gradient);
+  color: #1c1c1c;
+}
+.opening-page--royalty .scene-entrance__open:hover:not([disabled]) {
+  background: var(--foil-gradient);
+  filter: brightness(1.05);
+}

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AuthShell, authLinkClass } from "@/features/auth/AuthShell";
+import { OnboardingNote } from "@/features/onboarding/OnboardingNote";
 import { Alert, SignInForm } from "@/features/auth/forms";
 import { safeNext } from "@/lib/auth/validation";
 
@@ -30,6 +31,7 @@ async function WithQuery({ searchParams }: PageProps<"/signin">) {
   return (
     <div className="space-y-5">
       <Banner query={query} />
+      <OnboardingNote />
       <SignInForm next={next} />
       <p className="text-center text-sm text-muted">
         New to VOWS?{" "}

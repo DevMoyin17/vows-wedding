@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { authMessage, GENERIC_ERROR } from "@/lib/auth/errors";
 import { pendingEmail, rememberPendingEmail } from "@/lib/auth/pending-email";
+import { readOnboarding } from "@/lib/onboarding/store";
 import {
   emailSchema,
   fieldErrors,
@@ -46,7 +47,9 @@ export async function signUp(_prev: AuthFormState, data: FormData): Promise<Auth
     password: parsed.data.password,
     options: {
       emailRedirectTo: callbackUrl(next),
-      data: { full_name: parsed.data.fullName },
+      // onboarding choices travel with the account, in case the verification
+      // link is opened on another device (see /new/finish)
+      data: { full_name: parsed.data.fullName, onboarding: await readOnboarding() },
     },
   });
   if (error) return { error: authMessage(error), values };
@@ -73,7 +76,9 @@ export async function signIn(_prev: AuthFormState, data: FormData): Promise<Auth
     return { error: authMessage(error), values };
   }
 
-  redirect(safeNext(text(data, "next")));
+  const next = safeNext(text(data, "next"));
+  // an invitation set up before signing in is created now
+  redirect(next === "/dashboard" && (await readOnboarding()) ? "/new/finish" : next);
 }
 
 export async function resendVerification(

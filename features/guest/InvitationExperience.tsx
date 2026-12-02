@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MotionConfig, useReducedMotion } from "framer-motion";
 import type { InvitationView } from "@/lib/invitation/view";
+import { themeStyle } from "@/lib/invitation/theme";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { ExploreMenu } from "./components/ExploreMenu";
 import { RsvpDock } from "./components/RsvpDock";
@@ -34,19 +35,26 @@ export function InvitationExperience({
   view,
   guest,
   initialScene,
+  base,
+  preview = false,
 }: {
   view: InvitationView;
   guest: GuestInfo | null;
   initialScene: SceneNumber;
+  /** Where the section URLs live; "/i/<slug>" unless previewing a draft. */
+  base?: string;
+  /** The couple previewing their draft (dashboard). */
+  preview?: boolean;
 }) {
   const value = useMemo(
     () => ({
       view,
       guest,
-      base: invitationBase(view.slug),
+      base: base ?? invitationBase(view.slug),
       sections: buildSections(view.features, view.dates.short),
+      preview,
     }),
-    [view, guest],
+    [view, guest, base, preview],
   );
 
   return (
@@ -83,7 +91,7 @@ function supportsWebGL2(): boolean {
  * page, so hydration always matches.
  */
 function Experience({ initialScene }: { initialScene: SceneNumber }) {
-  const { view, base, sections } = useInvitation();
+  const { view, base, sections, preview } = useInvitation();
   const [boot, setBoot] = useState<Boot | null>(null);
 
   useEffect(() => {
@@ -99,7 +107,8 @@ function Experience({ initialScene }: { initialScene: SceneNumber }) {
     if (initial > 1 && initial !== 8) {
       pendingTarget = initial;
       try {
-        if (window.sessionStorage.getItem("vows:opened") === "1") pendingTarget = 0;
+        // the couple editing a section lands on it, not on the opening
+        if (preview || window.sessionStorage.getItem("vows:opened") === "1") pendingTarget = 0;
       } catch {
         /* storage blocked: still show the envelope first */
       }
@@ -112,7 +121,7 @@ function Experience({ initialScene }: { initialScene: SceneNumber }) {
       pendingTarget,
       webgl: view.features.cinematicEntrance && supportsWebGL2(),
     });
-  }, [base, initialScene, sections, view.features.cinematicEntrance]);
+  }, [base, initialScene, sections, view.features.cinematicEntrance, preview]);
 
   if (!boot) return <main className="opening-page" />;
   return <Invitation boot={boot} />;
@@ -455,7 +464,10 @@ function Invitation({ boot }: { boot: Boot }) {
 
   if (mode === "opening") {
     return (
-      <main className={`opening-page opening-page--${view.template.slug}`}>
+      <main
+        className={`opening-page opening-page--${view.template.slug}`}
+        style={themeStyle(view.content.theme)}
+      >
         {boot.webgl ? (
           <Scene01Entrance3D onOpened={openInvitation} />
         ) : (
@@ -470,7 +482,7 @@ function Invitation({ boot }: { boot: Boot }) {
   const galleryId = idFor(7);
 
   return (
-    <div className={view.template.pageClass}>
+    <div className={view.template.pageClass} style={themeStyle(view.content.theme)}>
       <ScrollProgress />
 
       <TopBar

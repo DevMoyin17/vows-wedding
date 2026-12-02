@@ -119,6 +119,17 @@ export const invitationContentSchema = z
         thankYou: optionalText(300),
       })
       .optional(),
+    /**
+     * The couple's colours on top of the template: the accent (headings,
+     * buttons, rules) and the metal (foil, seal, fine lines). Curated sets on
+     * every package, any colour on Luxe (checked when saving).
+     */
+    theme: z
+      .object({
+        accent: hexColor.optional(),
+        metal: hexColor.optional(),
+      })
+      .optional(),
     contact: z
       .object({
         /** E.164 number the guest can message, e.g. +2349035517399. */

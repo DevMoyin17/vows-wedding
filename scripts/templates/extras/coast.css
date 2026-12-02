@@ -1,0 +1,72 @@
+/* --------------------------------------------- Watercolour Coast extras -- */
+
+.invitation-coast .vbtn {
+  border-radius: 12px;
+}
+.invitation-coast .vbtn--foil,
+.opening-page--coast .gatefold__open {
+  background: var(--foil-gradient);
+  color: #24393b;
+  border: 0;
+  box-shadow: 0 8px 18px rgba(110, 118, 124, 0.25);
+}
+.invitation-coast .vbtn--foil:hover:not([disabled]) {
+  background: var(--foil-gradient);
+  filter: brightness(1.04);
+}
+/* a polaroid, slightly turned, with a sea-glass wash behind it */
+.invitation-coast .invite-card {
+  background:
+    radial-gradient(70% 40% at 0% 0%, rgba(156, 198, 208, 0.22), transparent 70%),
+    radial-gradient(60% 40% at 100% 100%, rgba(156, 198, 208, 0.18), transparent 70%), #ffffff;
+}
+.invitation-coast .invite-card__portrait {
+  width: 86%;
+  aspect-ratio: 4 / 5;
+  padding: 12px 12px 46px;
+  border: 0;
+  border-radius: 4px;
+  background: #ffffff;
+  box-shadow:
+    0 18px 40px rgba(31, 51, 53, 0.16),
+    0 2px 6px rgba(31, 51, 53, 0.08);
+  transform: rotate(-2deg);
+}
+.invitation-coast .invite-card__portrait img {
+  border-radius: 2px;
+}
+.invitation-coast .invite-card__portrait::after {
+  inset: 12px 12px 46px;
+  border-radius: 2px;
+}
+.invitation-coast .invite-card__names {
+  font-style: italic;
+}
+
+.invitation-coast,
+.opening-page--coast,
+.invitation-coast .wax-seal,
+.opening-page--coast .wax-seal {
+  --seal-light: #ffffff;
+  --seal-dark: #8a9298;
+  --seal-ink: rgba(62, 70, 76, 0.75);
+}
+.opening-page--coast .scene-gatefold {
+  --gf-door:
+    radial-gradient(80% 50% at 30% 15%, rgba(156, 198, 208, 0.5), transparent 70%),
+    linear-gradient(160deg, #ffffff, #eef4f5 55%, #d6e6e9);
+  --gf-door-line: rgba(158, 166, 172, 0.7);
+  --gf-band: linear-gradient(180deg, #ffffff, #d3d8dc);
+  --gf-accent: #3e6669;
+}
+
+/* the 3D opening (Luxe) uses the same foil button */
+.opening-page--coast .scene-entrance__open {
+  border-radius: 12px;
+  background: var(--foil-gradient);
+  color: #24393b;
+}
+.opening-page--coast .scene-entrance__open:hover:not([disabled]) {
+  background: var(--foil-gradient);
+  filter: brightness(1.05);
+}

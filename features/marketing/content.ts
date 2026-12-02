@@ -1,6 +1,7 @@
 export const navLinks = [
   { label: "The experience", href: "/#experience" },
-  { label: "Templates & pricing", href: "/#templates" },
+  { label: "Designs", href: "/#designs" },
+  { label: "Pricing", href: "/#templates" },
   { label: "How it works", href: "/#how-it-works" },
   { label: "FAQ", href: "/#faq" },
 ];
@@ -131,8 +132,8 @@ export const packages: Package[] = [
     price: "₦10,000",
     description: "A beautiful invitation with everything your guests need.",
     features: [
-      { text: "The Essential template design" },
-      { text: "An elegant animated opening" },
+      { text: "2 designs: Modern Royalty and Garden Romance" },
+      { text: "An elegant animated card opening" },
       { text: "Your names, families and wedding date" },
       { text: "A live countdown to the big day" },
       { text: "Your day as a timeline, with times and venues" },
@@ -151,7 +152,7 @@ export const packages: Package[] = [
     badge: "Most popular",
     features: [
       { text: "Everything in Essential" },
-      { text: "The Signature template design" },
+      { text: "5 designs, adding Heirloom Lace, Watercolour Coast and Terracotta & Gold" },
       { text: "“Our Love Story” chapters with your photos" },
       { text: "A photo gallery guests can open full-screen" },
       { text: "Your song playing in the background" },
@@ -169,7 +170,7 @@ export const packages: Package[] = [
     description: "The complete cinematic experience.",
     features: [
       { text: "Everything in Signature" },
-      { text: "The Luxe template design" },
+      { text: "All 7 designs, including Velvet Vows and Midnight Editorial" },
       { text: "A 3D envelope opening, sealed with your monogram in wax" },
       { text: "Your own colours across the whole invitation" },
       { text: "A personal link for every guest: greeted by name, seats reserved" },

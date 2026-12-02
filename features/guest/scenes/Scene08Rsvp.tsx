@@ -49,7 +49,7 @@ const FIELD_FOR_ERROR: Partial<Record<RsvpErrorCode, keyof FieldErrors>> = {
  */
 export function Scene08Rsvp({ onNext, onDetails }: { onNext: () => void; onDetails: () => void }) {
   void onNext; // kept for parity with the legacy props; the success card links to details
-  const { view, guest } = useInvitation();
+  const { view, guest, preview } = useInvitation();
   const reduced = useReducedMotion();
   const child = reduced ? reducedChild : riseChild;
 
@@ -103,6 +103,11 @@ export function Scene08Rsvp({ onNext, onDetails }: { onNext: () => void; onDetai
     if (errs.name) return nameRef.current?.focus();
     if (errs.phone) return phoneRef.current?.focus();
     if (errs.choice || !choice) return choiceRef.current?.focus();
+
+    if (preview) {
+      setErrors({ form: "This is your preview. Replies open once your invitation is live." });
+      return;
+    }
 
     setSending(true);
     const count = choice === "accepts" ? guests : 0;

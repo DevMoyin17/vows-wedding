@@ -15,7 +15,7 @@ values
   ('00000000-0000-0000-0000-00000000c102', 'unverified@test.vows', 'authenticated', 'authenticated', null);
 
 insert into public.invitations (id, slug, template, owner_id, status)
-values ('00000000-0000-0000-0000-0000000000b9', 'taken-one', 'ivory', '00000000-0000-0000-0000-00000000c102', 'draft');
+values ('00000000-0000-0000-0000-0000000000b9', 'taken-one', 'royalty', '00000000-0000-0000-0000-00000000c102', 'draft');
 
 -- Anonymous visitor (onboarding, before sign-up) ------------------------------------
 set local role anon;
@@ -65,7 +65,7 @@ begin
   -- A reserved address is refused.
   begin
     insert into public.invitations (slug, template, package, owner_id)
-    values ('admin', 'ivory', 'essential', '00000000-0000-0000-0000-00000000c101');
+    values ('admin', 'royalty', 'essential', '00000000-0000-0000-0000-00000000c101');
     raise exception 'a reserved address was allowed';
   exception when raise_exception then
     if sqlerrm <> 'slug_reserved' then raise; end if;
@@ -74,14 +74,14 @@ begin
   -- Someone else's address is refused by the unique index.
   begin
     insert into public.invitations (slug, template, package, owner_id)
-    values ('taken-one', 'ivory', 'essential', '00000000-0000-0000-0000-00000000c101');
+    values ('taken-one', 'royalty', 'essential', '00000000-0000-0000-0000-00000000c101');
     raise exception 'a taken address was allowed';
   exception when unique_violation then null;
   end;
 
   -- A draft: whatever the couple sends, status/content/payment are reset.
   insert into public.invitations (slug, template, package, owner_id, status, content, paid_package)
-  values ('ada-and-tobi', 'ivory', 'essential', '00000000-0000-0000-0000-00000000c101',
+  values ('ada-and-tobi', 'royalty', 'essential', '00000000-0000-0000-0000-00000000c101',
           'published', '{"x":1}', 'luxe')
   returning * into v_row;
   v_id := v_row.id;
@@ -164,11 +164,11 @@ end $$;
 do $$
 begin
   insert into public.invitations (slug, template, package, owner_id)
-  values ('draft-two', 'ivory', 'essential', '00000000-0000-0000-0000-00000000c101'),
-         ('draft-three', 'ivory', 'essential', '00000000-0000-0000-0000-00000000c101');
+  values ('draft-two', 'royalty', 'essential', '00000000-0000-0000-0000-00000000c101'),
+         ('draft-three', 'royalty', 'essential', '00000000-0000-0000-0000-00000000c101');
   begin
     insert into public.invitations (slug, template, package, owner_id)
-    values ('draft-four', 'ivory', 'essential', '00000000-0000-0000-0000-00000000c101');
+    values ('draft-four', 'royalty', 'essential', '00000000-0000-0000-0000-00000000c101');
     raise exception 'a fourth unpaid draft was allowed';
   exception when raise_exception then
     if sqlerrm <> 'too_many_drafts' then raise; end if;
@@ -257,7 +257,7 @@ begin
 
   -- cannot drop below what was paid
   begin
-    update public.invitations set package = 'essential', template = 'ivory' where id = v_inv;
+    update public.invitations set package = 'essential', template = 'royalty' where id = v_inv;
     raise exception 'package dropped below what was paid';
   exception when raise_exception then
     if sqlerrm <> 'package_below_paid' then raise; end if;

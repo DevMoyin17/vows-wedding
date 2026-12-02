@@ -1,0 +1,489 @@
+/* ==========================================================================
+   Scene 02 — the couple, composed per template (Scene02Card.tsx), after the
+   Figma "02 — Couple Reveal" frames. Colours come from each template's own
+   tokens (invitation-<slug>.css); only the composition lives here.
+   ========================================================================== */
+
+.cv,
+.page-section .scene.scene-card.cv {
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  overflow: hidden;
+  padding: calc(96px + env(safe-area-inset-top)) 24px calc(120px + env(safe-area-inset-bottom));
+  text-align: center;
+}
+
+.cv-overline {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--color-text-accent);
+}
+.cv-names {
+  margin: 8px 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(44px, 12vw, 66px);
+  font-weight: 400;
+  line-height: 1.02;
+  color: var(--color-text-primary);
+}
+.cv-names span {
+  display: block;
+}
+.cv-amp {
+  font-family: var(--font-script);
+  font-size: 0.78em;
+  line-height: 1.1;
+  color: var(--color-accent-decorative);
+}
+.cv-names--line {
+  font-size: clamp(30px, 8.4vw, 42px);
+}
+.cv-names--line .cv-amp {
+  display: inline;
+}
+.cv-request {
+  max-width: 30ch;
+  margin: 14px auto 0;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-style: italic;
+  line-height: 1.45;
+  color: var(--color-text-secondary);
+}
+.cv-date {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 14px;
+  margin: 16px 0 0;
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+.cv-date--ruled::before,
+.cv-date--ruled::after {
+  content: "";
+  width: 36px;
+  height: 1px;
+  background: var(--color-accent-decorative);
+}
+.cv-families {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+.cv-families__amp {
+  font-family: var(--font-display);
+  font-style: italic;
+}
+.cv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 24px;
+}
+.cv-cta {
+  min-width: 156px;
+}
+.cv-floral {
+  position: absolute;
+  z-index: 2;
+  width: clamp(120px, 36vw, 230px);
+  height: auto;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+.cv-floral--tl {
+  top: 0;
+  left: 0;
+}
+.cv-floral--br {
+  right: 0;
+  bottom: 0;
+  transform: rotate(180deg);
+}
+
+/* full-bleed portrait (royalty, midnight) */
+.cv-royalty__photo,
+.cv-midnight__photo {
+  position: absolute;
+  inset: 0;
+}
+.cv-royalty__photo img,
+.cv-midnight__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+.cv-royalty__photo::after,
+.cv-midnight__photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+/* ------------------------------------------------------------- royalty -- */
+.cv--royalty,
+.page-section .scene.scene-card.cv--royalty {
+  align-content: end;
+  background: #1c1c1c;
+}
+.cv-royalty__photo::after {
+  background: linear-gradient(
+    180deg,
+    rgba(10, 8, 4, 0.18) 0%,
+    rgba(10, 8, 4, 0) 26%,
+    rgba(10, 8, 4, 0.5) 58%,
+    rgba(10, 8, 4, 0.86) 100%
+  );
+}
+.cv-royalty__copy {
+  position: relative;
+  z-index: 1;
+  max-width: 520px;
+}
+.cv--royalty .cv-overline {
+  color: #ead7a2;
+}
+.cv--royalty .cv-names {
+  color: #ffffff;
+}
+.cv--royalty .cv-amp {
+  color: #e2c47c;
+}
+.cv--royalty .cv-request,
+.cv--royalty .cv-date {
+  color: rgba(255, 255, 255, 0.86);
+}
+.cv--royalty .cv-date span + span::before {
+  content: "·";
+  margin-right: 14px;
+}
+
+/* -------------------------------------------------------------- garden -- */
+.cv--garden {
+  background:
+    radial-gradient(90% 50% at 50% 0%, rgba(255, 255, 255, 0.8), transparent 70%),
+    var(--color-bg-canvas);
+}
+.cv-garden {
+  display: grid;
+  justify-items: center;
+  max-width: 460px;
+}
+.cv-garden__arch {
+  position: relative;
+  width: min(78vw, 330px);
+  aspect-ratio: 330 / 360;
+  margin-bottom: 28px;
+  padding: 8px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 999px 999px 12px 12px;
+  background: var(--color-bg-surface);
+  box-shadow: var(--elev-card);
+}
+.cv-garden__arch > img:not(.cv-floral) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 999px 999px 6px 6px;
+}
+.cv-garden__arch .cv-floral--tl {
+  top: -34px;
+  left: -52px;
+  width: 168px;
+}
+.cv--garden .cv-amp {
+  display: block;
+}
+
+/* ---------------------------------------------------------------- lace -- */
+.cv--lace {
+  background:
+    radial-gradient(80% 50% at 50% 0%, rgba(255, 255, 255, 0.85), transparent 70%),
+    var(--color-bg-canvas);
+}
+.cv-lace {
+  position: relative;
+  width: 100%;
+  max-width: 380px;
+}
+.cv-lace__card {
+  position: relative;
+  z-index: 1;
+  padding: 34px 26px 30px;
+  border-radius: 6px;
+  background: #ffffff;
+  box-shadow: var(--elev-card);
+  outline: 1.5px dashed rgba(184, 147, 58, 0.45);
+  outline-offset: -11px;
+}
+.cv-lace__oval {
+  width: 150px;
+  aspect-ratio: 3 / 4;
+  margin: 0 auto 18px;
+  padding: 4px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 50%;
+  background: #ffffff;
+}
+.cv-lace__oval img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.cv-lace > .cv-floral--tl {
+  top: -46px;
+  left: -40px;
+  width: 150px;
+}
+.cv-lace > .cv-floral--br {
+  right: -40px;
+  bottom: -46px;
+  width: 150px;
+}
+.cv-pearls {
+  display: block;
+  width: 120px;
+  height: 8px;
+  margin: 16px auto 8px;
+  background: radial-gradient(circle, #e6d9cb 2.6px, transparent 3px) center / 14px 8px repeat-x;
+}
+
+/* --------------------------------------------------------------- coast -- */
+.cv--coast {
+  background:
+    radial-gradient(70% 40% at 100% 10%, rgba(156, 198, 208, 0.22), transparent 70%),
+    radial-gradient(60% 40% at 0% 90%, rgba(156, 198, 208, 0.18), transparent 70%),
+    var(--color-bg-canvas);
+}
+.cv-coast {
+  display: grid;
+  justify-items: center;
+  max-width: 460px;
+}
+.cv-coast__polaroid {
+  position: relative;
+  width: min(80vw, 320px);
+  margin-bottom: 30px;
+  padding: 12px 12px 16px;
+  background: #ffffff;
+  box-shadow:
+    0 22px 48px rgba(31, 51, 53, 0.18),
+    0 2px 6px rgba(31, 51, 53, 0.08);
+  transform: rotate(-2.5deg);
+}
+.cv-coast__polaroid > img:first-child {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 300 / 330;
+  object-fit: cover;
+}
+.cv-coast__stamp {
+  position: absolute;
+  top: -18px;
+  right: -16px;
+  width: 80px;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  padding: 5px;
+  background: #ffffff;
+  box-shadow: 0 6px 14px rgba(31, 51, 53, 0.18);
+  transform: rotate(7deg);
+  outline: 1px dashed rgba(31, 51, 53, 0.25);
+  outline-offset: -3px;
+}
+.cv-coast__seal {
+  position: absolute;
+  right: -18px;
+  bottom: 44px;
+}
+.cv-names--script {
+  font-family: var(--font-script);
+  font-size: clamp(40px, 11vw, 58px);
+}
+.cv--coast .cv-floral--tl {
+  width: clamp(130px, 38vw, 200px);
+}
+
+/* -------------------------------------------------------------- velvet -- */
+.cv--velvet {
+  background:
+    radial-gradient(90% 50% at 50% 0%, rgba(140, 36, 60, 0.45), transparent 70%),
+    radial-gradient(70% 50% at 50% 100%, rgba(140, 36, 60, 0.25), transparent 70%), #2a0b14;
+}
+.cv-velvet {
+  display: grid;
+  justify-items: center;
+  max-width: 460px;
+}
+.cv-velvet__ring {
+  width: min(62vw, 240px);
+  aspect-ratio: 240 / 310;
+  margin: 22px 0 28px;
+  padding: 6px;
+  border: 1px solid #c9a961;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 7px #2a0b14,
+    0 0 0 8px rgba(201, 169, 97, 0.6),
+    0 30px 60px rgba(0, 0, 0, 0.35);
+}
+.cv-velvet__ring img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.cv--velvet .cv-overline {
+  color: #c9a961;
+}
+.cv--velvet .cv-names {
+  color: #f5eedd;
+}
+.cv--velvet .cv-request,
+.cv--velvet .cv-date {
+  color: rgba(245, 238, 221, 0.82);
+}
+.cv-amp--word {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 0.42em;
+  font-style: italic;
+  color: #c9a961;
+}
+.cv--velvet .cv-floral {
+  mix-blend-mode: screen;
+}
+
+/* ------------------------------------------------------------ midnight -- */
+.cv--midnight,
+.page-section .scene.scene-card.cv--midnight {
+  align-content: stretch;
+  padding-top: calc(84px + env(safe-area-inset-top));
+  background: #0d1428;
+}
+.cv-midnight__photo::after {
+  background: linear-gradient(
+    180deg,
+    rgba(13, 20, 40, 0.55) 0%,
+    rgba(13, 20, 40, 0.1) 24%,
+    rgba(13, 20, 40, 0.25) 48%,
+    rgba(13, 20, 40, 0.9) 100%
+  );
+}
+.cv-midnight {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 480px;
+  min-height: calc(100svh - 220px);
+  text-align: left;
+}
+.cv-midnight__mast {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(40px, 12.5vw, 64px);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+.cv-midnight__issue {
+  display: flex;
+  justify-content: space-between;
+  margin: 10px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.45);
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.85);
+}
+.cv-midnight__foot {
+  margin-top: auto;
+  padding-top: 40px;
+}
+.cv--midnight .cv-overline {
+  color: #e2c47c;
+}
+.cv--midnight .cv-names {
+  font-size: clamp(42px, 12vw, 62px);
+  font-weight: 600;
+  color: #ffffff;
+}
+.cv--midnight .cv-amp {
+  font-family: var(--font-display);
+  font-size: 1em;
+  color: #ffffff;
+}
+.cv--midnight .cv-request {
+  margin-left: 0;
+  color: rgba(255, 255, 255, 0.88);
+}
+.cv-midnight__contents {
+  display: grid;
+  gap: 4px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.86);
+}
+.cv-midnight__contents span {
+  display: inline-block;
+  min-width: 40px;
+  color: #e2c47c;
+}
+.cv--midnight .cv-actions {
+  justify-content: flex-start;
+}
+
+@media (min-width: 900px) {
+  .cv {
+    padding-inline: 48px;
+  }
+  .cv-floral {
+    width: 240px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cv-coast__polaroid,
+  .cv-coast__stamp {
+    transform: none;
+  }
+}
+
+/* the reply button over a photograph */
+.cv--royalty .cv-cta--rsvp,
+.cv--midnight .cv-cta--rsvp {
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}

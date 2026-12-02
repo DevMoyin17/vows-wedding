@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   formatDateFooter,
@@ -143,13 +143,17 @@ describe("invitation view", () => {
     const v = view();
     expect(v.template.pageClass).toBe("invitation-velvet");
     expect(v.features.personalLinks).toBe(true);
-    const ivoryLuxe = view({ template: "ivory", package: "luxe" });
-    expect(ivoryLuxe.template.pageClass).toBe("invitation-ivory");
-    expect(ivoryLuxe.features.cinematicEntrance).toBe(true);
+    const royaltyLuxe = view({ template: "royalty", package: "luxe" });
+    expect(royaltyLuxe.template.pageClass).toBe("invitation-royalty");
+    expect(royaltyLuxe.template.envelopeTheme).toBe("modern-royalty");
+    expect(royaltyLuxe.features.cinematicEntrance).toBe(true);
     expect(view({ template: "terracotta", package: "signature" }).template.pageClass).toBe(
       "invitation-terracotta",
     );
-    expect(view({ template: "ivory", package: "essential" }).features.gallery).toBe(false);
+    const gardenEssential = view({ template: "garden", package: "essential" });
+    expect(gardenEssential.features.gallery).toBe(false);
+    // Essential never opens with the envelope
+    expect(gardenEssential.features.cinematicEntrance).toBe(false);
   });
 
   it("reports an unknown template instead of throwing", () => {
@@ -193,24 +197,38 @@ describe("packages and templates", () => {
   });
 
   it("knows each template by its database slug", () => {
-    expect(templateFor("ivory")?.pageClass).toBe("invitation-ivory");
+    expect(templateFor("royalty")?.pageClass).toBe("invitation-royalty");
     expect(templateFor("terracotta")?.pageClass).toBe("invitation-terracotta");
-    expect(templateFor("velvet")?.pageClass).toBe("invitation-velvet");
+    expect(templateFor("midnight")?.pageClass).toBe("invitation-midnight");
+    expect(templateFor("ivory")).toBeNull();
     expect(templateFor("luxe")).toBeNull();
   });
 
   it("opens more templates with each package; Luxe gets them all", () => {
-    expect(templatesFor("essential").map((t) => t.slug)).toEqual(["ivory"]);
-    expect(templatesFor("signature").map((t) => t.slug)).toEqual(["ivory", "terracotta"]);
-    expect(templatesFor("luxe").map((t) => t.slug)).toEqual(["ivory", "terracotta", "velvet"]);
+    expect(templatesFor("essential").map((t) => t.slug)).toEqual(["royalty", "garden"]);
+    expect(templatesFor("signature").map((t) => t.slug)).toEqual([
+      "royalty",
+      "garden",
+      "lace",
+      "coast",
+      "terracotta",
+    ]);
+    expect(templatesFor("luxe")).toHaveLength(7);
     expect(templateAllowed(TEMPLATES.velvet, "signature")).toBe(false);
   });
 
-  it("matches the minimum packages in the database migration", () => {
-    const sql = readFileSync("supabase/migrations/20261201200000_self_serve_schema.sql", "utf8");
+  it("matches the minimum packages in the database migrations", () => {
+    const sql = readdirSync("supabase/migrations")
+      .map((f) => readFileSync(`supabase/migrations/${f}`, "utf8"))
+      .join("\n");
     for (const t of Object.values(TEMPLATES)) {
-      expect(sql).toContain(`('${t.slug}', '${t.name}', '${t.minPackage}'`);
+      expect(sql).toMatch(new RegExp(`\\('${t.slug}', '[^']+', '${t.minPackage}'`));
     }
+  });
+
+  it("gives every template a 3D envelope theme for Luxe", async () => {
+    const { THEMES } = await import("@/features/guest/three/envelope/themes");
+    for (const t of Object.values(TEMPLATES)) expect(THEMES[t.envelopeTheme]).toBeDefined();
   });
 });
 

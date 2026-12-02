@@ -44,6 +44,33 @@ async function Dashboard({ searchParams }: PageProps<"/dashboard">) {
             <Alert tone="notice">Your new password is saved.</Alert>
           </div>
         )}
+        {typeof query.created === "string" && (
+          <div className="mb-8">
+            <Alert tone="notice">
+              Your invitation <strong className="font-semibold">{query.created}</strong> is ready.
+              Next you&apos;ll personalise it section by section; it stays private until you go
+              live.
+            </Alert>
+          </div>
+        )}
+        {query.draft === "too_many_drafts" && (
+          <div className="mb-8">
+            <Alert tone="error">
+              You already have three unpaid drafts, so we didn&apos;t create another. Finish or
+              delete one first.
+            </Alert>
+          </div>
+        )}
+        {query.draft === "failed" && (
+          <div className="mb-8">
+            <Alert tone="error">
+              We couldn&apos;t create your invitation.{" "}
+              <Link href="/new" className="font-semibold underline underline-offset-4">
+                Try again
+              </Link>
+            </Alert>
+          </div>
+        )}
 
         <p className="text-xs font-semibold tracking-[0.24em] text-wine uppercase">Dashboard</p>
         <h1 className="mt-2 font-display text-4xl font-medium text-ink sm:text-5xl">
@@ -73,14 +100,22 @@ async function Dashboard({ searchParams }: PageProps<"/dashboard">) {
                     </span>
                   </div>
                   <p className="mt-1 text-sm text-muted">{PACKAGE[inv.package] ?? inv.package}</p>
-                  {inv.status === "published" && (
+                  <div className="mt-5 flex flex-wrap items-center gap-4">
                     <Link
-                      href={`/i/${inv.slug}`}
-                      className="mt-4 inline-block text-sm font-semibold text-wine underline underline-offset-4"
+                      href={`/dashboard/${inv.id}`}
+                      className="rounded-full bg-wine px-5 py-2.5 text-sm font-semibold text-paper transition hover:bg-wine-dark"
                     >
-                      Open the invitation
+                      Edit
                     </Link>
-                  )}
+                    {inv.status === "published" && (
+                      <Link
+                        href={`/i/${inv.slug}`}
+                        className="text-sm font-semibold text-wine underline underline-offset-4"
+                      >
+                        Open the invitation
+                      </Link>
+                    )}
+                  </div>
                 </li>
               ))}
             </ul>
@@ -92,7 +127,7 @@ async function Dashboard({ searchParams }: PageProps<"/dashboard">) {
                 previewing are free.
               </p>
               <Link
-                href="/#templates"
+                href="/new"
                 className="mt-6 inline-flex rounded-full bg-wine px-6 py-3 text-sm font-semibold text-paper transition hover:bg-wine-dark"
               >
                 Choose a template

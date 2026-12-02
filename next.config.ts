@@ -27,6 +27,10 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  async redirects() {
+    // the WhatsApp request form became self-serve onboarding (?package= is kept)
+    return [{ source: "/start", destination: "/new", permanent: true }];
+  },
   async headers() {
     return [
       {

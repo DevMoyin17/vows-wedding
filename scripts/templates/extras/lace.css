@@ -1,0 +1,60 @@
+/* ------------------------------------------------- Heirloom Lace extras -- */
+
+.invitation-lace .vbtn {
+  border-radius: 999px;
+}
+.invitation-lace .vbtn--foil,
+.opening-page--lace .gatefold__open {
+  background: var(--foil-gradient);
+  color: #1c1c1c;
+  border: 0;
+  box-shadow: 0 8px 18px rgba(122, 95, 30, 0.22);
+}
+.invitation-lace .vbtn--foil:hover:not([disabled]) {
+  background: var(--foil-gradient);
+  filter: brightness(1.05);
+}
+/* an oval portrait inside a stitched lace border */
+.invitation-lace .invite-card::before {
+  border: 1.5px dashed rgba(184, 147, 58, 0.45);
+}
+.invitation-lace .invite-card__portrait {
+  width: 78%;
+  aspect-ratio: 3 / 4;
+  border-radius: 50%;
+  background: #f5ebeb;
+}
+.invitation-lace .invite-card__portrait img,
+.invitation-lace .invite-card__portrait::after {
+  border-radius: 50%;
+}
+.invitation-lace .invite-card__rule {
+  height: 6px;
+  background: radial-gradient(circle, #e9dccb 2.2px, transparent 2.6px) center / 12px 6px repeat-x;
+}
+
+.invitation-lace,
+.opening-page--lace,
+.invitation-lace .wax-seal,
+.opening-page--lace .wax-seal {
+  --seal-light: #f6e7b8;
+  --seal-dark: #a8853f;
+  --seal-ink: rgba(92, 60, 14, 0.78);
+}
+.opening-page--lace .scene-gatefold {
+  --gf-door: linear-gradient(160deg, #fffdfc, #f7eeee 55%, #ead9d9);
+  --gf-door-line: rgba(184, 147, 58, 0.6);
+  --gf-band: linear-gradient(180deg, #ffffff, #f1e4e4);
+  --gf-accent: #7e4f46;
+}
+
+/* the 3D opening (Luxe) uses the same foil button */
+.opening-page--lace .scene-entrance__open {
+  border-radius: 999px;
+  background: var(--foil-gradient);
+  color: #1c1c1c;
+}
+.opening-page--lace .scene-entrance__open:hover:not([disabled]) {
+  background: var(--foil-gradient);
+  filter: brightness(1.05);
+}

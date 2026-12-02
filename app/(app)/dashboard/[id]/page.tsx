@@ -10,6 +10,8 @@ import { SharePreview } from "@/features/editor/SharePreview";
 import { ShareKit } from "@/features/editor/ShareKit";
 import { invitationUrl } from "@/lib/invitation/hosts";
 import { qrSvg } from "@/lib/share/qr";
+import { getReplies } from "@/lib/guests/load";
+import { replyTotals } from "@/lib/guests/totals";
 import { SITE_URL } from "@/lib/site";
 import { sessionClient } from "@/lib/supabase/session";
 import { PreviewFrame } from "@/features/editor/ui";
@@ -59,6 +61,7 @@ async function Overview({ params, searchParams }: PageProps<"/dashboard/[id]">) 
   const supabase = await sessionClient();
   const { data: shareToken } = await supabase.rpc("preview_token", { p_invitation: inv.id });
   const live = inv.status === "published";
+  const totals = live ? replyTotals(await getReplies(inv.id)) : null;
   const address = invitationUrl(inv.slug);
   const qr = live ? await qrSvg(address) : null;
   const names = draft.ok ? draft.view.couple.names : inv.slug;
@@ -121,9 +124,7 @@ async function Overview({ params, searchParams }: PageProps<"/dashboard/[id]">) 
                 Open the preview
               </Link>
             </div>
-            {!live && (
-              <SharePreview id={inv.id} token={shareToken ?? null} origin={SITE_URL} />
-            )}
+            {!live && <SharePreview id={inv.id} token={shareToken ?? null} origin={SITE_URL} />}
           </>
         ) : (
           <>
@@ -144,6 +145,18 @@ async function Overview({ params, searchParams }: PageProps<"/dashboard/[id]">) 
           </>
         )}
       </div>
+
+      {totals && (
+        <Link
+          href={`/dashboard/${inv.id}/guests`}
+          className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-ink/10 bg-paper p-5 hover:border-wine/40"
+        >
+          <span className="font-display text-2xl text-ink [font-variant-numeric:lining-nums]">
+            {totals.accepted} coming · {totals.declined} not coming
+          </span>
+          <span className="text-sm font-semibold text-wine">See replies →</span>
+        </Link>
+      )}
 
       {live && qr && (
         <div className="mt-6">
@@ -169,6 +182,13 @@ async function Overview({ params, searchParams }: PageProps<"/dashboard/[id]">) 
       </div>
 
       <section className="mt-8 lg:hidden" aria-label="Sections">
+        <Link
+          href={`/dashboard/${inv.id}/guests`}
+          className="mb-4 flex items-center justify-between rounded-xl border border-ink/10 bg-paper px-4 py-3 text-sm font-medium text-ink"
+        >
+          Replies &amp; guests
+          <span aria-hidden="true">→</span>
+        </Link>
         <SectionList inv={inv} />
         <div className="mt-8">
           <PreviewFrame src={`/preview/${inv.id}/the-couple`} />

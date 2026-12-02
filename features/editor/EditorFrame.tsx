@@ -112,6 +112,13 @@ export function EditorFrame({
 
         <div className="mt-6 grid gap-8 lg:grid-cols-[220px_minmax(0,1fr)_300px]">
           <aside className="hidden lg:block">
+            <Link
+              href={`/dashboard/${inv.id}/guests`}
+              className="mb-4 flex items-center justify-between rounded-xl border border-ink/10 bg-paper px-3 py-2.5 text-sm font-medium text-ink hover:border-wine/40"
+            >
+              Replies &amp; guests
+              <span aria-hidden="true">→</span>
+            </Link>
             <SectionList inv={inv} active={active} />
           </aside>
           <main className="min-w-0">{children}</main>

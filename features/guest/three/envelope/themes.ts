@@ -15,6 +15,20 @@
 
 export type MetalMaterial = { color: string; metalness: number; roughness: number };
 
+/** What makes each design's envelope its own, beyond colour. */
+export type EnvelopeStyle = {
+  /** the flap's outline */
+  flap: "point" | "scallop" | "round";
+  /** what is pressed into the wax */
+  emblem: "monogram" | "floral";
+  /** a satin ribbon and bow close the envelope instead of a wax seal (its colour) */
+  ribbon: string | null;
+  /** a sheer vellum sheet wrapped across the envelope (its colour) */
+  vellum: string | null;
+  /** flower sprays laid over the envelope's lower corners (white-backed artwork) */
+  florals: string | null;
+};
+
 export type EnvelopeTheme = {
   name: string;
   satin: [string, string, string];
@@ -24,6 +38,15 @@ export type EnvelopeTheme = {
   seal: MetalMaterial;
   card: { paper: string; border: string; inks: [string, string, string, string] };
   props: { pearls: string | null; petals: string | null };
+  style: EnvelopeStyle;
+};
+
+const PLAIN: EnvelopeStyle = {
+  flap: "point",
+  emblem: "monogram",
+  ribbon: null,
+  vellum: null,
+  florals: null,
 };
 
 export type ResolvedTheme = EnvelopeTheme & { key: string };
@@ -44,11 +67,12 @@ export const THEMES: Record<string, EnvelopeTheme> = {
       inks: ["#a9542b", "#3d2a20", "#7d6a5c", "#3d2a20"],
     },
     props: { pearls: null, petals: "#f3e6d6" },
+    style: PLAIN,
   },
   "heirloom-lace": {
     name: "Heirloom Lace",
     satin: ["#b9817f", "#d9aeb0", "#f1d1d3"],
-    paper: { color: "#f7f5f1", roughness: 0.9 },
+    paper: { color: "#e9c1bb", roughness: 0.92, sheen: "#f7dcd6" },
     liner: { color: "#f3d9d8", metalness: 0, roughness: 0.92 },
     lace: { color: "#f6f3ee" },
     seal: GOLD,
@@ -58,6 +82,11 @@ export const THEMES: Record<string, EnvelopeTheme> = {
       inks: ["#7a5e1f", "#1c1c1c", "#5e5e5e", "#1c1c1c"],
     },
     props: { pearls: "#f7f2ec", petals: "#f3c4ca" },
+    style: {
+      ...PLAIN,
+      ribbon: "#e4a7a1",
+      florals: "/assets/templates/lace-floral.webp",
+    },
   },
   "modern-royalty": {
     name: "Modern Royalty",
@@ -72,20 +101,27 @@ export const THEMES: Record<string, EnvelopeTheme> = {
       inks: ["#7a5e1f", "#1c1c1c", "#5e5e5e", "#1c1c1c"],
     },
     props: { pearls: null, petals: null },
+    style: { ...PLAIN, vellum: "#eadfc8" },
   },
   "garden-romance": {
     name: "Garden Romance",
-    satin: ["#5f725a", "#8b9e84", "#b3c2aa"],
-    paper: { color: "#9db095", roughness: 0.95 },
-    liner: { color: "#d8a07e", metalness: 1, roughness: 0.32 },
+    satin: ["#d8c3b6", "#efe2d8", "#fbf5ef"],
+    paper: { color: "#5f6741", roughness: 0.96, sheen: "#7c8558" },
+    liner: { color: "#e8c9bd", metalness: 0, roughness: 0.9 },
     lace: null,
-    seal: { color: "#b9714d", metalness: 0.85, roughness: 0.32 },
+    seal: { color: "#d9879a", metalness: 0.2, roughness: 0.42 },
     card: {
       paper: "#fdfcf8",
       border: "#b98466",
       inks: ["#7d5a45", "#24301f", "#5c6358", "#24301f"],
     },
-    props: { pearls: null, petals: "#f7f2ea" },
+    props: { pearls: null, petals: "#f4c6cf" },
+    style: {
+      ...PLAIN,
+      flap: "scallop",
+      emblem: "floral",
+      florals: "/assets/templates/garden-floral.webp",
+    },
   },
   "velvet-vows": {
     name: "Velvet Vows",
@@ -100,11 +136,16 @@ export const THEMES: Record<string, EnvelopeTheme> = {
       inks: ["#7a5e1f", "#2a0d12", "#5a4a46", "#2a0d12"],
     },
     props: { pearls: null, petals: null },
+    style: {
+      ...PLAIN,
+      vellum: "#f6eee8",
+      florals: "/assets/templates/velvet-floral.webp",
+    },
   },
   "midnight-editorial": {
     name: "Midnight Editorial",
-    satin: ["#080f20", "#17254a", "#3a5185"],
-    paper: { color: "#1c2a4c", roughness: 0.8 },
+    satin: ["#b5a58e", "#dfd2bf", "#f5eee3"],
+    paper: { color: "#f1ebe0", roughness: 0.9, sheen: "#fbf7f0" },
     liner: { color: "#d0aa56", metalness: 1, roughness: 0.3 },
     lace: null,
     seal: GOLD,
@@ -113,7 +154,8 @@ export const THEMES: Record<string, EnvelopeTheme> = {
       border: "#b8903f",
       inks: ["#7a5e1f", "#121a2e", "#4f5566", "#121a2e"],
     },
-    props: { pearls: null, petals: null },
+    props: { pearls: null, petals: "#efe4d2" },
+    style: { ...PLAIN, ribbon: "#d6c19b" },
   },
   "watercolour-coast": {
     name: "Watercolour Coast",
@@ -128,6 +170,7 @@ export const THEMES: Record<string, EnvelopeTheme> = {
       inks: ["#55707a", "#1d2b30", "#5b6669", "#1d2b30"],
     },
     props: { pearls: "#f4f3f0", petals: null },
+    style: { ...PLAIN, flap: "round", florals: "/assets/templates/coast-floral.webp" },
   },
 };
 

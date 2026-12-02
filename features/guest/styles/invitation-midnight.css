@@ -1417,15 +1417,4 @@
   filter: brightness(1.05);
 }
 
-/* the cover is dark navy satin: light type over it */
-.opening-page--midnight .scene-entrance .type-overline {
-  color: #d0aa56;
-}
-.opening-page--midnight .scene-entrance__names,
-.opening-page--midnight .scene-entrance__prompt {
-  color: #f6f1e4;
-}
-.opening-page--midnight .scene-entrance__music,
-.opening-page--midnight .scene-entrance__skip {
-  color: rgba(246, 241, 228, 0.75);
-}
+/* the opening sits on champagne satin: the ink and gold above apply */

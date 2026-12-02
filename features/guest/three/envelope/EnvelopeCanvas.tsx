@@ -35,6 +35,7 @@ import {
 } from "./framing";
 import {
   cardTexture,
+  floralTexture,
   laceTextures,
   paperTextures,
   petalTexture,
@@ -42,7 +43,7 @@ import {
   type CardWords,
 } from "./textures";
 import { PROPS } from "./props";
-import type { ResolvedTheme } from "./themes";
+import type { EnvelopeStyle, ResolvedTheme } from "./themes";
 
 const V2 = (x: number, y = x) => new THREE.Vector2(x, y);
 
@@ -74,6 +75,10 @@ export type EnvelopeParts = {
   cardY0: number;
   cardYOut: number;
   gloss: { uP: { value: number } };
+  /** the satin ribbon band (ribbon closure), released as the bow comes off */
+  ribbon: THREE.Mesh | null;
+  /** the vellum wrap, lifted away as the envelope opens */
+  vellum: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshPhysicalMaterial> | null;
   invalidate: () => void;
 };
 
@@ -123,7 +128,7 @@ function texturesFor(theme: ResolvedTheme, words: EnvelopeWords): Textures {
   const tx: Textures = {
     paper: paperTextures(theme.paper),
     lace: theme.lace ? laceTextures() : null,
-    seal: sealTextures(words.initials, fonts.display),
+    seal: sealTextures(words.initials, fonts.display, theme.style.emblem),
     card: cardTexture(theme.card, words, fonts),
     petal: theme.props.petals ? petalTexture(theme.props.petals) : null,
   };
@@ -184,6 +189,8 @@ function World({
   const sealChip = useRef<THREE.Group>(null);
   const cardRef = useRef<THREE.Group>(null);
   const glossRef = useRef<THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>>(null);
+  const ribbonRef = useRef<THREE.Mesh>(null);
+  const vellumRef = useRef<THREE.Mesh<THREE.PlaneGeometry, THREE.MeshPhysicalMaterial>>(null);
   const flakes = useRef({ t: 0 });
 
   // until the opening starts, the camera follows the idle framing (resizes)
@@ -290,6 +297,8 @@ function World({
       cardY0,
       cardYOut,
       gloss: gloss.material.uniforms as EnvelopeParts["gloss"],
+      ribbon: ribbonRef.current,
+      vellum: vellumRef.current,
       invalidate,
     };
     if (process.env.NODE_ENV !== "production") window.__e3d = { ...partsRef.current, gl, scene };
@@ -344,6 +353,8 @@ function World({
         sealWholeRef={sealWhole}
         sealMainRef={sealMain}
         sealChipRef={sealChip}
+        ribbonRef={ribbonRef}
+        vellumRef={vellumRef}
       />
       <Flakes state={flakes} d={d} theme={theme} />
 
@@ -656,6 +667,19 @@ const merge = (geos: THREE.BufferGeometry[]) => {
  * over a card is never flat; the dome is what makes the folds read).
  * Base edge on y = 0, tip at y = −depth (pass a negative depth to point up).
  */
+/**
+ * Half the flap's width at t (0 = hinge, 1 = tip) for each outline: the
+ * classic point, a scalloped edge, or a rounded flap.
+ */
+export function flapHalf(shape: EnvelopeStyle["flap"], W: number, t: number) {
+  const point = (W / 2) * (1 - t);
+  if (shape === "round") return (W / 2) * Math.sqrt(Math.max(0, 1 - t * t ** 0.9));
+  if (shape === "scallop") {
+    return point + 0.075 * W * Math.abs(Math.sin(4.5 * Math.PI * t)) * Math.sqrt(1 - t);
+  }
+  return point;
+}
+
 const domeAt = (W: number, depth: number, dome: number) => (x: number, y: number) => {
   const t = Math.min(1, Math.max(0, -y / depth));
   const half = (W / 2) * (1 - t);
@@ -664,15 +688,24 @@ const domeAt = (W: number, depth: number, dome: number) => (x: number, y: number
   return dome * Math.sin(Math.PI * j) * Math.sin(Math.PI * t) ** 0.8;
 };
 
-function flapGeometry(W: number, depth: number, dome = 0, rows = 28, cols = 28) {
+function flapGeometry(
+  W: number,
+  depth: number,
+  dome = 0,
+  rows = 28,
+  cols = 28,
+  shape: EnvelopeStyle["flap"] = "point",
+) {
   const pos: number[] = [];
   const uv: number[] = [];
   const idx: number[] = [];
+  // scallops need more rows to read as curves
+  if (shape !== "point") rows = Math.max(rows, 64);
   for (let i = 0; i <= rows; i++) {
     const t = i / rows;
     const y = -t * depth;
     for (let j = 0; j <= cols; j++) {
-      const x = (j / cols - 0.5) * W * (1 - t);
+      const x = (j / cols - 0.5) * 2 * flapHalf(shape, W, t);
       pos.push(x, y, dome * Math.sin(Math.PI * (j / cols)) * Math.sin(Math.PI * t) ** 0.8);
       uv.push(x, y);
     }
@@ -736,6 +769,8 @@ function Envelope({
   sealWholeRef,
   sealMainRef,
   sealChipRef,
+  ribbonRef,
+  vellumRef,
   onSealTap,
 }: {
   d: EnvelopeDims;
@@ -744,6 +779,8 @@ function Envelope({
   flapU: FlapUniforms;
   flapRef: RefObject<THREE.Group | null>;
   sealRef: RefObject<THREE.Group | null>;
+  ribbonRef: RefObject<THREE.Mesh | null>;
+  vellumRef: RefObject<THREE.Mesh<THREE.PlaneGeometry, THREE.MeshPhysicalMaterial> | null>;
   onSealTap?: () => void;
 } & SealRefs) {
   const { W, H } = d;
@@ -779,7 +816,7 @@ function Envelope({
       0.004,
     );
     const bottom = flapGeometry(W - 2 * e, -(d.bottomApexY + H / 2 - e), 0.012);
-    const flap = flapGeometry(W, d.flapDepth, FLAP_DOME);
+    const flap = flapGeometry(W, d.flapDepth, FLAP_DOME, 28, 28, theme.style.flap);
     let laceFlap: THREE.BufferGeometry | null = null;
     let laceMouth: THREE.BufferGeometry | null = null;
     if (tx.lace) {
@@ -801,7 +838,7 @@ function Envelope({
       ]);
     }
     return { back, pocket, bottom, flap, laceFlap, laceMouth };
-  }, [W, H, d, tx]);
+  }, [W, H, d, tx, theme.style.flap]);
   useEffect(() => () => Object.values(g).forEach((x) => x?.dispose()), [g]);
 
   const shadowTex = useMemo(() => contactShadowTexture(), []);
@@ -870,6 +907,10 @@ function Envelope({
           />
         )}
       </group>
+
+      {theme.style.ribbon && <RibbonBand d={d} color={theme.style.ribbon} bandRef={ribbonRef} />}
+      {theme.style.vellum && <Vellum d={d} color={theme.style.vellum} vellumRef={vellumRef} />}
+      {theme.style.florals && <Florals d={d} src={theme.style.florals} />}
 
       {/* the seal is a button too: tap it to break it */}
       <group
@@ -984,6 +1025,17 @@ function Seal({
   }, [theme, tx, d.sealR]);
 
   const z = SEAL_BEVEL.t; // seat the puddle on the paper
+  if (theme.style.ribbon) {
+    return (
+      <Bow
+        d={d}
+        color={theme.style.ribbon}
+        wholeRef={sealWholeRef}
+        mainRef={sealMainRef}
+        chipRef={sealChipRef}
+      />
+    );
+  }
   return (
     <>
       <mesh
@@ -1053,10 +1105,11 @@ function Flakes({
     [theme],
   );
   const o = useMemo(() => new THREE.Object3D(), []);
+  const hasWax = !theme.style.ribbon;
   useFrame(() => {
     const t = state.current.t;
     const m = ref.current;
-    if (!m) return;
+    if (!m || !hasWax) return;
     const ox = 0.42 * d.sealR;
     const oy = d.sealY;
     const oz = Z.hinge + Z.flapR + 0.06;
@@ -1075,10 +1128,218 @@ function Flakes({
     });
     m.instanceMatrix.needsUpdate = true;
   });
+  if (!hasWax) return null;
   return (
     <instancedMesh ref={ref} args={[undefined, mat, FLAKE_COUNT]} castShadow frustumCulled={false}>
       <boxGeometry args={[0.016, 0.011, 0.004]} />
     </instancedMesh>
+  );
+}
+
+/* ======================================================= closures, wraps === */
+
+/** satin: soft sheen, a little clearcoat */
+const satinMaterial = (color: string) =>
+  new THREE.MeshPhysicalMaterial({
+    color,
+    roughness: 0.38,
+    sheen: 1,
+    sheenRoughness: 0.35,
+    sheenColor: new THREE.Color("#ffffff"),
+    clearcoat: 0.25,
+    clearcoatRoughness: 0.4,
+  });
+
+/** a flat satin ribbon along a path (a tube pressed flat) */
+function ribbonPath(pts: Pt[], width: number, closed = false) {
+  const curve = new THREE.CatmullRomCurve3(
+    pts.map(([x, y]) => new THREE.Vector3(x, y, 0)),
+    closed,
+    "catmullrom",
+    0.5,
+  );
+  return new THREE.TubeGeometry(curve, 64, width, 10, closed);
+}
+
+/**
+ * The bow that closes a ribbon-tied envelope, in place of the wax seal: two
+ * loops, a knot and two tails. Tapping it unties it (it is the "seal" the
+ * opening breaks: the whole bow goes; the broken pieces are never shown).
+ */
+function Bow({
+  d,
+  color,
+  wholeRef,
+  mainRef,
+  chipRef,
+}: {
+  d: EnvelopeDims;
+  color: string;
+  wholeRef: RefObject<THREE.Mesh | null>;
+  mainRef: RefObject<THREE.Mesh | null>;
+  chipRef: RefObject<THREE.Group | null>;
+}) {
+  const R = d.sealR;
+  const geo = useMemo(() => {
+    const w = R * 0.11;
+    const loop = (s: number) =>
+      ribbonPath(
+        [
+          [0, 0],
+          [s * R * 0.55, R * 0.42],
+          [s * R * 1.05, R * 0.36],
+          [s * R * 1.12, R * 0.02],
+          [s * R * 0.8, -R * 0.26],
+          [s * R * 0.3, -R * 0.12],
+        ],
+        w,
+        true,
+      );
+    const tail = (s: number) =>
+      ribbonPath(
+        [
+          [0, 0],
+          [s * R * 0.25, -R * 0.45],
+          [s * R * 0.42, -R * 0.95],
+          [s * R * 0.62, -R * 1.42],
+        ],
+        w * 0.9,
+      );
+    const knot = new THREE.SphereGeometry(R * 0.2, 24, 16);
+    return merge([loop(-1), loop(1), tail(-1), tail(1), knot]);
+  }, [R]);
+  useEffect(() => () => geo.dispose(), [geo]);
+  const mat = useMemo(() => satinMaterial(color), [color]);
+  // flattened so the ribbon lies on the paper
+  const scale: [number, number, number] = [1, 1, 0.3];
+  return (
+    <>
+      <mesh
+        ref={wholeRef}
+        geometry={geo}
+        material={mat}
+        scale={scale}
+        position={[0, 0, 0.02]}
+        castShadow
+      />
+      <mesh ref={mainRef} geometry={geo} material={mat} visible={false} />
+      <group ref={chipRef}>
+        <mesh geometry={geo} material={mat} visible={false} />
+      </group>
+    </>
+  );
+}
+
+/** the ribbon band across the envelope, under the bow */
+function RibbonBand({
+  d,
+  color,
+  bandRef,
+}: {
+  d: EnvelopeDims;
+  color: string;
+  bandRef: RefObject<THREE.Mesh | null>;
+}) {
+  const mat = useMemo(() => satinMaterial(color), [color]);
+  return (
+    <mesh
+      ref={bandRef}
+      position={[0, d.sealY, Z.hinge + Z.flapR + 0.0035]}
+      material={mat}
+      castShadow
+      receiveShadow
+    >
+      <boxGeometry args={[d.W + 0.02, d.sealR * 0.34, 0.004]} />
+    </mesh>
+  );
+}
+
+/**
+ * A sheer vellum sheet wrapped diagonally across the envelope, trimmed to
+ * the envelope's edges. It lifts away as the opening starts.
+ */
+function Vellum({
+  d,
+  color,
+  vellumRef,
+}: {
+  d: EnvelopeDims;
+  color: string;
+  vellumRef: RefObject<THREE.Mesh<THREE.PlaneGeometry, THREE.MeshPhysicalMaterial> | null>;
+}) {
+  // the sheet covers the envelope's left side; its free edge runs diagonally
+  const geo = useMemo(() => {
+    const { W, H } = d;
+    const shape = new THREE.Shape([
+      V2(-W / 2 - 0.01, H / 2 + 0.01),
+      V2(-W * 0.02, H / 2 + 0.01),
+      V2(-W * 0.3, -H / 2 - 0.01),
+      V2(-W / 2 - 0.01, -H / 2 - 0.01),
+    ]);
+    return new THREE.ShapeGeometry(shape) as unknown as THREE.PlaneGeometry;
+  }, [d]);
+  useEffect(() => () => geo.dispose(), [geo]);
+  const mat = useMemo(
+    () =>
+      new THREE.MeshPhysicalMaterial({
+        color,
+        transparent: true,
+        opacity: 0.55,
+        roughness: 0.5,
+        sheen: 0.5,
+        sheenColor: new THREE.Color("#ffffff"),
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      }),
+    [color],
+  );
+  return (
+    <mesh
+      ref={vellumRef}
+      geometry={geo}
+      position={[0, 0, Z.hinge + Z.flapR + 0.005]}
+      material={mat}
+    />
+  );
+}
+
+/** flower sprays over the envelope's lower corners (away from the flap's hinge) */
+function Florals({ d, src }: { d: EnvelopeDims; src: string }) {
+  const img = useLoader(THREE.ImageLoader, src);
+  const map = useMemo(() => floralTexture(img), [img]);
+  useEffect(() => () => map.dispose(), [map]);
+  const mat = useMemo(
+    () =>
+      new THREE.MeshStandardMaterial({
+        map,
+        transparent: true,
+        alphaTest: 0.32,
+        depthWrite: false,
+        roughness: 0.85,
+      }),
+    [map],
+  );
+  const aspect = (img.naturalHeight || img.height) / (img.naturalWidth || img.width);
+  const w = d.W * 0.34;
+  const z = Z.hinge + Z.flapR + 0.006;
+  return (
+    <>
+      <mesh
+        material={mat}
+        position={[-d.W / 2 + w * 0.32, -d.H / 2 + w * aspect * 0.3, z]}
+        rotation={[0, 0, Math.PI * 0.92]}
+      >
+        <planeGeometry args={[w, w * aspect]} />
+      </mesh>
+      <mesh
+        material={mat}
+        position={[d.W / 2 - w * 0.3, -d.H / 2 + w * aspect * 0.26, z]}
+        rotation={[0, 0, -Math.PI * 0.08]}
+        scale={[-0.82, 0.82, 1]}
+      >
+        <planeGeometry args={[w, w * aspect]} />
+      </mesh>
+    </>
   );
 }
 

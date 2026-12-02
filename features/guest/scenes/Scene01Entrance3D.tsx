@@ -191,7 +191,7 @@ export function Scene01Entrance3D({
     document.body.style.cursor = "";
     void sound.startOnGesture();
 
-    const { rig, f, d, flap, seal, flakes, card, gloss } = P;
+    const { rig, f, d, flap, seal, flakes, card, gloss, ribbon, vellum } = P;
     rig.started = true;
     const root = rootRef.current;
     const finish = () => {
@@ -210,6 +210,8 @@ export function Scene01Entrance3D({
       const tl = gsap.timeline({ onComplete: finish });
       tl.call(() => {
         crack();
+        if (ribbon) ribbon.visible = false;
+        if (vellum) vellum.visible = false;
         flap.rotation.x = -Math.PI;
         seal.group.position.set(f.sealRest.x, f.sealRest.y, Z.satin);
         card.position.set(f.card.x, f.card.y, f.card.z);
@@ -226,6 +228,19 @@ export function Scene01Entrance3D({
     if (process.env.NODE_ENV !== "production") window.__openingTimeline = tl;
 
     const R = d.sealR;
+    // the ribbon is released as the bow comes off; the vellum lifts away
+    if (ribbon) {
+      tl.to(ribbon.scale, { y: 0.0001, duration: 0.42, ease: "power2.in" }, 0.62).set(
+        ribbon,
+        { visible: false },
+        1.06,
+      );
+    }
+    if (vellum) {
+      tl.to(vellum.material, { opacity: 0, duration: 0.75, ease: "power1.in" }, 0.45)
+        .to(vellum.position, { x: "-=0.35", z: "+=0.25", duration: 0.85, ease: "power1.in" }, 0.45)
+        .set(vellum, { visible: false }, 1.3);
+    }
     tl
       /* 1 · the camera leans in; the seal is pressed and cracks ------------ */
       .to(rig, { oy: 0, duration: 1.1, ease: "sine.inOut" }, 0)

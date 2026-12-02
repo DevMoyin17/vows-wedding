@@ -409,7 +409,11 @@ export function laceTextures() {
  * `family` is a full CSS font-family list (next/font renames families, so
  * the default reads the real list from the page at runtime).
  */
-export function sealTextures(initials = "DM", family: string = fontFamily("display")) {
+export function sealTextures(
+  initials = "DM",
+  family: string = fontFamily("display"),
+  emblem: "monogram" | "floral" = "monogram",
+) {
   const N = 1024;
   const c = canvas(N, N);
   const g = ctx2d(c);
@@ -464,15 +468,19 @@ export function sealTextures(initials = "DM", family: string = fontFamily("displ
     g.arc(m + Math.cos(a) * R * 0.71, m + Math.sin(a) * R * 0.71, 4, 0, Math.PI * 2);
     g.fill();
   }
-  // monogram: two letters overlapped
-  const a = initials[0] || "";
-  const b = initials[1] || "";
-  g.fillStyle = "#b4b4b4";
-  g.textAlign = "center";
-  g.textBaseline = "middle";
-  g.font = `600 ${R * 0.78}px ${family}`;
-  g.fillText(a, m - R * 0.13, m - R * 0.04);
-  g.fillText(b, m + R * 0.15, m + R * 0.08);
+  if (emblem === "floral") {
+    drawRose(g, m, m, R);
+  } else {
+    // monogram: two letters overlapped
+    const a = initials[0] || "";
+    const b = initials[1] || "";
+    g.fillStyle = "#b4b4b4";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.font = `600 ${R * 0.78}px ${family}`;
+    g.fillText(a, m - R * 0.13, m - R * 0.04);
+    g.fillText(b, m + R * 0.15, m + R * 0.08);
+  }
   g.restore();
 
   const normalMap = tex(normalFrom(c, 5));
@@ -487,6 +495,87 @@ export function sealTextures(initials = "DM", family: string = fontFamily("displ
   q.drawImage(c, 0, 0);
   const roughnessMap = tex(rough);
   return { normalMap, roughnessMap, coverage: 1.25 };
+}
+
+/** a pressed rose with two leaves and a stem, raised (light) on the wax */
+function drawRose(g: CanvasRenderingContext2D, cx: number, cy: number, R: number) {
+  g.save();
+  g.lineCap = "round";
+  g.lineJoin = "round";
+  g.strokeStyle = "#b4b4b4";
+  g.fillStyle = "#a8a8a8";
+  const rose = R * 0.3;
+  const y0 = cy - R * 0.1;
+  // outer petals: five overlapping cups
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
+    g.beginPath();
+    g.ellipse(
+      cx + Math.cos(a) * rose * 0.55,
+      y0 + Math.sin(a) * rose * 0.55,
+      rose * 0.62,
+      rose * 0.46,
+      a,
+      0,
+      Math.PI * 2,
+    );
+    g.fill();
+  }
+  // the spiral heart
+  g.lineWidth = R * 0.045;
+  g.beginPath();
+  for (let t = 0; t < Math.PI * 5; t += 0.08) {
+    const r = (rose * 0.62 * t) / (Math.PI * 5);
+    const x = cx + Math.cos(t) * r;
+    const y = y0 + Math.sin(t) * r * 0.9;
+    if (t === 0) g.moveTo(x, y);
+    else g.lineTo(x, y);
+  }
+  g.strokeStyle = "#6e6e6e";
+  g.stroke();
+  // stem and leaves
+  g.strokeStyle = "#b4b4b4";
+  g.lineWidth = R * 0.05;
+  g.beginPath();
+  g.moveTo(cx, y0 + rose * 0.9);
+  g.quadraticCurveTo(cx - R * 0.04, cy + R * 0.32, cx + R * 0.02, cy + R * 0.5);
+  g.stroke();
+  for (const side of [-1, 1]) {
+    g.beginPath();
+    g.ellipse(cx + side * R * 0.2, cy + R * 0.3, R * 0.17, R * 0.075, side * -0.6, 0, Math.PI * 2);
+    g.fill();
+  }
+  g.restore();
+}
+
+/**
+ * Flower artwork drawn on white (the CSS uses it with a blend mode): the
+ * white becomes transparent so the flowers lie on the satin and the paper.
+ */
+export function floralTexture(img: HTMLImageElement): THREE.Texture {
+  const w = img.naturalWidth || img.width;
+  const h = img.naturalHeight || img.height;
+  const c = canvas(w, h);
+  const g = ctx2d(c);
+  g.drawImage(img, 0, 0, w, h);
+  const data = g.getImageData(0, 0, w, h);
+  const p = data.data;
+  // the background is whatever fills the corners (white for most, dark for some)
+  const bg = [0, 1, 2].map((k) => (p[k]! + p[(w - 1) * 4 + k]! + p[(h - 1) * w * 4 + k]!) / 3);
+  for (let i = 0; i < p.length; i += 4) {
+    const dist = Math.max(
+      Math.abs(p[i]! - bg[0]!),
+      Math.abs(p[i + 1]! - bg[1]!),
+      Math.abs(p[i + 2]! - bg[2]!),
+    );
+    // close to the background is clear, the flowers are opaque
+    p[i + 3] = Math.max(0, Math.min(255, (dist - 34) * 3));
+  }
+  g.putImageData(data, 0, 0);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
 }
 
 /* ---------------------------------------------------------------- card --- */

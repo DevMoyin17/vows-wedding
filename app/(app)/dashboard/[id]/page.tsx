@@ -7,6 +7,9 @@ import { EditorFrame, SectionList } from "@/features/editor/EditorFrame";
 import { Alert } from "@/features/auth/forms";
 import { GoLivePanel } from "@/features/editor/GoLive";
 import { SharePreview } from "@/features/editor/SharePreview";
+import { ShareKit } from "@/features/editor/ShareKit";
+import { invitationUrl } from "@/lib/invitation/hosts";
+import { qrSvg } from "@/lib/share/qr";
 import { SITE_URL } from "@/lib/site";
 import { sessionClient } from "@/lib/supabase/session";
 import { PreviewFrame } from "@/features/editor/ui";
@@ -51,9 +54,14 @@ async function Overview({ params, searchParams }: PageProps<"/dashboard/[id]">) 
   const doneAll = unlocked.filter((s) =>
     sectionDone(s.key, inv.draft, { rsvpDeadline: inv.rsvpDeadline }),
   ).length;
-  const ready = draftView(inv).ok;
+  const draft = draftView(inv);
+  const ready = draft.ok;
   const supabase = await sessionClient();
   const { data: shareToken } = await supabase.rpc("preview_token", { p_invitation: inv.id });
+  const live = inv.status === "published";
+  const address = invitationUrl(inv.slug);
+  const qr = live ? await qrSvg(address) : null;
+  const names = draft.ok ? draft.view.couple.names : inv.slug;
   const { prices } = await getCatalogue();
   const paid = inv.paidPackage !== null && RANK[inv.paidPackage] >= RANK[inv.package];
   const due = prices[inv.package] - (inv.paidPackage ? prices[inv.paidPackage] : 0);
@@ -80,8 +88,10 @@ async function Overview({ params, searchParams }: PageProps<"/dashboard/[id]">) 
         Personalise your invitation
       </h1>
       <p className="mt-2 text-base text-muted">
-        {doneAll} of {unlocked.length} sections filled in. Your guests see nothing until you go
-        live.
+        {doneAll} of {unlocked.length} sections filled in.{" "}
+        {live
+          ? "Your guests see the published version; edits wait in your draft."
+          : "Your guests see nothing until you go live."}
       </p>
 
       <div className="mt-6 h-2 overflow-hidden rounded-full bg-ink/10">
@@ -94,9 +104,13 @@ async function Overview({ params, searchParams }: PageProps<"/dashboard/[id]">) 
       <div className="mt-8 rounded-2xl border border-ink/10 bg-paper p-6">
         {ready ? (
           <>
-            <p className="font-display text-2xl text-ink">Your invitation is ready to preview</p>
+            <p className="font-display text-2xl text-ink">
+              {live ? "Preview your draft" : "Your invitation is ready to preview"}
+            </p>
             <p className="mt-1 text-sm text-muted">
-              Add your story, photos and more, then go live when you are happy.
+              {live
+                ? "See your edits before you publish them."
+                : "Add your story, photos and more, then go live when you are happy."}
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
               <Link
@@ -107,7 +121,7 @@ async function Overview({ params, searchParams }: PageProps<"/dashboard/[id]">) 
                 Open the preview
               </Link>
             </div>
-            {inv.status !== "published" && (
+            {!live && (
               <SharePreview id={inv.id} token={shareToken ?? null} origin={SITE_URL} />
             )}
           </>
@@ -131,11 +145,17 @@ async function Overview({ params, searchParams }: PageProps<"/dashboard/[id]">) 
         )}
       </div>
 
+      {live && qr && (
+        <div className="mt-6">
+          <ShareKit id={inv.id} url={address} names={names} qrSvg={qr} />
+        </div>
+      )}
+
       <div className="mt-6">
         <GoLivePanel
           id={inv.id}
           ready={ready}
-          live={inv.status === "published"}
+          live={live}
           paid={paid}
           pkg={inv.package}
           paidPkg={inv.paidPackage}

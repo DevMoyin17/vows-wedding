@@ -88,30 +88,30 @@ export const templates: Template[] = [
 export const steps = [
   {
     number: "1",
-    title: "Choose a design",
-    copy: "Pick the world your story lives in, then preview the real invitation before you pay.",
+    title: "Choose your package",
+    copy: "Essential, Signature or Luxe. Your package decides your sections, your opening and which designs you can pick.",
   },
   {
     number: "2",
-    title: "Personalise your invitation",
-    copy: "Add your names, families, ceremonies, story, photographs and music.",
+    title: "Pick your design",
+    copy: "Seven invitations, each its own world. Choose one and claim your address, like ada-and-tobi.",
   },
   {
     number: "3",
-    title: "Add your details and photos",
-    copy: "Every venue, time, direction and favourite photograph, in one place.",
+    title: "Make it yours",
+    copy: "Add your names, ceremonies, story, photographs and music, section by section, with a live preview. Send a private preview to family.",
   },
   {
     number: "4",
-    title: "Share with your guests",
-    copy: "Send one beautiful link. No apps, no downloads, no paper.",
+    title: "Pay and go live",
+    copy: "Pay once, by card, transfer or USSD. Your invitation goes live at its own address, ready to share on WhatsApp.",
   },
 ];
 
 /**
- * The three templates are the three tiers. Each feature line is concrete;
- * `soon` marks lines that need the couple dashboard (phase 3) and are shown
- * with a "Coming soon" tag until it ships.
+ * The three packages. Each feature line is concrete; `soon` marks a line
+ * that has not shipped yet (shown with a "Coming soon" tag). The page shows
+ * prices from the database (admins edit them); `price` is the fallback.
  */
 export type PackageFeature = { text: string; soon?: boolean };
 
@@ -139,8 +139,8 @@ export const packages: Package[] = [
       { text: "Your day as a timeline, with times and venues" },
       { text: "One-tap “Add to calendar” for every event" },
       { text: "RSVP from any phone, with no app or sign-up" },
-      { text: "See who’s coming in your dashboard", soon: true },
-      { text: "One link to share, with a beautiful WhatsApp preview" },
+      { text: "See who’s coming in your dashboard" },
+      { text: "Your own address, a WhatsApp-ready link and a QR code" },
     ],
     cta: "Choose Essential",
   },
@@ -159,7 +159,7 @@ export const packages: Package[] = [
       { text: "Google Maps directions to every venue" },
       { text: "Dress code with your colour palette" },
       { text: "Your own welcome and thank-you messages" },
-      { text: "RSVP tracking: who’s coming, seats and messages", soon: true },
+      { text: "RSVP tracking: who’s coming, seats and messages" },
     ],
     cta: "Choose Signature",
   },
@@ -174,9 +174,9 @@ export const packages: Package[] = [
       { text: "A 3D envelope opening, sealed with your monogram in wax" },
       { text: "Your own colours across the whole invitation" },
       { text: "A personal link for every guest: greeted by name, seats reserved" },
-      { text: "Guest list management: import, groups and seat limits", soon: true },
-      { text: "Send each guest their invitation on WhatsApp in one tap", soon: true },
-      { text: "Attendance reports you can download", soon: true },
+      { text: "Guest list management: import, groups and seat limits" },
+      { text: "Send each guest their invitation on WhatsApp in one tap" },
+      { text: "Attendance reports you can download" },
       { text: "Priority design support from the VOWS team" },
     ],
     cta: "Choose Luxe",
@@ -186,31 +186,39 @@ export const packages: Package[] = [
 export const faqs = [
   {
     q: "How long does it take to create my invitation?",
-    a: "Once we have your details and photographs, most invitations are ready for review within 3–5 working days. Signature and Luxe designs may take a little longer.",
+    a: "Minutes. Choose your package and design, fill in your details with a live preview, and go live when you are happy. Add your story, photographs and music whenever you like.",
   },
   {
-    q: "Can I use my own photos and music?",
-    a: "Yes. Send us your photographs and choose a song. The Signature and Luxe templates include the love story, gallery and music.",
+    q: "When and how do I pay?",
+    a: "Once, when you go live. You build and preview for free. Payment is by card, bank transfer or USSD through Bachs, our payment partner; VOWS never sees your card details.",
+  },
+  {
+    q: "Can I edit my invitation after it goes live?",
+    a: "Yes, as often as you like. Your edits stay in your draft until you press “Publish changes”, and your link stays the same.",
+  },
+  {
+    q: "Can I upgrade my package later?",
+    a: "Yes. Move up to Signature or Luxe from your dashboard and pay only the difference. Your content and your link stay the same.",
   },
   {
     q: "How do guests RSVP?",
-    a: "Guests reply from the invitation on their phone, with no app or sign-up. Every reply is saved for you, so you always know who is coming and how many seats they need.",
+    a: "Guests reply from the invitation on their phone, with no app or sign-up. Every reply appears in your dashboard; on Luxe each guest gets a personal link with their name and seats.",
   },
   {
     q: "Do my guests need an app or an account?",
     a: "No. Guests open a link in their browser. There is nothing to download and no account to create.",
   },
   {
-    q: "Can I edit my invitation after it is published?",
-    a: "Yes. Message us any change to names, details, photographs or messages and we update it for you. Your link stays the same.",
+    q: "How long does my invitation stay online?",
+    a: "Until 10 days after your last event. It is then archived: guests no longer see it, and you keep your replies and guest list. If your date changes, update it and the archive date moves with it.",
   },
   {
-    q: "Can I upgrade my template later?",
-    a: "Yes. You can move up to Signature or Luxe by paying the difference. We switch your invitation to the new template and your link stays the same.",
+    q: "Can I get a refund?",
+    a: "If your invitation cannot go live because of a problem on our side, we refund you in full. For anything else, message us; the details are in our terms.",
   },
   {
     q: "Do you offer custom domains or bespoke designs?",
-    a: "Yes, those are available as additional services. Message us on WhatsApp with what you have in mind and we will put together a quote.",
+    a: "Yes, as additional services. Message us on WhatsApp with what you have in mind and we will put together a quote.",
   },
 ];
 

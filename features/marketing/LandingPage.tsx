@@ -153,7 +153,9 @@ function Phone({
   );
 }
 
-function Hero() {
+type Prices = Record<"essential" | "signature" | "luxe", string>;
+
+function Hero({ from }: { from: string }) {
   return (
     <section className="lp-hero" aria-labelledby="vows-hero-title">
       <div className="lp-hero__wash" aria-hidden="true" />
@@ -168,14 +170,14 @@ function Hero() {
             beautiful link your guests will never forget.
           </p>
           <div className="lp-actions">
-            <Link className="lp-btn lp-btn--wine" href="/#templates">
-              Choose your template <Icon name="arrow" size={17} />
+            <Link className="lp-btn lp-btn--wine" href="/new">
+              Create your invitation <Icon name="arrow" size={17} />
             </Link>
             <a className="lp-btn lp-btn--outline" href={INVITATION_BASE}>
               Open a live invitation
             </a>
           </div>
-          <p className="lp-hero__note">From ₦10,000 · Ready in 3–5 days · No app for guests</p>
+          <p className="lp-hero__note">From {from} · Ready in minutes · Pay when you go live</p>
         </div>
 
         <div className="lp-hero__phones" aria-label="The three VOWS templates">
@@ -299,7 +301,7 @@ function Designs() {
   );
 }
 
-function Templates() {
+function Templates({ prices }: { prices: Prices }) {
   return (
     <section
       className="lp-section lp-section--paper"
@@ -312,7 +314,7 @@ function Templates() {
           kicker="Packages & pricing"
           title={
             <>
-              Choose your template, then <em>message us.</em>
+              Choose your package, then <em>make it yours.</em>
             </>
           }
           lede="Three packages, three experiences. Each one decides your sections, your opening and which designs you can choose. Pay once, when you go live."
@@ -349,7 +351,7 @@ function Templates() {
                 </a>
                 <div className="lp-tier__head">
                   <h3 className="lp-tier__name">{pkg.name}</h3>
-                  <p className="lp-tier__price">{pkg.price}</p>
+                  <p className="lp-tier__price">{prices[pkg.slug] ?? pkg.price}</p>
                   <p className="lp-tier__description">{pkg.description}</p>
                 </div>
                 <ul className="lp-tier__list">
@@ -489,10 +491,10 @@ function HowItWorks() {
           kicker="How it works"
           title={
             <>
-              From first idea to sent in <em>four steps.</em>
+              From first idea to live in <em>four steps.</em>
             </>
           }
-          lede="Choose the design, send us your story, and share one link with everyone you love."
+          lede="No forms to send and no waiting on a designer. You build it, preview it and go live yourself."
           light
         />
 
@@ -529,7 +531,7 @@ function Faq() {
               Questions couples <em>ask first.</em>
             </>
           }
-          lede="If your question is not here, message us on WhatsApp. We answer personally."
+          lede="Questions? Chat with us on WhatsApp. We answer personally."
         />
         <div className="lp-faq">
           {faqs.map((faq) => (
@@ -545,7 +547,7 @@ function Faq() {
         <Reveal className="lp-inline-cta">
           <p>Still deciding?</p>
           <a className="lp-link" href={CONTACT_WHATSAPP} target="_blank" rel="noreferrer">
-            Message VOWS on WhatsApp <Icon name="whatsapp" size={16} />
+            Chat with us on WhatsApp <Icon name="whatsapp" size={16} />
           </a>
         </Reveal>
       </div>
@@ -598,7 +600,7 @@ function MarketingFooter() {
         <div className="lp-footer__col">
           <p>Explore</p>
           <Link href="/#experience">Experience</Link>
-          <Link href="/#templates">Templates</Link>
+          <Link href="/#templates">Pricing</Link>
           <a href={INVITATION_BASE}>Live invitation</a>
         </div>
         <div className="lp-footer__col">
@@ -620,17 +622,19 @@ function MarketingFooter() {
   );
 }
 
-/** The page title comes from the root layout's metadata. */
-export function LandingPage() {
+const FALLBACK_PRICES: Prices = { essential: "₦10,000", signature: "₦20,000", luxe: "₦35,000" };
+
+/** The page title comes from the root layout's metadata; prices come from the database. */
+export function LandingPage({ prices = FALLBACK_PRICES }: { prices?: Prices }) {
   return (
     <div className="lp">
       <MarketingNav />
       <main>
-        <Hero />
+        <Hero from={prices.essential} />
         <Promises />
         <Experience />
         <Designs />
-        <Templates />
+        <Templates prices={prices} />
         <FirstYes />
         <HowItWorks />
         <Faq />

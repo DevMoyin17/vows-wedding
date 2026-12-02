@@ -106,7 +106,7 @@ export function Scene08Rsvp({ onNext, onDetails }: { onNext: () => void; onDetai
     if (errs.choice || !choice) return choiceRef.current?.focus();
 
     if (preview) {
-      setErrors({ form: "This is your preview. Replies open once your invitation is live." });
+      setErrors({ form: "This is a preview. Replies open once the invitation is live." });
       return;
     }
 

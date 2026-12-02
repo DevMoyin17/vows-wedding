@@ -115,6 +115,33 @@ export type Database = {
           },
         ]
       }
+      invitation_shares: {
+        Row: {
+          created_at: string
+          invitation_id: string
+          token: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          invitation_id: string
+          token: string
+        }
+        Update: {
+          created_at?: string
+          invitation_id?: string
+          token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invitation_shares_invitation_id_fkey"
+            columns: ["invitation_id"]
+            isOneToOne: true
+            referencedRelation: "invitations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       invitations: {
         Row: {
           content: NonNullable<Json>
@@ -536,7 +563,14 @@ export type Database = {
       get_invitation: { Args: { p_slug: string }; Returns: Json }
       invitation_route: { Args: { p_slug: string }; Returns: Json }
       normalize_phone: { Args: { p_phone: string }; Returns: string }
+      preview_by_token: { Args: { p_token: string }; Returns: Json }
+      preview_token: { Args: { p_invitation: string }; Returns: string }
       publish_invitation: { Args: { p_invitation: string }; Returns: Json }
+      share_preview: { Args: { p_invitation: string }; Returns: string }
+      stop_sharing_preview: {
+        Args: { p_invitation: string }
+        Returns: undefined
+      }
       submit_rsvp_personal: {
         Args: {
           p_choice: string

@@ -6,6 +6,9 @@ import { HeaderSkeleton } from "@/features/dashboard/DashboardShell";
 import { EditorFrame, SectionList } from "@/features/editor/EditorFrame";
 import { Alert } from "@/features/auth/forms";
 import { GoLivePanel } from "@/features/editor/GoLive";
+import { SharePreview } from "@/features/editor/SharePreview";
+import { SITE_URL } from "@/lib/site";
+import { sessionClient } from "@/lib/supabase/session";
 import { PreviewFrame } from "@/features/editor/ui";
 import { formatNaira, getCatalogue } from "@/lib/catalogue";
 import { requireUser } from "@/lib/auth/user";
@@ -49,6 +52,8 @@ async function Overview({ params, searchParams }: PageProps<"/dashboard/[id]">) 
     sectionDone(s.key, inv.draft, { rsvpDeadline: inv.rsvpDeadline }),
   ).length;
   const ready = draftView(inv).ok;
+  const supabase = await sessionClient();
+  const { data: shareToken } = await supabase.rpc("preview_token", { p_invitation: inv.id });
   const { prices } = await getCatalogue();
   const paid = inv.paidPackage !== null && RANK[inv.paidPackage] >= RANK[inv.package];
   const due = prices[inv.package] - (inv.paidPackage ? prices[inv.paidPackage] : 0);
@@ -102,6 +107,9 @@ async function Overview({ params, searchParams }: PageProps<"/dashboard/[id]">) 
                 Open the preview
               </Link>
             </div>
+            {inv.status !== "published" && (
+              <SharePreview id={inv.id} token={shareToken ?? null} origin={SITE_URL} />
+            )}
           </>
         ) : (
           <>

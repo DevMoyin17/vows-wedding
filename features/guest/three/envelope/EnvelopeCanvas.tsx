@@ -70,14 +70,16 @@ type FlapUniforms = {
 
 /** Everything Scene01Entrance3D's GSAP timeline moves. */
 export type EnvelopeParts = {
-  /** which opening: the landscape envelope or the Velvet wrap */
+  /** which opening: the landscape envelope, the Velvet wrap or a gate */
   kind: EnvelopeStyle["layout"];
-  /** the tall Velvet envelope in world units */
+  /** the tall full-screen envelope in world units */
   piece: PieceWorld;
   rig: Rig;
   f: Framing;
   d: EnvelopeDims;
   flap: THREE.Group;
+  /** a gate's right door (its left door is `flap`) */
+  flap2: THREE.Group | null;
   flapU: FlapUniforms;
   seal: { group: THREE.Group; whole: THREE.Mesh; main: THREE.Mesh; chip: THREE.Group };
   flakes: { t: number };
@@ -194,7 +196,7 @@ function EnvelopeCanvas({ playing, ...props }: EnvelopeCanvasProps) {
         toneMapping: THREE.NeutralToneMapping,
         powerPreference: "high-performance",
       }}
-      camera={{ fov: FOV, near: 0.05, far: 80, position: [0, 0, 12] }}
+      camera={{ fov: FOV, near: 0.5, far: 80, position: [0, 0, 12] }}
     >
       <Suspense fallback={null}>
         <World {...props} />
@@ -218,13 +220,15 @@ function World({
 }: Omit<EnvelopeCanvasProps, "playing">) {
   const { size, gl, scene, camera, invalidate } = useThree();
   const d = useMemo(() => envelopeDims(G), [G]);
-  const piece = useMemo(() => pieceWorld(G, d), [G, d]);
   const layout = theme.style.layout;
-  const f = useMemo(() => framing(size, G, d, idleShift), [size, G, d, idleShift]);
+  const piece = useMemo(() => pieceWorld(G, d, layout), [G, d, layout]);
+  const tall = layout !== "envelope";
+  const f = useMemo(() => framing(size, G, d, idleShift, tall), [size, G, d, idleShift, tall]);
   const rig = useRef<Rig>({ s: 1, fx: 0, fy: 0, oy: f.idleY, started: false });
 
   const keyRef = useRef<THREE.DirectionalLight>(null);
   const flapRef = useRef<THREE.Group>(null);
+  const flap2Ref = useRef<THREE.Group>(null);
   const sealRef = useRef<THREE.Group>(null);
   const sealWhole = useRef<THREE.Mesh>(null);
   const sealMain = useRef<THREE.Mesh>(null);
@@ -335,6 +339,7 @@ function World({
       f,
       d,
       flap,
+      flap2: flap2Ref.current,
       flapU,
       seal: { group, whole, main, chip },
       flakes: flakes.current,
@@ -366,7 +371,7 @@ function World({
       const sg = sealRef.current;
       if (sg) {
         const v = sg.getWorldPosition(new THREE.Vector3());
-        const r = layout === "wrap" ? piece.seal.r : d.sealR;
+        const r = tall ? piece.seal.r : d.sealR;
         const a = v.clone().project(camera);
         const b = v
           .clone()
@@ -385,7 +390,7 @@ function World({
       cancelled = true;
       cancelAnimationFrame(a);
     };
-  }, [onReady, invalidate, gl, scene, camera, f, tx, layout, piece, d]);
+  }, [onReady, invalidate, gl, scene, camera, f, tx, tall, piece, d]);
 
   return (
     <>
@@ -401,9 +406,29 @@ function World({
       />
       <directionalLight position={[3, -2, 6]} intensity={0.3} />
 
-      {layout !== "wrap" && <Satin theme={theme} f={f} />}
+      {layout === "envelope" && <Satin theme={theme} f={f} />}
+      {layout === "gate" && (
+        <Tilted piece={piece} rig={rig} sway={!still} tilt={GATE_TILT}>
+          <Satin theme={theme} f={f} grow={1.8} />
+          <Gate
+            piece={piece}
+            d={d}
+            theme={theme}
+            tx={tx}
+            leftRef={flapRef}
+            rightRef={flap2Ref}
+            sealRef={sealRef}
+            sealWholeRef={sealWhole}
+            sealMainRef={sealMain}
+            sealChipRef={sealChip}
+            cardRef={cardRef}
+            glossRef={glossRef}
+            onSealTap={onSealTap}
+          />
+        </Tilted>
+      )}
       {layout === "wrap" && (
-        <Tilted piece={piece} rig={rig} sway={!still}>
+        <Tilted piece={piece} rig={rig} sway={!still} tilt={WRAP_TILT}>
           <Satin theme={theme} f={f} grow={1.8} />
           <Wrap
             piece={piece}
@@ -1723,8 +1748,12 @@ export type PieceWorld = {
   card: { x: number; y: number };
 };
 
-export function pieceWorld(G: OpeningGeometry, d: EnvelopeDims): PieceWorld {
-  const p = portraitPiece(G);
+export function pieceWorld(
+  G: OpeningGeometry,
+  d: EnvelopeDims,
+  kind: EnvelopeStyle["layout"] = "wrap",
+): PieceWorld {
+  const p = portraitPiece(G, kind === "gate" ? "gate" : "wrap");
   const [cx, cy] = d.toW((p.l + p.r) / 2, (p.t + p.b) / 2);
   const [sx, sy] = d.toW(p.seal.cx, p.seal.cy);
   const W = p.w * d.k;
@@ -1734,7 +1763,7 @@ export function pieceWorld(G: OpeningGeometry, d: EnvelopeDims): PieceWorld {
     W,
     H: p.h * d.k,
     seal: { x: sx, y: sy, r: p.seal.r * d.k },
-    card: { x: cx + W * 0.07, y: cy },
+    card: { x: kind === "gate" ? cx : cx + W * 0.07, y: cy },
   };
 }
 
@@ -1774,8 +1803,11 @@ function polygonWorldUv(pts: Pt[]) {
  * vellum lifts away, the card rises towards you.
  */
 
+type Tilt = { x: number; y: number; z: number };
 /** the scene's tilt (radians): the envelope's top leans away, its right towards you */
-const WRAP_TILT = { x: -0.24, y: 0.12, z: -0.03 };
+const WRAP_TILT: Tilt = { x: -0.2, y: 0.1, z: -0.03 };
+/** the gates lean back a little less: they are symmetrical, seen nearly head on */
+const GATE_TILT: Tilt = { x: -0.22, y: 0.09, z: -0.02 };
 /** it lies on the satin, a hair above it */
 const WRAP_LIFT = 0.004;
 
@@ -1789,12 +1821,14 @@ function Tilted({
   piece,
   rig,
   sway,
+  tilt,
   children,
 }: {
   piece: PieceWorld;
   rig: RefObject<Rig>;
   /** false while baking the poster: hold still */
   sway: boolean;
+  tilt: Tilt;
   children: React.ReactNode;
 }) {
   const ref = useRef<THREE.Group>(null);
@@ -1807,14 +1841,14 @@ function Tilted({
     s2.amp += (target - s2.amp) * Math.min(1, dt * (target ? 0.6 : 3));
     s2.t += dt;
     g.rotation.set(
-      WRAP_TILT.x + s2.amp * 0.04 * Math.sin(s2.t * 0.7),
-      WRAP_TILT.y + s2.amp * 0.06 * Math.sin(s2.t * 0.5 + 1.2),
-      WRAP_TILT.z,
+      tilt.x + s2.amp * 0.04 * Math.sin(s2.t * 0.7),
+      tilt.y + s2.amp * 0.06 * Math.sin(s2.t * 0.5 + 1.2),
+      tilt.z,
     );
   });
   return (
     <group position={[piece.cx, piece.cy, 0]}>
-      <group ref={ref} rotation={[WRAP_TILT.x, WRAP_TILT.y, WRAP_TILT.z]}>
+      <group ref={ref} rotation={[tilt.x, tilt.y, tilt.z]}>
         <group position={[-piece.cx, -piece.cy, 0]}>{children}</group>
       </group>
     </group>
@@ -1877,7 +1911,7 @@ function Wrap({
       depth: 0.012,
       bevelEnabled: false,
     });
-    edge.translate(0, 0, -0.0125);
+    edge.translate(0, 0, -0.0145); // its top a little under the printed face (no z-fighting)
     return {
       flap: polygonWorldUv(flapPts),
       edge,
@@ -1979,24 +2013,301 @@ function Wrap({
           />
           <mesh geometry={g.flap} material={m.flap} castShadow receiveShadow onClick={tap} />
           <mesh geometry={g.sprigs} material={m.sprigs} position={[0, 0, 0.0004]} />
-          <group
-            ref={sealRef}
+          <SealMount
+            sealRef={sealRef}
             position={[sealLocal[0], sealLocal[1], 0.0026]}
-            onClick={(e) => {
-              e.stopPropagation();
-              if (sealRef.current) sealRef.current.userData.opened = true;
-              document.body.style.cursor = "";
-              onSealTap?.();
-            }}
-            onPointerOver={() => {
-              if (!sealRef.current?.userData.opened) document.body.style.cursor = "pointer";
-            }}
-            onPointerOut={() => {
-              document.body.style.cursor = "";
-            }}
+            onSealTap={onSealTap}
           >
             <Seal d={{ ...d, sealR: seal.r }} theme={theme} tx={tx} {...sealRefs} />
-          </group>
+          </SealMount>
+        </group>
+      </group>
+    </>
+  );
+}
+
+/** the tall pieces' wax seal: tapping it opens the envelope */
+function SealMount({
+  sealRef,
+  position,
+  onSealTap,
+  children,
+}: {
+  sealRef: RefObject<THREE.Group | null>;
+  position: [number, number, number];
+  onSealTap?: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <group
+      ref={sealRef}
+      position={position}
+      onClick={(e) => {
+        e.stopPropagation();
+        if (sealRef.current) sealRef.current.userData.opened = true;
+        document.body.style.cursor = "";
+        onSealTap?.();
+      }}
+      onPointerOver={() => {
+        if (!sealRef.current?.userData.opened) document.body.style.cursor = "pointer";
+      }}
+      onPointerOut={() => {
+        document.body.style.cursor = "";
+      }}
+    >
+      {children}
+    </group>
+  );
+}
+
+/* ================================================================ gate === */
+
+/** a door's card stock: thick, its edges gilded */
+const DOOR_T = 0.03;
+/** the doors rest a hair apart, so the seam and the paper's thickness show */
+const GATE_AJAR = 0.045;
+
+/** a rectangle's outline, counter-clockwise */
+const rect = (x0: number, y0: number, x1: number, y1: number): Pt[] => [
+  [x0, y0],
+  [x1, y0],
+  [x1, y1],
+  [x0, y1],
+];
+
+/**
+ * The outline of a door, inset by i, in the door's own space: its hinge,
+ * on the piece's outer edge, is x = 0 (side −1: the left door, reaching
+ * right to the seam; 1: the right door, reaching left).
+ */
+function doorOutline(W: number, H: number, seam: number, i: number, side: -1 | 1): Pt[] {
+  const reach = W / 2 - seam - i;
+  return side < 0 ? rect(i, -H / 2 + i, reach, H / 2 - i) : rect(-reach, -H / 2 + i, -i, H / 2 - i);
+}
+
+/** the whole piece's outline, inset by i */
+const pieceOutline = (W: number, H: number, i: number) =>
+  rect(-W / 2 + i, -H / 2 + i, W / 2 - i, H / 2 - i);
+
+const shapeOf = (pts: Pt[]) => new THREE.Shape(pts.map(([x, y]) => V2(x, y)));
+
+/** an embossed rule: the band between two insets of the outline, raised and bevelled */
+function embossedRule(outer: Pt[], inner: Pt[], height: number) {
+  const s = shapeOf(outer);
+  s.holes.push(new THREE.Path(inner.map(([x, y]) => V2(x, y))));
+  const bevel = height * 0.6;
+  const g = new THREE.ExtrudeGeometry(s, {
+    depth: height - bevel,
+    bevelEnabled: true,
+    bevelThickness: bevel,
+    bevelSize: Math.min(bevel, 0.0035),
+    bevelSegments: 2,
+    curveSegments: 4,
+  });
+  return g;
+}
+
+/**
+ * Modern Royalty and Terracotta & Gold: a tall envelope that fills
+ * the screen and opens like a gate. Two doors of thick card, their edges
+ * gilded, each with a raised gold double frame, meet at a seam down the
+ * middle, resting a hair ajar; a satin ribbon runs across them and the wax
+ * seal sits on the seam, holding them shut. The card waits inside.
+ * Opening: the seal cracks, the doors swing open to the left and the right
+ * (the seal goes with the left one), the card rises towards you.
+ */
+function Gate({
+  piece,
+  d,
+  theme,
+  tx,
+  leftRef,
+  rightRef,
+  sealRef,
+  cardRef,
+  glossRef,
+  onSealTap,
+  ...sealRefs
+}: {
+  piece: PieceWorld;
+  d: EnvelopeDims;
+  theme: ResolvedTheme;
+  tx: Textures;
+  leftRef: RefObject<THREE.Group | null>;
+  rightRef: RefObject<THREE.Group | null>;
+  sealRef: RefObject<THREE.Group | null>;
+  cardRef: RefObject<THREE.Group | null>;
+  glossRef: RefObject<THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial> | null>;
+  onSealTap?: () => void;
+} & SealRefs) {
+  const { cx, cy, W, H, seal } = piece;
+  const half = W / 2;
+  const seam = 0.004; // half the gap between the doors
+  const bandH = seal.r * 1.05;
+  const sealY = seal.y - cy;
+
+  const g = useMemo(() => {
+    const bevel = 0.006;
+    const doorGeo = (side: -1 | 1) => {
+      const geo = new THREE.ExtrudeGeometry(shapeOf(doorOutline(W, H, seam, 0, side)), {
+        depth: DOOR_T - 2 * bevel,
+        bevelEnabled: true,
+        bevelThickness: bevel,
+        bevelSize: bevel,
+        bevelSegments: 3,
+        curveSegments: 4,
+      });
+      geo.translate(0, 0, -(DOOR_T - 2 * bevel) / 2);
+      return geo;
+    };
+    const rules = (side: -1 | 1) => {
+      const o = (i: number) => doorOutline(W, H, seam, i, side);
+      return [
+        embossedRule(o(W * 0.045), o(W * 0.058), 0.007),
+        embossedRule(o(W * 0.072), o(W * 0.077), 0.005),
+      ];
+    };
+    // the back: one piece, a gold frame inside it
+    const back = new THREE.ExtrudeGeometry(shapeOf(pieceOutline(W, H, 0)), {
+      depth: WRAP_DEPTH,
+      bevelEnabled: false,
+      curveSegments: 4,
+    });
+    return {
+      left: doorGeo(-1),
+      right: doorGeo(1),
+      leftRules: rules(-1),
+      rightRules: rules(1),
+      leftLiner: new THREE.ShapeGeometry(shapeOf(doorOutline(W, H, seam, 0.002, -1))),
+      rightLiner: new THREE.ShapeGeometry(shapeOf(doorOutline(W, H, seam, 0.002, 1))),
+      back,
+      backRule: embossedRule(pieceOutline(W, H, W * 0.04), pieceOutline(W, H, W * 0.048), 0.004),
+    };
+  }, [W, H]);
+  useEffect(
+    () => () => {
+      for (const v of Object.values(g)) {
+        if (Array.isArray(v)) v.forEach((x) => x.dispose());
+        else v.dispose();
+      }
+    },
+    [g],
+  );
+
+  const m = useMemo(() => {
+    const paper = paperMaterial(theme, tx);
+    const gold = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(theme.card.border).lerp(new THREE.Color("#f3d88f"), 0.25),
+      metalness: 1,
+      roughness: 0.26,
+    });
+    const liner = new THREE.MeshStandardMaterial({
+      color: theme.liner.color,
+      metalness: theme.liner.metalness,
+      roughness: theme.liner.roughness,
+      side: THREE.BackSide,
+    });
+    // inside, behind the card: the liner's colour on plain paper (a foil
+    // liner would fill the screen with flat gold once the doors are open)
+    const inner = new THREE.MeshStandardMaterial({
+      color:
+        theme.liner.metalness > 0.5
+          ? new THREE.Color(theme.paper.color).lerp(new THREE.Color(theme.liner.color), 0.2)
+          : theme.liner.color,
+      normalMap: tx.paper.normalMap,
+      normalScale: V2(0.25),
+      roughness: 0.92,
+    });
+    const ribbon = satinMaterial(theme.style.vellum ?? theme.liner.color);
+    return { paper, gold, liner, inner, ribbon };
+  }, [theme, tx]);
+  useEffect(() => () => Object.values(m).forEach((x) => x.dispose()), [m]);
+
+  // the card stands inside the gold frame
+  const cardTop = H / 2 - W * 0.07;
+  const cardBottom = -H / 2 + W * 0.07;
+  const aspect = tx.card.aspect || 0.7;
+  const cardH = Math.min(cardTop - cardBottom, (W * 0.8) / aspect);
+  const cardDims = { ...d, cardW: cardH * aspect, cardH };
+  const shadowTex = useMemo(() => contactShadowTexture(), []);
+  useEffect(() => () => shadowTex.dispose(), [shadowTex]);
+
+  const tap = (e: { stopPropagation: () => void }) => {
+    e.stopPropagation();
+    onSealTap?.();
+  };
+  const top = WRAP_DEPTH;
+  const doorZ = top + 0.004 + DOOR_T / 2;
+  const face = DOOR_T / 2; // the door's printed face, above its centre
+  const door = (side: -1 | 1) => (
+    <>
+      <mesh
+        geometry={side < 0 ? g.left : g.right}
+        material={[m.paper, m.gold]}
+        castShadow
+        receiveShadow
+        onClick={tap}
+      />
+      <mesh
+        geometry={side < 0 ? g.leftLiner : g.rightLiner}
+        material={m.liner}
+        position={[0, 0, -face - 0.002]}
+      />
+      {(side < 0 ? g.leftRules : g.rightRules).map((r, i) => (
+        <mesh key={i} geometry={r} material={m.gold} position={[0, 0, face]} castShadow />
+      ))}
+      <mesh
+        position={[(-side * half) / 2, sealY, face + 0.006]}
+        material={m.ribbon}
+        castShadow
+        receiveShadow
+        onClick={tap}
+      >
+        <boxGeometry args={[half, bandH, 0.006]} />
+      </mesh>
+    </>
+  );
+  return (
+    <>
+      {/* the soft pool of shadow right under it, on the satin */}
+      <mesh position={[cx + 0.08, cy - 0.12, Z.satin + 0.0008]} scale={[W * 1.35, H * 1.2, 1]}>
+        <planeGeometry />
+        <meshBasicMaterial
+          color="#1a120c"
+          alphaMap={shadowTex}
+          transparent
+          opacity={0.42}
+          depthWrite={false}
+          toneMapped={false}
+        />
+      </mesh>
+      <group position={[cx, cy, WRAP_LIFT]}>
+        {/* the back the doors close over, gilded at its edge */}
+        <mesh
+          geometry={g.back}
+          material={[m.inner, m.gold]}
+          castShadow
+          receiveShadow
+          onClick={tap}
+        />
+        <mesh geometry={g.backRule} material={m.gold} position={[0, 0, top]} />
+        <group ref={cardRef} position={[0, (cardTop + cardBottom) / 2, top + 0.003]} onClick={tap}>
+          <Card d={cardDims} theme={theme} tx={tx} glossRef={glossRef} />
+        </group>
+        {/* the left door, hinged on the left edge; the seal rides on it */}
+        <group ref={leftRef} position={[-W / 2, 0, doorZ]} rotation={[0, -GATE_AJAR, 0]}>
+          {door(-1)}
+          <SealMount
+            sealRef={sealRef}
+            position={[half, sealY, face + 0.0095]}
+            onSealTap={onSealTap}
+          >
+            <Seal d={{ ...d, sealR: seal.r }} theme={theme} tx={tx} {...sealRefs} />
+          </SealMount>
+        </group>
+        {/* the right door, hinged on the right edge */}
+        <group ref={rightRef} position={[W / 2, 0, doorZ]} rotation={[0, GATE_AJAR, 0]}>
+          {door(1)}
         </group>
       </group>
     </>

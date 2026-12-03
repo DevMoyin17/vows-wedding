@@ -16,7 +16,7 @@ import sharp from "sharp";
 
 const BASE = process.env.BASE ?? "http://localhost:3100";
 const DEMO = process.env.DEMO ?? "/i/demo-luxe";
-const OUT = "public/assets/three/posters/v2"; // versioned: bump it with the page when they change
+const OUT = "public/assets/three/posters/v3"; // versioned: bump it with the page when they change
 const THEMES = [
   "modern-royalty",
   "garden-romance",

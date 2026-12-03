@@ -2619,6 +2619,12 @@
   pointer-events: none;
   transition: opacity 0.25s ease 0.45s;
 }
+/* a tall envelope is never cut: where the screen shows less of the frame's
+   height than it needs (tablets), it is drawn smaller, as the 3D camera
+   draws back (framing's TALL_FIT) */
+.e3d-poster[data-tall] {
+  width: min(max(100cqw, 100cqh * var(--poster-ar)), 100cqh * var(--poster-ar) / 0.95);
+}
 .e3d-poster img {
   display: block;
   width: 100%;
@@ -2676,19 +2682,19 @@
   }
 }
 
-/* Velvet's tall envelope: the names are printed on its card, so only the
-   cue to tap stays, at the foot of the screen on a soft scrim. */
-.scene-entrance--3d[data-layout="wrap"] .scene-entrance__head,
-.scene-entrance--3d[data-layout="wrap"] .scene-entrance__prompt,
-.scene-entrance--3d[data-layout="wrap"] .scene-entrance__light {
+/* The tall envelopes (Velvet, the gates): the names are printed on the card,
+   so only the cue to tap stays, at the foot of the screen on a soft scrim. */
+.scene-entrance--3d:is([data-layout="wrap"], [data-layout="gate"]) .scene-entrance__head,
+.scene-entrance--3d:is([data-layout="wrap"], [data-layout="gate"]) .scene-entrance__prompt,
+.scene-entrance--3d:is([data-layout="wrap"], [data-layout="gate"]) .scene-entrance__light {
   display: none;
 }
-.scene-entrance--3d[data-layout="wrap"] .scene-entrance__cta {
+.scene-entrance--3d:is([data-layout="wrap"], [data-layout="gate"]) .scene-entrance__cta {
   top: auto;
   bottom: max(18px, env(safe-area-inset-bottom));
   gap: 8px;
 }
-.scene-entrance--3d[data-layout="wrap"] .tap-hint {
+.scene-entrance--3d:is([data-layout="wrap"], [data-layout="gate"]) .tap-hint {
   padding: 8px 16px 8px 10px;
   border-radius: 999px;
   background: rgba(255, 252, 247, 0.82);
@@ -2696,7 +2702,7 @@
   box-shadow: 0 6px 18px rgba(40, 10, 15, 0.18);
   backdrop-filter: blur(6px);
 }
-.scene-entrance--3d[data-layout="wrap"] .scene-entrance__music {
+.scene-entrance--3d:is([data-layout="wrap"], [data-layout="gate"]) .scene-entrance__music {
   padding: 4px 12px 4px 4px;
   border-radius: 999px;
   background: rgba(255, 252, 247, 0.72);

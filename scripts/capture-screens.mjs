@@ -1,6 +1,6 @@
 /**
  * Captures real phone screens of the demo invitations for the landing page and
- * the design galleries (public/assets/marketing/screens/v3/*.webp), at the
+ * the design galleries (public/assets/marketing/screens/v4/*.webp), at the
  * size of an iPhone Pro Max (440 × 956 points, 3× pixels).
  *
  *   npm run build && npx next start -p 3100     # in another terminal
@@ -22,7 +22,7 @@ import { chromium } from "@playwright/test";
 import sharp from "sharp";
 
 const BASE = process.env.BASE ?? "http://localhost:3100";
-const OUT = "public/assets/marketing/screens/v3";
+const OUT = "public/assets/marketing/screens/v4";
 const VIEWPORT = { width: 440, height: 956 };
 
 /** which demo shows each design */

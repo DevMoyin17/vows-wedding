@@ -22,8 +22,11 @@ export type EnvelopeStyle = {
    *  - envelope: a landscape envelope on satin (the classic opening)
    *  - wrap: a tall portrait envelope, a side flap and a vellum wrap held by
    *    the seal, tilted on the satin (Velvet Vows)
+   *  - gate: a tall portrait envelope that opens like a gate, two doors
+   *    parting left and right when the seal breaks; a band across them, its
+   *    colour the vellum's (or the liner's)
    */
-  layout: "envelope" | "wrap";
+  layout: "envelope" | "wrap" | "gate";
   /** the flap's outline */
   flap: "point" | "scallop" | "round";
   /** the pocket's opening (the lower flaps' edge) */
@@ -87,7 +90,7 @@ export const THEMES: Record<string, EnvelopeTheme> = {
       inks: ["#a9542b", "#3d2a20", "#7d6a5c", "#3d2a20"],
     },
     props: { pearls: null, petals: "#f3e6d6" },
-    style: PLAIN,
+    style: { ...PLAIN, layout: "gate" },
   },
   "heirloom-lace": {
     name: "Heirloom Lace",
@@ -121,7 +124,7 @@ export const THEMES: Record<string, EnvelopeTheme> = {
       inks: ["#7a5e1f", "#1c1c1c", "#5e5e5e", "#1c1c1c"],
     },
     props: { pearls: null, petals: null },
-    style: { ...PLAIN, vellum: "#eadfc8" },
+    style: { ...PLAIN, layout: "gate", vellum: "#eadfc8" },
   },
   "garden-romance": {
     name: "Garden Romance",

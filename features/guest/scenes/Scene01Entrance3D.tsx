@@ -83,8 +83,8 @@ function EnvelopePoster({
   const baked = POSTER_SEALS[`${theme.key}-${layout}`];
   const SEAL = baked
     ? { cx: baked.x * IMG.w, cy: baked.y * IMG.h, r: baked.r * IMG.w }
-    : theme.style.layout === "wrap"
-      ? portraitPiece(G).seal
+    : theme.style.layout !== "envelope"
+      ? portraitPiece(G, theme.style.layout).seal
       : G.SEAL;
   const pct = (v: number, total: number) => `${(v / total) * 100}%`;
   const monogram = theme.style.emblem === "monogram" && !theme.style.ribbon;
@@ -92,6 +92,7 @@ function EnvelopePoster({
     <div
       className="e3d-poster"
       aria-hidden="true"
+      data-tall={theme.style.layout !== "envelope" || undefined}
       style={
         {
           "--poster-ar": IMG.w / IMG.h,
@@ -101,7 +102,7 @@ function EnvelopePoster({
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- full-bleed, decoded before hydration */}
       <img
-        src={`/assets/three/posters/v2/${theme.key}-${layout}.webp`}
+        src={`/assets/three/posters/v3/${theme.key}-${layout}.webp`}
         alt=""
         fetchPriority="high"
         decoding="async"
@@ -166,6 +167,8 @@ export function Scene01Entrance3D({
   const { first, second, initials } = view.couple;
   const dateShort = view.dates.short;
   const [bake] = useState(isBake);
+  // the tall envelopes fill the screen: no Figma idle shift for them
+  const idleShift = theme.style.layout === "envelope" ? IDLE_SHIFT[bp] : 0;
   const words = useMemo<EnvelopeWords>(
     () => ({
       initials: bake ? "" : initials,
@@ -259,6 +262,11 @@ export function Scene01Entrance3D({
         if (P.kind === "wrap") {
           flap.rotation.y = -Math.PI * 0.97;
           if (vellum) vellum.visible = false;
+          return;
+        }
+        if (P.kind === "gate") {
+          flap.rotation.y = -GATE_OPEN;
+          if (P.flap2) P.flap2.rotation.y = GATE_OPEN;
           return;
         }
         if (ribbon) ribbon.visible = false;
@@ -438,7 +446,7 @@ export function Scene01Entrance3D({
               layout={layoutKey}
               theme={theme}
               initials={initials}
-              shift={IDLE_SHIFT[bp]}
+              shift={idleShift}
             />
           )}
           {webgl && fontsReady && (
@@ -448,7 +456,7 @@ export function Scene01Entrance3D({
               layoutKey={layoutKey}
               theme={theme}
               words={words}
-              idleShift={IDLE_SHIFT[bp]}
+              idleShift={idleShift}
               partsRef={partsRef}
               onReady={onReady}
               onSealTap={onSealTap}
@@ -456,8 +464,8 @@ export function Scene01Entrance3D({
                 !settled ||
                 phase === "playing" ||
                 phase === "hold" ||
-                // the Velvet envelope sways while it waits
-                (theme.style.layout === "wrap" && !bake)
+                // the tall envelopes sway while they wait
+                (theme.style.layout !== "envelope" && !bake)
               }
               still={bake}
             />
@@ -510,13 +518,19 @@ type PortraitHooks = {
   setLeaving: () => void;
 };
 
+/** how far a gate's doors swing open (radians) */
+const GATE_OPEN = Math.PI * 0.92;
+
 /**
- * The Velvet wrap's opening: the seal is pressed and cracks; the flap swings
- * up and over to the left, carrying it; the vellum lifts away; the card
- * rises out of the envelope towards you.
+ * The tall envelopes' openings. The seal is pressed and cracks, then
+ *  - wrap (Velvet): the flap swings up and over to the left, carrying it;
+ *    the vellum lifts away;
+ *  - gate (Modern Royalty, Terracotta): the doors swing open to the left
+ *    and the right, the broken seal on the left one;
+ * and the card rises out of the envelope towards you.
  */
 function portraitTimeline(P: EnvelopeParts, h: PortraitHooks): gsap.core.Timeline {
-  const { rig, flap, seal, flakes, card, gloss, vellum, piece } = P;
+  const { rig, flap, flap2, seal, flakes, card, gloss, vellum, piece } = P;
   const tl = gsap.timeline({ onComplete: h.finish });
   const R = piece.seal.r;
   tl.to(rig, { oy: 0, duration: 1, ease: "sine.inOut" }, 0);
@@ -538,9 +552,17 @@ function portraitTimeline(P: EnvelopeParts, h: PortraitHooks): gsap.core.Timelin
       )
       .to(seal.chip.rotation, { y: 0.35, z: -0.12, duration: 0.5, ease: "power2.out" }, 0.7)
       .fromTo(flakes, { t: 0 }, { t: 1, duration: 1.3, ease: "power1.out" }, 0.68)
-      .to(rig, { s: 1, duration: 1.0, ease: "sine.inOut" }, 1.2)
+      .to(rig, { s: 1, duration: 1.0, ease: "sine.inOut" }, 1.2);
+    if (P.kind === "gate") {
+      // the doors part: the left (with the seal) a beat before the right
+      tl.to(flap.rotation, { y: -GATE_OPEN, duration: 1.8, ease: "power2.inOut" }, 1.25);
+      if (flap2) {
+        tl.to(flap2.rotation, { y: GATE_OPEN, duration: 1.8, ease: "power2.inOut" }, 1.4);
+      }
+    } else {
       // the flap swings up and over to the left, the broken seal with it
-      .to(flap.rotation, { y: -Math.PI * 0.97, duration: 1.7, ease: "power2.inOut" }, 1.3);
+      tl.to(flap.rotation, { y: -Math.PI * 0.97, duration: 1.7, ease: "power2.inOut" }, 1.3);
+    }
     if (vellum) {
       tl.to(vellum.material, { opacity: 0, duration: 0.9, ease: "power1.in" }, 1.9)
         .to(vellum.position, { x: "+=0.35", z: "+=0.3", duration: 1.0, ease: "power1.in" }, 1.9)

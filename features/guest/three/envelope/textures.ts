@@ -631,10 +631,49 @@ export function cardTexture(
     g.fillText(text, cx + track / 2, y);
     if ("letterSpacing" in g) spacing.letterSpacing = "0px";
   };
+  const spacedWidth = (text: string, track: number) => {
+    if ("letterSpacing" in g) spacing.letterSpacing = `${track}px`;
+    // (where letter-spacing isn't supported it isn't drawn either)
+    const w = g.measureText(text).width;
+    if ("letterSpacing" in g) spacing.letterSpacing = "0px";
+    return w;
+  };
+  /**
+   * The text on one line if it fits the column with room to spare (it never
+   * runs to the gold rule), else on two lines split where they are most even.
+   */
+  const fitLines = (text: string, track: number): string[] => {
+    const room = width * 0.92;
+    if (spacedWidth(text, track) <= room) return [text];
+    const ws = text.split(" ");
+    let best: string[] = [text];
+    let bestW = Infinity;
+    for (let i = 1; i < ws.length; i++) {
+      const pair = [ws.slice(0, i).join(" "), ws.slice(i).join(" ")];
+      const w = Math.max(...pair.map((p) => spacedWidth(p, track)));
+      if (w < bestW) {
+        bestW = w;
+        best = pair;
+      }
+    }
+    return best;
+  };
 
   g.fillStyle = over;
   g.font = `500 ${4.49 * u}px ${fonts.body}`;
-  spaced(words.over.toUpperCase(), 0.81 * u);
+  {
+    const track = 0.81 * u;
+    const lines = fitLines(words.over.toUpperCase(), track);
+    // a two-line overline still has to fit: shrink it if the longer line doesn't
+    const widest = Math.max(...lines.map((l) => spacedWidth(l, track)));
+    if (widest > width * 0.92) {
+      g.font = `500 ${(4.49 * u * width * 0.92) / widest}px ${fonts.body}`;
+    }
+    lines.forEach((l, i) => {
+      spaced(l, track);
+      if (i < lines.length - 1) y += 6.2 * u;
+    });
+  }
   y += 6.53 * u + 5.7 * u;
 
   g.fillStyle = names;

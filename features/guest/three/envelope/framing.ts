@@ -67,6 +67,9 @@ export const pocketTop = (d: EnvelopeDims, x: number) =>
 
 type Cam = { x: number; y: number; D: number };
 
+/** how much of the frame's height a tall piece needs to show whole */
+export const TALL_FIT = 0.95;
+
 /**
  * Camera framing for a canvas of w×h css px. The canvas is the Figma stage
  * (full screen on phones and tablets, the 16:9 stage on desktop), and the
@@ -77,9 +80,15 @@ export function framing(
   G: OpeningGeometry,
   d: EnvelopeDims,
   idleShiftPct = 0,
+  /** a full-screen tall piece (Velvet, the gates): never cut, even on a screen wider than the frame */
+  tall = false,
 ) {
   const c = Math.max(w / G.IMG.w, h / G.IMG.h); // css px per render px
-  const upp = d.k / c; // world units per css px at z = 0
+  // the tall pieces need the frame's whole height: where the screen shows
+  // less of it (tablets), the camera draws back until it fits (the poster
+  // does the same: .e3d-poster[data-tall])
+  const fit = tall ? Math.min(1, h / c / (G.IMG.h * TALL_FIT)) : 1;
+  const upp = d.k / c / fit; // world units per css px at z = 0
   const D = (h * upp) / (2 * TAN);
   const [x, y] = d.toW(G.IMG.w / 2, G.IMG.h / 2); // the canvas centre
   const idleY = (idleShiftPct / 100) * h * upp;
@@ -113,6 +122,7 @@ export function framing(
 
   return {
     c,
+    fit,
     upp,
     D,
     x,
@@ -129,20 +139,28 @@ export function framing(
 export type Framing = ReturnType<typeof framing>;
 
 /**
- * The tall Velvet envelope, in the Figma frame's render px: most of the
- * screen's height, satin around it, 9:16. The seal is where the side flap
- * and the vellum meet, towards the left edge. Shared by the 3D scene and the
+ * The tall full-screen envelopes (Velvet's wrap, the gates of Modern Royalty
+ * and Terracotta), in the Figma frame's render px: nearly the screen's whole
+ * height, a little satin around it. Shared by the 3D scene and the
  * pre-rendered poster, so they line up (the scene tilts it in perspective
  * about its centre).
  */
-export function portraitPiece(G: OpeningGeometry) {
+export function portraitPiece(G: OpeningGeometry, kind: "wrap" | "gate" = "wrap") {
   const { w, h } = G.IMG;
   const portrait = h > w;
-  const H = portrait ? h * 0.63 : h * 0.68;
-  const W = H * (9 / 16);
+  // it fills the screen: nearly its full height, and on phones as wide as the
+  // narrowest of them still shows whole (a 9:19.5 screen sees ~82% of the
+  // render's width), so it is a little slimmer than 9:16 there
+  const H = h * 0.86;
+  const W = portrait ? Math.min(H * (9 / 16), w * 0.74) : H * (9 / 16);
   const l = w / 2 - W / 2;
-  const t = h * (portrait ? 0.44 : 0.46) - H / 2;
-  const seal = { cx: l + W * 0.24, cy: t + H / 2, r: W * 0.11 };
+  const t = h * 0.47 - H / 2;
+  // the wrap's seal is where its side flap meets the vellum; the gate's
+  // straddles the seam between its doors
+  const seal =
+    kind === "gate"
+      ? { cx: l + W / 2, cy: t + H / 2, r: W * 0.125 }
+      : { cx: l + W * 0.24, cy: t + H / 2, r: W * 0.11 };
   return { l, t, r: l + W, b: t + H, w: W, h: H, seal };
 }
 

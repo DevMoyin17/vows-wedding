@@ -92,7 +92,19 @@ function supportsWebGL2(): boolean {
  */
 function Experience({ initialScene }: { initialScene: SceneNumber }) {
   const { view, base, sections, preview } = useInvitation();
-  const [boot, setBoot] = useState<Boot | null>(null);
+  // The opening link (/i/<slug>) is drawn on the server, so a guest sees the
+  // names and the envelope before any JavaScript runs. Everything else waits
+  // for the browser.
+  const [boot, setBoot] = useState<Boot | null>(() =>
+    initialScene === 1 && view.features.opening
+      ? { initial: 1, pendingTarget: 0, webgl: view.features.cinematicEntrance }
+      : null,
+  );
+
+  // start fetching the 3D envelope while the page hydrates
+  if (typeof window !== "undefined" && view.features.cinematicEntrance) {
+    void import("./three/envelope/EnvelopeCanvas");
+  }
 
   useEffect(() => {
     sound.configure(view.features.music ? (view.content.music?.src ?? null) : null);
@@ -117,12 +129,20 @@ function Experience({ initialScene }: { initialScene: SceneNumber }) {
     }
 
     // the 3D envelope is a Luxe feature; other tiers get the plain opening
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time browser-only boot decision
-    setBoot({
+    const next: Boot = {
       initial,
       pendingTarget,
       webgl: view.features.cinematicEntrance && supportsWebGL2(),
-    });
+    };
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time browser-only boot decision
+    setBoot((prev) =>
+      prev &&
+      prev.initial === next.initial &&
+      prev.pendingTarget === next.pendingTarget &&
+      prev.webgl === next.webgl
+        ? prev
+        : next,
+    );
   }, [
     base,
     initialScene,
@@ -133,7 +153,7 @@ function Experience({ initialScene }: { initialScene: SceneNumber }) {
   ]);
 
   if (!boot) return <main className="opening-page" />;
-  return <Invitation boot={boot} />;
+  return <Invitation key={`${boot.initial}-${boot.pendingTarget}-${boot.webgl}`} boot={boot} />;
 }
 
 function Invitation({ boot }: { boot: Boot }) {

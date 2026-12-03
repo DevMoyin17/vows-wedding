@@ -15,12 +15,11 @@ import gsap from "gsap";
 import { useInvitation } from "../context";
 import { sound } from "../lib/sound";
 import { fontFamily } from "../lib/fonts";
-import { useEntranceLayout, type EntranceLayout } from "../lib/useEntranceLayout";
+import { useEntranceLayout, useHydrated, type EntranceLayout } from "../lib/useEntranceLayout";
 import { MusicChip } from "../components/MusicChip";
 import { TapHint } from "../components/TapHint";
 import { PORTRAIT, WIDE, type OpeningGeometry } from "../lib/openingGeometry";
-import { WaxSeal } from "../components/WaxSeal";
-import { resolveTheme } from "../three/envelope/themes";
+import { resolveTheme, type ResolvedTheme } from "../three/envelope/themes";
 import { Z } from "../three/envelope/framing";
 import type {
   EnvelopeCanvasProps,
@@ -51,42 +50,68 @@ const IDLE_SHIFT: Record<EntranceLayout, number> = {
 
 type Phase = "idle" | "playing" | "hold" | "leaving" | "open";
 
+/** ?e3d-bake: draws the idle scene alone, seal blank, for scripts/bake-envelopes.mjs */
+const isBake = () =>
+  typeof window !== "undefined" && new URLSearchParams(window.location.search).has("e3d-bake");
+
 /**
- * The envelope drawn at once, in the template's own colours with the couple's
- * seal, where the 3D envelope will sit. The 3D scene takes a moment to load
- * and build; this keeps the opening from ever looking empty, and fades out the
- * instant the real envelope is ready (it does all the opening).
+ * The first frame of this design's 3D envelope, pre-rendered from the real
+ * scene (scripts/bake-envelopes.mjs) with a blank seal; the couple's initials
+ * are pressed into it here. It is in the server's HTML, so the envelope is
+ * there the moment the page appears, and it is mapped onto the screen exactly
+ * as the 3D render is (object-cover of the Figma frame), so when the live
+ * scene is ready it takes over on an identical frame.
  */
-function EnvelopePoster({ G, paper, sheen }: { G: OpeningGeometry; paper: string; sheen: string }) {
-  const { IMG, ENV, SEAL, FLAP } = G;
-  const w = ENV.r - ENV.l;
-  const h = ENV.b - ENV.t;
+function EnvelopePoster({
+  G,
+  layout,
+  theme,
+  initials,
+  shift,
+}: {
+  G: OpeningGeometry;
+  layout: "portrait" | "wide";
+  theme: ResolvedTheme;
+  initials: string;
+  shift: number;
+}) {
+  const { IMG, SEAL } = G;
   const pct = (v: number, total: number) => `${(v / total) * 100}%`;
-  const flap = FLAP.map(([x, y]) => `${pct(x - ENV.l, w)} ${pct(y - ENV.t, h)}`).join(", ");
-  const sealW = (2 * SEAL.r) / w;
+  const monogram = theme.style.emblem === "monogram" && !theme.style.ribbon;
   return (
     <div
       className="e3d-poster"
       aria-hidden="true"
       style={
         {
-          left: pct(ENV.l, IMG.w),
-          top: pct(ENV.t, IMG.h),
-          width: pct(w, IMG.w),
-          height: pct(h, IMG.h),
-          "--poster-paper": paper,
-          "--poster-sheen": sheen,
-          "--poster-seal": `${sealW * 100}cqw`,
+          "--poster-ar": IMG.w / IMG.h,
+          "--poster-shift": `${shift}%`,
         } as CSSProperties
       }
     >
-      <span className="e3d-poster__flap" style={{ clipPath: `polygon(${flap})` }} />
-      <span
-        className="e3d-poster__seal"
-        style={{ left: pct(SEAL.cx - ENV.l, w), top: pct(SEAL.cy - ENV.t, h) }}
-      >
-        <WaxSeal size={64} />
-      </span>
+      {/* eslint-disable-next-line @next/next/no-img-element -- full-bleed, decoded before hydration */}
+      <img
+        src={`/assets/three/posters/${theme.key}-${layout}.webp`}
+        alt=""
+        fetchPriority="high"
+        decoding="async"
+      />
+      {monogram && initials && (
+        <span
+          className="e3d-poster__initials"
+          style={
+            {
+              left: pct(SEAL.cx, IMG.w),
+              top: pct(SEAL.cy, IMG.h),
+              width: pct(2 * SEAL.r, IMG.w),
+              "--wax": theme.seal.color,
+            } as CSSProperties
+          }
+        >
+          <span>{initials[0]}</span>
+          <span>{initials[1] ?? ""}</span>
+        </span>
+      )}
     </div>
   );
 }
@@ -123,21 +148,23 @@ export function Scene01Entrance3D({
   const partsRef = useRef<EnvelopeParts | null>(null);
   const reduced = useReducedMotion();
   const bp = useEntranceLayout();
+  const hydrated = useHydrated();
   const G = bp === "desktop" ? WIDE : PORTRAIT;
   const layoutKey = bp === "desktop" ? "wide" : "portrait";
   const envelopeTheme = view.template.envelopeTheme;
   const theme = useMemo(() => resolveTheme(envelopeTheme), [envelopeTheme]);
   const { first, second, initials } = view.couple;
   const dateShort = view.dates.short;
+  const [bake] = useState(isBake);
   const words = useMemo<EnvelopeWords>(
     () => ({
-      initials,
+      initials: bake ? "" : initials,
       over: "Together with their families",
       names: [first, `& ${second}`],
       request: "request the pleasure of your company",
       date: dateShort,
     }),
-    [initials, first, second, dateShort],
+    [bake, initials, first, second, dateShort],
   );
 
   // fetch the 3D code straight away, alongside the fonts (it used to start
@@ -360,6 +387,8 @@ export function Scene01Entrance3D({
       aria-label="Invitation entrance"
       data-phase={phase}
       data-bp={bp}
+      data-ssr={hydrated ? undefined : ""}
+      data-bake={bake || undefined}
       data-ready={ready || undefined}
       onClick={skipHold}
       style={{ "--e3d-satin": theme.satin[1] } as CSSProperties}
@@ -375,11 +404,13 @@ export function Scene01Entrance3D({
             if (ready && phase === "idle") open();
           }}
         >
-          {webgl && (
+          {webgl && !bake && (
             <EnvelopePoster
               G={G}
-              paper={theme.paper.color}
-              sheen={theme.paper.sheen ?? theme.paper.color}
+              layout={layoutKey}
+              theme={theme}
+              initials={initials}
+              shift={IDLE_SHIFT[bp]}
             />
           )}
           {webgl && fontsReady && (

@@ -1126,6 +1126,16 @@
   flex: 1 1 auto;
   justify-content: center;
 }
+/* phones: the button full width, the demo link centred under it */
+@media (max-width: 999px) {
+  .lp-tier__actions {
+    flex-direction: column;
+    align-items: center;
+  }
+  .lp-tier__cta {
+    align-self: stretch;
+  }
+}
 @media (min-width: 1000px) {
   .lp-tiers {
     grid-template-columns: repeat(3, minmax(0, 1fr));

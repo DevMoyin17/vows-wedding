@@ -144,6 +144,8 @@ function forgetTextures(tx: Textures): void {
 export default memo(EnvelopeCanvas);
 
 function EnvelopeCanvas({ playing, ...props }: EnvelopeCanvasProps) {
+  // the flowers load alongside the satin, not once the rest is built
+  if (props.theme.style.florals) useLoader.preload(THREE.ImageLoader, props.theme.style.florals);
   return (
     <Canvas
       className="e3d-canvas"
@@ -220,8 +222,9 @@ function World({
     camera.position.set(r.fx + (f.x - r.fx) / r.s, r.fy + (f.y + r.oy - r.fy) / r.s, f.D / r.s);
   });
 
-  // soft studio reflections for the gold, the pearls and the foil
-  useEffect(() => {
+  // soft studio reflections for the gold, the pearls and the foil. Set
+  // before the first frame: adding it later recompiles every material.
+  useLayoutEffect(() => {
     const pm = new THREE.PMREMGenerator(gl);
     const env = pm.fromScene(new RoomEnvironment(), 0.04).texture;
     // eslint-disable-next-line react-hooks/immutability -- the R3F scene is a mutable three.js object
@@ -305,13 +308,19 @@ function World({
   });
 
   // Compile every shader up front (in parallel where the browser supports it),
-  // then draw, then tell the page. Without this the first visible frame
-  // compiled them all at once and froze the page.
+  // then draw, then tell the page. Nothing is drawn until then: a frame drawn
+  // earlier compiles every shader at once on the main thread and freezes the
+  // page for seconds on a phone.
+  const compiled = useRef(false);
+  useFrame(({ gl, scene, camera }) => {
+    if (compiled.current) gl.render(scene, camera);
+  }, 1);
   useEffect(() => {
     let cancelled = false;
     let a = 0;
     const frames = () => {
       if (cancelled) return;
+      compiled.current = true;
       invalidate();
       a = requestAnimationFrame(() => {
         invalidate();

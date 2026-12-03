@@ -120,54 +120,68 @@ function TemplateStep({
       {templates.map((t, i) => {
         const on = selected === t.slug;
         return (
-          <button
+          <div
             key={t.slug}
-            type="button"
-            role="radio"
-            aria-checked={on}
-            onClick={() => onSelect(t.slug)}
-            className={`group overflow-hidden rounded-3xl border bg-paper text-left transition ${
+            className={`overflow-hidden rounded-3xl border bg-paper transition ${
               on
                 ? "border-wine shadow-[0_24px_60px_rgba(163,38,62,0.18)] ring-2 ring-wine"
                 : "border-ink/10 hover:border-ink/25 hover:shadow-[0_18px_40px_rgba(47,14,29,0.08)]"
             }`}
           >
-            <div className="relative flex h-72 items-end justify-center gap-3 overflow-hidden bg-gradient-to-b from-blush/40 to-cream px-6 pt-8">
-              {galleryScreens(t, pkg).map((src, j) => (
-                <div
-                  key={src}
-                  className={`@container w-[44%] shrink-0 translate-y-10 transition duration-500 group-hover:translate-y-6 ${
-                    j === 0 ? "-rotate-3" : "rotate-3"
-                  }`}
-                >
-                  <div className="relative rounded-[14.5cqw] bg-[#0a0a0b] p-[2.5cqw] shadow-[0_0_0_0.9cqw_#5b5a5f,0_18px_36px_rgba(47,14,29,0.25)]">
-                    <span
-                      aria-hidden="true"
-                      className="absolute top-[4.6cqw] left-1/2 z-10 h-[8cqw] w-[29cqw] -translate-x-1/2 rounded-full bg-black"
-                    />
-                    <Image
-                      src={src}
-                      alt={`${t.name}: ${galleryAlt(pkg)[j]}`}
-                      width={SCREEN_SIZE.width}
-                      height={SCREEN_SIZE.height}
-                      sizes="(min-width: 1024px) 140px, 40vw"
-                      className="aspect-[440/956] rounded-[12cqw] object-cover object-top"
-                      preload={i === 0}
-                    />
+            <button
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => onSelect(t.slug)}
+              className="group block w-full text-left"
+            >
+              <div className="relative flex h-72 items-end justify-center gap-3 overflow-hidden bg-gradient-to-b from-blush/40 to-cream px-6 pt-8">
+                {galleryScreens(t, pkg).map((src, j) => (
+                  <div
+                    key={src}
+                    className={`@container w-[44%] shrink-0 translate-y-10 transition duration-500 group-hover:translate-y-6 ${
+                      j === 0 ? "-rotate-3" : "rotate-3"
+                    }`}
+                  >
+                    <div className="relative rounded-[14.5cqw] bg-[#0a0a0b] p-[2.5cqw] shadow-[0_0_0_0.9cqw_#5b5a5f,0_18px_36px_rgba(47,14,29,0.25)]">
+                      <span
+                        aria-hidden="true"
+                        className="absolute top-[4.6cqw] left-1/2 z-10 h-[8cqw] w-[29cqw] -translate-x-1/2 rounded-full bg-black"
+                      />
+                      <Image
+                        src={src}
+                        alt={`${t.name}: ${galleryAlt(pkg)[j]}`}
+                        width={SCREEN_SIZE.width}
+                        height={SCREEN_SIZE.height}
+                        sizes="(min-width: 1024px) 140px, 40vw"
+                        className="aspect-[440/956] rounded-[12cqw] object-cover object-top"
+                        preload={i === 0}
+                      />
+                    </div>
                   </div>
-                </div>
-              ))}
-              {on && (
-                <span className="absolute top-4 right-4 grid size-8 place-items-center rounded-full bg-wine text-sm text-paper">
-                  ✓
-                </span>
-              )}
+                ))}
+                {on && (
+                  <span className="absolute top-4 right-4 grid size-8 place-items-center rounded-full bg-wine text-sm text-paper">
+                    ✓
+                  </span>
+                )}
+              </div>
+              <div className="px-5 pt-5">
+                <p className="font-display text-2xl text-ink">{t.name}</p>
+                <p className="mt-1 text-sm text-muted">{LOOKS[t.slug]}</p>
+              </div>
+            </button>
+            <div className="px-5 pt-3 pb-5">
+              <a
+                href={`/designs/${t.slug}/${pkg}`}
+                target="_blank"
+                rel="noopener"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-wine underline-offset-4 hover:underline"
+              >
+                Preview {t.name} <span aria-hidden="true">↗</span>
+              </a>
             </div>
-            <div className="p-5">
-              <p className="font-display text-2xl text-ink">{t.name}</p>
-              <p className="mt-1 text-sm text-muted">{LOOKS[t.slug]}</p>
-            </div>
-          </button>
+          </div>
         );
       })}
     </div>

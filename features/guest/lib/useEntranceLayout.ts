@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 /**
  * Which Figma entrance layout fits this screen, by its shape rather than its
@@ -22,15 +22,24 @@ function current(): EntranceLayout {
   return "mobile";
 }
 
+function subscribe(onChange: () => void) {
+  const lists = Object.values(QUERIES).map((q) => window.matchMedia(q));
+  lists.forEach((l) => l.addEventListener("change", onChange));
+  return () => lists.forEach((l) => l.removeEventListener("change", onChange));
+}
+
+/** The server renders the phone layout (most guests); the browser corrects it as it hydrates. */
 export function useEntranceLayout(): EntranceLayout {
-  const [layout, setLayout] = useState<EntranceLayout>(current);
+  return useSyncExternalStore(subscribe, current, () => "mobile");
+}
 
-  useEffect(() => {
-    const lists = Object.values(QUERIES).map((q) => window.matchMedia(q));
-    const onChange = () => setLayout(current());
-    lists.forEach((l) => l.addEventListener("change", onChange));
-    return () => lists.forEach((l) => l.removeEventListener("change", onChange));
-  }, []);
+const noop = () => () => {};
 
-  return layout;
+/** False while the page is still the server's HTML (before hydration). */
+export function useHydrated(): boolean {
+  return useSyncExternalStore(
+    noop,
+    () => true,
+    () => false,
+  );
 }

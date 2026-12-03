@@ -1,0 +1,72 @@
+/**
+ * Pre-renders the first frame of every design's 3D envelope
+ * (public/assets/three/posters/<theme>-<portrait|wide>.webp). The opening
+ * shows this picture from the very first paint, then the live 3D scene takes
+ * over on the same frame (Scene01Entrance3D's EnvelopePoster).
+ *
+ *   npm run build && npx next start -p 3100     # in another terminal
+ *   node scripts/bake-envelopes.mjs              # BASE=http://localhost:3100
+ *
+ * Re-run whenever an envelope's look changes (themes.ts, EnvelopeCanvas).
+ * The seal is baked blank: the page presses the couple's initials into it.
+ */
+import { mkdir } from "node:fs/promises";
+import { chromium } from "@playwright/test";
+import sharp from "sharp";
+
+const BASE = process.env.BASE ?? "http://localhost:3100";
+const DEMO = process.env.DEMO ?? "/i/demo-luxe";
+const OUT = "public/assets/three/posters";
+const THEMES = [
+  "modern-royalty",
+  "garden-romance",
+  "heirloom-lace",
+  "watercolour-coast",
+  "terracotta-suede",
+  "velvet-vows",
+  "midnight-editorial",
+];
+/** the Figma frames the scene is framed on (openingGeometry PORTRAIT / WIDE) */
+const LAYOUTS = [
+  ["portrait", { width: 432, height: 768 }, { w: 864, h: 1536 }],
+  ["wide", { width: 768, height: 432 }, { w: 1536, h: 864 }],
+];
+
+await mkdir(OUT, { recursive: true });
+const browser = await chromium.launch({
+  args: ["--use-angle=d3d11", "--ignore-gpu-blocklist", "--enable-gpu"],
+});
+
+const only = process.env.ONLY;
+for (const theme of THEMES.filter((t) => !only || new RegExp(only).test(t))) {
+  for (const [layout, viewport, img] of LAYOUTS) {
+    const context = await browser.newContext({
+      viewport,
+      deviceScaleFactor: 2,
+      isMobile: layout === "portrait",
+      hasTouch: layout === "portrait",
+    });
+    const page = await context.newPage();
+    await page.goto(`${BASE}${DEMO}?theme=${theme}&e3d-bake`, { waitUntil: "networkidle" });
+    await page.waitForSelector("[data-ready]", { timeout: 60_000 });
+    await page.waitForTimeout(2500); // the 1.5 s settle, then a still frame
+    const stage = page.locator(".e3d-stage");
+    const box = await stage.boundingBox();
+    if (!box || Math.abs(box.width / box.height - img.w / img.h) > 0.01) {
+      throw new Error(
+        `${theme} ${layout}: the stage is not the Figma frame's shape (${JSON.stringify(box)})`,
+      );
+    }
+    // a clip of the page, not an element shot: element shots of the WebGL canvas
+    // came back with the scene drawn into one quarter
+    const png = await page.screenshot({ type: "png", clip: box });
+    await sharp(png)
+      .resize(img.w, img.h)
+      .webp({ quality: 78, effort: 6 })
+      .toFile(`${OUT}/${theme}-${layout}.webp`);
+    console.log(`✓ ${theme}-${layout}`);
+    await context.close();
+  }
+}
+
+await browser.close();

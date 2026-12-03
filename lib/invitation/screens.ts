@@ -3,7 +3,7 @@
  * captured at iPhone Pro Max size (440 × 956). The folder is versioned so a
  * recapture never shows a cached old screen: bump both together.
  */
-export const SCREENS = "/assets/marketing/screens/v4";
+export const SCREENS = "/assets/marketing/screens/v5";
 
 /** the screens' size in CSS pixels, for next/image */
 export const SCREEN_SIZE = { width: 440, height: 956 } as const;

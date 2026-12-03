@@ -20,7 +20,10 @@ import { MusicChip } from "../components/MusicChip";
 import { TapHint } from "../components/TapHint";
 import { PORTRAIT, WIDE, type OpeningGeometry } from "../lib/openingGeometry";
 import { resolveTheme, type ResolvedTheme } from "../three/envelope/themes";
-import { Z } from "../three/envelope/framing";
+import { portraitPiece, Z } from "../three/envelope/framing";
+import POSTER_SEALS_JSON from "../three/envelope/poster-seals.json";
+
+const POSTER_SEALS: Record<string, { x: number; y: number; r: number }> = POSTER_SEALS_JSON;
 import type {
   EnvelopeCanvasProps,
   EnvelopeParts,
@@ -75,7 +78,14 @@ function EnvelopePoster({
   initials: string;
   shift: number;
 }) {
-  const { IMG, SEAL } = G;
+  const { IMG } = G;
+  // where the bake found the seal (tilted designs), else the Figma seal
+  const baked = POSTER_SEALS[`${theme.key}-${layout}`];
+  const SEAL = baked
+    ? { cx: baked.x * IMG.w, cy: baked.y * IMG.h, r: baked.r * IMG.w }
+    : theme.style.layout === "wrap"
+      ? portraitPiece(G).seal
+      : G.SEAL;
   const pct = (v: number, total: number) => `${(v / total) * 100}%`;
   const monogram = theme.style.emblem === "monogram" && !theme.style.ribbon;
   return (
@@ -91,7 +101,7 @@ function EnvelopePoster({
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- full-bleed, decoded before hydration */}
       <img
-        src={`/assets/three/posters/${theme.key}-${layout}.webp`}
+        src={`/assets/three/posters/v2/${theme.key}-${layout}.webp`}
         alt=""
         fetchPriority="high"
         decoding="async"
@@ -226,6 +236,15 @@ export function Scene01Entrance3D({
       onOpened();
     };
 
+    // the hold is marked on the element, not in React state: a re-render
+    // here would cost a frame just as the card settles
+    const hold = () => {
+      holdRef.current = true;
+      const el = sectionRef.current;
+      if (!el) return;
+      el.dataset.phase = "hold";
+      el.querySelector(".scene-entrance__skip")?.setAttribute("aria-hidden", "false");
+    };
     const crack = () => {
       seal.whole.scale.setScalar(0.0001);
       seal.main.scale.setScalar(1);
@@ -237,6 +256,11 @@ export function Scene01Entrance3D({
       const tl = gsap.timeline({ onComplete: finish });
       tl.call(() => {
         crack();
+        if (P.kind === "wrap") {
+          flap.rotation.y = -Math.PI * 0.97;
+          if (vellum) vellum.visible = false;
+          return;
+        }
         if (ribbon) ribbon.visible = false;
         if (vellum) vellum.visible = false;
         flap.rotation.x = -Math.PI;
@@ -247,6 +271,19 @@ export function Scene01Entrance3D({
         .to({}, { duration: 1.8 })
         .to(root ?? [], { autoAlpha: 0, duration: 0.3 });
       tlRef.current = tl;
+      return;
+    }
+
+    if (P.kind !== "envelope") {
+      tlRef.current = portraitTimeline(P, {
+        finish,
+        crack,
+        root,
+        bp,
+        onHold: hold,
+        setLeaving: () => setPhase("leaving"),
+      });
+      if (process.env.NODE_ENV !== "production") window.__openingTimeline = tlRef.current;
       return;
     }
 
@@ -350,17 +387,7 @@ export function Scene01Entrance3D({
       .fromTo(gloss.uP, { value: -0.6 }, { value: 1.9, duration: 1.4, ease: "power1.inOut" }, 5.5)
       // the hold is marked on the element, not in React state: a re-render
       // here would cost a frame just as the card settles
-      .call(
-        () => {
-          holdRef.current = true;
-          const el = sectionRef.current;
-          if (!el) return;
-          el.dataset.phase = "hold";
-          el.querySelector(".scene-entrance__skip")?.setAttribute("aria-hidden", "false");
-        },
-        undefined,
-        5.5,
-      )
+      .call(hold, undefined, 5.5)
       // the card has settled on the envelope at 5.4 s: two seconds to read it
       .add("out", 7.4)
       .call(() => setPhase("leaving"), undefined, "out")
@@ -389,6 +416,7 @@ export function Scene01Entrance3D({
       data-bp={bp}
       data-ssr={hydrated ? undefined : ""}
       data-bake={bake || undefined}
+      data-layout={theme.style.layout}
       data-ready={ready || undefined}
       onClick={skipHold}
       style={{ "--e3d-satin": theme.satin[1] } as CSSProperties}
@@ -424,7 +452,14 @@ export function Scene01Entrance3D({
               partsRef={partsRef}
               onReady={onReady}
               onSealTap={onSealTap}
-              playing={!settled || phase === "playing" || phase === "hold"}
+              playing={
+                !settled ||
+                phase === "playing" ||
+                phase === "hold" ||
+                // the Velvet envelope sways while it waits
+                (theme.style.layout === "wrap" && !bake)
+              }
+              still={bake}
             />
           )}
         </div>
@@ -464,4 +499,69 @@ export function Scene01Entrance3D({
       </div>
     </section>
   );
+}
+
+type PortraitHooks = {
+  finish: () => void;
+  crack: () => void;
+  root: HTMLDivElement | null;
+  bp: EntranceLayout;
+  onHold: () => void;
+  setLeaving: () => void;
+};
+
+/**
+ * The Velvet wrap's opening: the seal is pressed and cracks; the flap swings
+ * up and over to the left, carrying it; the vellum lifts away; the card
+ * rises out of the envelope towards you.
+ */
+function portraitTimeline(P: EnvelopeParts, h: PortraitHooks): gsap.core.Timeline {
+  const { rig, flap, seal, flakes, card, gloss, vellum, piece } = P;
+  const tl = gsap.timeline({ onComplete: h.finish });
+  const R = piece.seal.r;
+  tl.to(rig, { oy: 0, duration: 1, ease: "sine.inOut" }, 0);
+  {
+    tl.set(rig, { fx: piece.seal.x, fy: piece.seal.y }, 0)
+      .to(rig, { s: h.bp === "desktop" ? 1.06 : 1.1, duration: 1.1, ease: "sine.inOut" }, 0.05)
+      .to(
+        seal.group.scale,
+        { x: 0.975, y: 0.975, z: 0.78, duration: 0.28, ease: "power2.out" },
+        0.1,
+      )
+      .call(h.crack, undefined, 0.66)
+      .call(() => navigator.vibrate?.(10), undefined, 0.68)
+      .to(seal.group.scale, { x: 1, y: 1, z: 1, duration: 0.3, ease: "back.out(2)" }, 0.68)
+      .to(
+        seal.chip.position,
+        { x: 0.05 * R, y: 0.03 * R, z: 0.03, duration: 0.5, ease: "power2.out" },
+        0.7,
+      )
+      .to(seal.chip.rotation, { y: 0.35, z: -0.12, duration: 0.5, ease: "power2.out" }, 0.7)
+      .fromTo(flakes, { t: 0 }, { t: 1, duration: 1.3, ease: "power1.out" }, 0.68)
+      .to(rig, { s: 1, duration: 1.0, ease: "sine.inOut" }, 1.2)
+      // the flap swings up and over to the left, the broken seal with it
+      .to(flap.rotation, { y: -Math.PI * 0.97, duration: 1.7, ease: "power2.inOut" }, 1.3);
+    if (vellum) {
+      tl.to(vellum.material, { opacity: 0, duration: 0.9, ease: "power1.in" }, 1.9)
+        .to(vellum.position, { x: "+=0.35", z: "+=0.3", duration: 1.0, ease: "power1.in" }, 1.9)
+        .set(vellum, { visible: false }, 2.9);
+    }
+  }
+  const t = 2.7;
+
+  // the card rises out of the envelope; the camera eases in on it
+  tl.set(rig, { fx: piece.card.x, fy: piece.card.y }, t)
+    .to(rig, { s: 1.12, duration: 1.5, ease: "sine.inOut" }, t)
+    .to(card.position, { z: "+=0.5", duration: 1.5, ease: "power2.inOut" }, t)
+    .to(
+      card.rotation,
+      { keyframes: { x: [0, 0.1, 0.2], y: [0, -0.06, -0.11] }, duration: 1.5, ease: "sine.inOut" },
+      t,
+    )
+    .fromTo(gloss.uP, { value: -0.6 }, { value: 1.9, duration: 1.4, ease: "power1.inOut" }, t + 1.2)
+    .call(h.onHold, undefined, t + 1.3)
+    .add("out", t + 3.2)
+    .call(h.setLeaving, undefined, "out")
+    .to(h.root ?? [], { autoAlpha: 0, duration: 0.6, ease: "power1.in" }, "out");
+  return tl;
 }

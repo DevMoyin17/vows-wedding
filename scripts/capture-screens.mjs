@@ -1,18 +1,18 @@
 /**
  * Captures real phone screens of the demo invitations for the landing page and
- * the design galleries (public/assets/marketing/screens/v2/*.webp), at the
+ * the design galleries (public/assets/marketing/screens/v3/*.webp), at the
  * size of an iPhone Pro Max (440 × 956 points, 3× pixels).
  *
  *   npm run build && npx next start -p 3100     # in another terminal
  *   PHASE=base      node scripts/capture-screens.mjs   # demos on their own packages
- *   PHASE=luxe      node scripts/capture-screens.mjs   # every demo set to Luxe
- *   PHASE=signature node scripts/capture-screens.mjs   # every demo set to Signature
+ *   PHASE=luxe      node scripts/capture-screens.mjs   # each design as Luxe opens it
+ *   PHASE=signature node scripts/capture-screens.mjs   # each design as Signature opens it
  *
  * Each design is shown the way its package opens it: Luxe with the design's
  * own 3D envelope, Signature with the animated card, Essential with no
  * opening at all (straight onto the invitation). The luxe and signature
- * phases need the demo invitations switched to that package first (staging
- * only), then put back.
+ * phases use the design previews (/designs/<template>/<package>), so no demo
+ * has to change package.
  *
  * The folder is versioned: when the screens change, bump it (and SCREENS in
  * lib/invitation/screens.ts) so no browser or image cache keeps old ones.
@@ -22,7 +22,7 @@ import { chromium } from "@playwright/test";
 import sharp from "sharp";
 
 const BASE = process.env.BASE ?? "http://localhost:3100";
-const OUT = "public/assets/marketing/screens/v2";
+const OUT = "public/assets/marketing/screens/v3";
 const VIEWPORT = { width: 440, height: 956 };
 
 /** which demo shows each design */
@@ -59,10 +59,10 @@ const PHASES = {
       [`template-${t}-date`, `/i/${demo}/save-the-date`, "page"],
     ]),
   ],
-  luxe: DEMOS.map(([t, demo]) => [`template-${t}-luxe`, `/i/${demo}`, "envelope"]),
-  signature: DEMOS.filter(([t]) => !LUXE_ONLY.has(t)).map(([t, demo]) => [
+  luxe: DEMOS.map(([t]) => [`template-${t}-luxe`, `/designs/${t}/luxe`, "envelope"]),
+  signature: DEMOS.filter(([t]) => !LUXE_ONLY.has(t)).map(([t]) => [
     `template-${t}-signature`,
-    `/i/${demo}`,
+    `/designs/${t}/signature`,
     "gatefold",
   ]),
 };
@@ -92,6 +92,8 @@ for (const [name, path, wait] of shots.filter(([n]) => !only || new RegExp(only)
   }
   const page = await context.newPage();
   await page.goto(BASE + path, { waitUntil: "networkidle" });
+  // the design previews say so in a ribbon: not on the marketing screens
+  await page.addStyleTag({ content: ".preview-ribbon{display:none!important}" });
 
   if (wait === "envelope") {
     await page.waitForSelector("[data-ready]", { timeout: 60_000 });

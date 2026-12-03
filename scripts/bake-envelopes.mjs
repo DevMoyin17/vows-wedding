@@ -10,13 +10,13 @@
  * Re-run whenever an envelope's look changes (themes.ts, EnvelopeCanvas).
  * The seal is baked blank: the page presses the couple's initials into it.
  */
-import { mkdir } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import { chromium } from "@playwright/test";
 import sharp from "sharp";
 
 const BASE = process.env.BASE ?? "http://localhost:3100";
 const DEMO = process.env.DEMO ?? "/i/demo-luxe";
-const OUT = "public/assets/three/posters";
+const OUT = "public/assets/three/posters/v2"; // versioned: bump it with the page when they change
 const THEMES = [
   "modern-royalty",
   "garden-romance",
@@ -38,6 +38,8 @@ const browser = await chromium.launch({
 });
 
 const only = process.env.ONLY;
+/** where each seal is drawn, as shares of the frame: the poster presses the initials there */
+const seals = {};
 for (const theme of THEMES.filter((t) => !only || new RegExp(only).test(t))) {
   for (const [layout, viewport, img] of LAYOUTS) {
     const context = await browser.newContext({
@@ -64,9 +66,21 @@ for (const theme of THEMES.filter((t) => !only || new RegExp(only).test(t))) {
       .resize(img.w, img.h)
       .webp({ quality: 78, effort: 6 })
       .toFile(`${OUT}/${theme}-${layout}.webp`);
+    const seal = await page.evaluate(() => window.__e3dSeal);
+    if (seal) seals[`${theme}-${layout}`] = seal;
     console.log(`✓ ${theme}-${layout}`);
     await context.close();
   }
 }
 
 await browser.close();
+if (!only) {
+  const round = (n) => Math.round(n * 10000) / 10000;
+  const out = Object.fromEntries(
+    Object.entries(seals).map(([k, v]) => [k, { x: round(v.x), y: round(v.y), r: round(v.r) }]),
+  );
+  await writeFile(
+    "features/guest/three/envelope/poster-seals.json",
+    JSON.stringify(out, null, 2) + String.fromCharCode(10),
+  );
+}

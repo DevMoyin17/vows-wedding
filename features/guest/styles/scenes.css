@@ -2675,3 +2675,30 @@
     visibility: hidden;
   }
 }
+
+/* Velvet's tall envelope: the names are printed on its card, so only the
+   cue to tap stays, at the foot of the screen on a soft scrim. */
+.scene-entrance--3d[data-layout="wrap"] .scene-entrance__head,
+.scene-entrance--3d[data-layout="wrap"] .scene-entrance__prompt,
+.scene-entrance--3d[data-layout="wrap"] .scene-entrance__light {
+  display: none;
+}
+.scene-entrance--3d[data-layout="wrap"] .scene-entrance__cta {
+  top: auto;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  gap: 8px;
+}
+.scene-entrance--3d[data-layout="wrap"] .tap-hint {
+  padding: 8px 16px 8px 10px;
+  border-radius: 999px;
+  background: rgba(255, 252, 247, 0.82);
+  color: #4a1520;
+  box-shadow: 0 6px 18px rgba(40, 10, 15, 0.18);
+  backdrop-filter: blur(6px);
+}
+.scene-entrance--3d[data-layout="wrap"] .scene-entrance__music {
+  padding: 4px 12px 4px 4px;
+  border-radius: 999px;
+  background: rgba(255, 252, 247, 0.72);
+  color: #3b3026;
+}

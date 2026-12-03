@@ -1,0 +1,72 @@
+{
+  "modern-royalty-portrait": {
+    "x": 0.5,
+    "y": 0.5435,
+    "r": 0.1062
+  },
+  "modern-royalty-wide": {
+    "x": 0.5,
+    "y": 0.5407,
+    "r": 0.0305
+  },
+  "garden-romance-portrait": {
+    "x": 0.5,
+    "y": 0.5435,
+    "r": 0.1062
+  },
+  "garden-romance-wide": {
+    "x": 0.5,
+    "y": 0.5407,
+    "r": 0.0305
+  },
+  "heirloom-lace-portrait": {
+    "x": 0.5,
+    "y": 0.5435,
+    "r": 0.1062
+  },
+  "heirloom-lace-wide": {
+    "x": 0.5,
+    "y": 0.5407,
+    "r": 0.0305
+  },
+  "watercolour-coast-portrait": {
+    "x": 0.5,
+    "y": 0.5435,
+    "r": 0.1062
+  },
+  "watercolour-coast-wide": {
+    "x": 0.5,
+    "y": 0.5407,
+    "r": 0.0305
+  },
+  "terracotta-suede-portrait": {
+    "x": 0.5,
+    "y": 0.5435,
+    "r": 0.1062
+  },
+  "terracotta-suede-wide": {
+    "x": 0.5,
+    "y": 0.5407,
+    "r": 0.0305
+  },
+  "velvet-vows-portrait": {
+    "x": 0.2879,
+    "y": 0.4204,
+    "r": 0.0918
+  },
+  "velvet-vows-wide": {
+    "x": 0.4573,
+    "y": 0.4623,
+    "r": 0.0186
+  },
+  "midnight-editorial-portrait": {
+    "x": 0.5,
+    "y": 0.5435,
+    "r": 0.1062
+  },
+  "midnight-editorial-wide": {
+    "x": 0.5,
+    "y": 0.5407,
+    "r": 0.0305
+  }
+}

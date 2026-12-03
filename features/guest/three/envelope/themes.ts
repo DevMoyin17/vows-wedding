@@ -17,16 +17,31 @@ export type MetalMaterial = { color: string; metalness: number; roughness: numbe
 
 /** What makes each design's envelope its own, beyond colour. */
 export type EnvelopeStyle = {
+  /**
+   * What the guest opens:
+   *  - envelope: a landscape envelope on satin (the classic opening)
+   *  - wrap: a tall portrait envelope, a side flap and a vellum wrap held by
+   *    the seal, tilted on the satin (Velvet Vows)
+   */
+  layout: "envelope" | "wrap";
   /** the flap's outline */
   flap: "point" | "scallop" | "round";
+  /** the pocket's opening (the lower flaps' edge) */
+  pocket: "point" | "scallop";
   /** what is pressed into the wax */
   emblem: "monogram" | "floral";
   /** a satin ribbon and bow close the envelope instead of a wax seal (its colour) */
   ribbon: string | null;
   /** a sheer vellum sheet wrapped across the envelope (its colour) */
   vellum: string | null;
-  /** flower sprays laid over the envelope's lower corners (white-backed artwork) */
+  /** flower sprays laid over the envelope (white-backed artwork) */
   florals: string | null;
+  /** where the sprays sit: both lower corners, or top right and bottom left */
+  floralsAt: "bottom" | "diagonal";
+  /** the couple's names in script on the flap ("From Simeon & Janet") */
+  flapScript: boolean;
+  /** a sprig of baby's breath tucked under the bow (its flowers' colour) */
+  sprig: string | null;
 };
 
 export type EnvelopeTheme = {
@@ -42,11 +57,16 @@ export type EnvelopeTheme = {
 };
 
 const PLAIN: EnvelopeStyle = {
+  layout: "envelope",
   flap: "point",
+  pocket: "point",
   emblem: "monogram",
   ribbon: null,
   vellum: null,
   florals: null,
+  floralsAt: "bottom",
+  flapScript: false,
+  sprig: null,
 };
 
 export type ResolvedTheme = EnvelopeTheme & { key: string };
@@ -74,7 +94,7 @@ export const THEMES: Record<string, EnvelopeTheme> = {
     satin: ["#b9817f", "#d9aeb0", "#f1d1d3"],
     paper: { color: "#e9c1bb", roughness: 0.92, sheen: "#f7dcd6" },
     liner: { color: "#f3d9d8", metalness: 0, roughness: 0.92 },
-    lace: { color: "#f6f3ee" },
+    lace: null,
     seal: GOLD,
     card: {
       paper: "#fdfcf9",
@@ -84,8 +104,8 @@ export const THEMES: Record<string, EnvelopeTheme> = {
     props: { pearls: "#f7f2ec", petals: "#f3c4ca" },
     style: {
       ...PLAIN,
-      ribbon: "#e4a7a1",
-      florals: "/assets/templates/lace-floral.webp",
+      ribbon: "#e2a49f",
+      sprig: "#fbf6f2",
     },
   },
   "modern-royalty": {
@@ -119,8 +139,11 @@ export const THEMES: Record<string, EnvelopeTheme> = {
     style: {
       ...PLAIN,
       flap: "scallop",
+      pocket: "scallop",
       emblem: "floral",
       florals: "/assets/templates/garden-floral.webp",
+      floralsAt: "diagonal",
+      flapScript: true,
     },
   },
   "velvet-vows": {
@@ -136,11 +159,7 @@ export const THEMES: Record<string, EnvelopeTheme> = {
       inks: ["#7a5e1f", "#2a0d12", "#5a4a46", "#2a0d12"],
     },
     props: { pearls: null, petals: null },
-    style: {
-      ...PLAIN,
-      vellum: "#f6eee8",
-      florals: "/assets/templates/velvet-floral.webp",
-    },
+    style: { ...PLAIN, layout: "wrap", vellum: "#f7f1ea" },
   },
   "midnight-editorial": {
     name: "Midnight Editorial",

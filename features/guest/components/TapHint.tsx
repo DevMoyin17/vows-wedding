@@ -8,10 +8,13 @@ export function TapHint({
   onOpen,
   disabled = false,
   className = "",
+  label = "Tap the seal to open",
 }: {
   onOpen: () => void;
   disabled?: boolean;
   className?: string;
+  /** what to tap (designs without a seal say "Tap to open") */
+  label?: string;
 }) {
   return (
     <button
@@ -22,7 +25,7 @@ export function TapHint({
       aria-label="Open your invitation"
     >
       <span className="tap-hint__ring" aria-hidden="true" />
-      <span>Tap the seal to open</span>
+      <span>{label}</span>
     </button>
   );
 }

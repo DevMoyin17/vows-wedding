@@ -582,7 +582,7 @@ export function floralTexture(img: HTMLImageElement): THREE.Texture {
 
 export type CardWords = { over: string; names: string[]; request: string; date: string };
 /** Full CSS font-family lists (see fontFamily()). */
-export type CardFonts = { display: string; body: string };
+export type CardFonts = { display: string; body: string; script?: string };
 
 /**
  * The invitation card's printed face, laid out like the Figma "Card reveal"
@@ -712,5 +712,284 @@ export function petalTexture(color: string) {
   shape();
   g.stroke();
   g.restore();
+  return tex(c, { color: true });
+}
+
+/* ----------------------------------------------------------- botanicals --- */
+
+/**
+ * Dried gypsophila (baby's breath): a stem branching into fine stalks, each
+ * ending in a cloud of tiny five-petal flowers. Drawn on a transparent
+ * canvas from (x, y) towards `angle` (radians, 0 = right, −π/2 = up).
+ */
+export function drawGypsophila(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  len: number,
+  angle: number,
+  {
+    stem,
+    flower,
+    seed = 1,
+    bloom = 1,
+    shade = null,
+  }: {
+    stem: string;
+    flower: string;
+    seed?: number;
+    /** the florets' size (1 = natural) */
+    bloom?: number;
+    /** a soft shadow under the florets, so white flowers read on pale paper */
+    shade?: string | null;
+  },
+) {
+  const r = rng(seed);
+  const lw = Math.max(0.8, len / 300);
+  const branch = (x0: number, y0: number, a: number, l: number, depth: number) => {
+    const bend = (r() - 0.5) * 0.5;
+    const x1 = x0 + Math.cos(a) * l;
+    const y1 = y0 + Math.sin(a) * l;
+    g.strokeStyle = stem;
+    g.lineWidth = lw * (depth === 0 ? 1.6 : 1);
+    g.beginPath();
+    g.moveTo(x0, y0);
+    g.quadraticCurveTo(
+      x0 + Math.cos(a + bend) * l * 0.55,
+      y0 + Math.sin(a + bend) * l * 0.55,
+      x1,
+      y1,
+    );
+    g.stroke();
+    if (depth >= 2) {
+      const n = 7 + Math.floor(r() * 6);
+      for (let i = 0; i < n; i++) {
+        const fx = x1 + (r() - 0.5) * l * 0.7;
+        const fy = y1 + (r() - 0.5) * l * 0.7;
+        const fr = lw * (2.6 + r() * 2.2) * bloom;
+        g.save();
+        if (shade) {
+          g.shadowColor = shade;
+          g.shadowBlur = fr * 0.9;
+          g.shadowOffsetY = fr * 0.25;
+        }
+        g.fillStyle = flower;
+        for (let p = 0; p < 5; p++) {
+          const pa = (p / 5) * Math.PI * 2 + r();
+          g.beginPath();
+          g.arc(
+            fx + Math.cos(pa) * fr * 0.7,
+            fy + Math.sin(pa) * fr * 0.7,
+            fr * 0.62,
+            0,
+            Math.PI * 2,
+          );
+          g.fill();
+        }
+        g.restore();
+        g.fillStyle = "rgba(120,90,60,0.35)";
+        g.beginPath();
+        g.arc(fx, fy, fr * 0.3, 0, Math.PI * 2);
+        g.fill();
+      }
+      return;
+    }
+    const kids = depth === 0 ? 5 : 3;
+    for (let i = 0; i < kids; i++) {
+      const t = 0.35 + (i / kids) * 0.65;
+      const bx = x0 + (x1 - x0) * t;
+      const by = y0 + (y1 - y0) * t;
+      const side = i % 2 ? 1 : -1;
+      branch(bx, by, a + side * (0.35 + r() * 0.45), l * (0.42 + r() * 0.2), depth + 1);
+    }
+    branch(x1, y1, a + (r() - 0.5) * 0.4, l * 0.35, depth + 2);
+  };
+  g.save();
+  g.lineCap = "round";
+  branch(x, y, angle, len * 0.55, 0);
+  g.restore();
+}
+
+/** a sprig of baby's breath on a transparent canvas, tucked under a bow */
+export function sprigTexture(flower: string) {
+  const W = 512;
+  const H = 768;
+  const c = canvas(W, H);
+  const g = ctx2d(c);
+  g.shadowColor = "rgba(60,30,20,0.25)";
+  g.shadowBlur = 6;
+  g.shadowOffsetY = 3;
+  drawGypsophila(g, W * 0.42, H * 0.98, H * 1.1, -Math.PI / 2 + 0.12, {
+    stem: "#8b9a6a",
+    flower,
+    seed: 4,
+  });
+  drawGypsophila(g, W * 0.5, H * 0.98, H * 0.9, -Math.PI / 2 - 0.35, {
+    stem: "#8b9a6a",
+    flower: "#f3d6d9",
+    seed: 9,
+  });
+  return { map: tex(c, { color: true }), aspect: W / H };
+}
+
+/** words in script on a transparent canvas (the names printed on a flap) */
+export function scriptTexture(lines: string[], color: string) {
+  const W = 1024;
+  const H = 512;
+  const c = canvas(W, H);
+  const g = ctx2d(c);
+  g.fillStyle = color;
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  const family = fontFamily("script");
+  const size = lines.length > 1 ? 150 : 170;
+  g.font = `400 ${size}px ${family}`;
+  const widest = Math.max(...lines.map((l) => g.measureText(l).width));
+  const k = Math.min(1, (W * 0.92) / widest);
+  g.font = `400 ${size * k}px ${family}`;
+  lines.forEach((l, i) => {
+    g.fillText(l, W / 2, H / 2 + (i - (lines.length - 1) / 2) * size * k * 0.95);
+  });
+  return { map: tex(c, { color: true }), aspect: W / H };
+}
+
+/** paper with a fine grain, for the portrait cards */
+function paperFill(g: CanvasRenderingContext2D, W: number, H: number, color: string, seed = 5) {
+  g.fillStyle = color;
+  g.fillRect(0, 0, W, H);
+  const r = rng(seed);
+  for (let i = 0; i < 5200; i++) {
+    g.fillStyle = r() < 0.5 ? "rgba(0,0,0,0.02)" : "rgba(255,255,255,0.45)";
+    g.fillRect(r() * W, r() * H, 1 + r() * 2, 1 + r() * 2);
+  }
+}
+
+/** letter-spaced capitals, centred on x */
+function spacedText(
+  g: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  track: number,
+) {
+  const sp = g as CanvasRenderingContext2D & { letterSpacing?: string };
+  const has = "letterSpacing" in g;
+  if (has) sp.letterSpacing = `${track}px`;
+  g.fillText(text, x + (has ? track / 2 : 0), y);
+  if (has) sp.letterSpacing = "0px";
+}
+
+/** the names on a card, the first and the second (without its "& ") */
+const twoNames = (words: CardWords): [string, string] => [
+  words.names[0] ?? "",
+  (words.names[1] ?? "").replace(/^&\s*/, ""),
+];
+
+/**
+ * The tall card inside the Velvet wrap: the date in huge faint numerals
+ * behind the wording, dried sprigs at its corners, a gold rule.
+ */
+export function wrapCardTexture(words: CardWords, fonts: CardFonts) {
+  const W = 1200;
+  const H = 2000;
+  const c = canvas(W, H);
+  const g = ctx2d(c);
+  paperFill(g, W, H, "#f6ece2");
+  const u = W / 100;
+  const cx = W * 0.58;
+  const nums = words.date.split(/[^0-9]+/).filter(Boolean);
+  const big = nums.length === 3 ? [nums[0]!, nums[1]!, nums[2]!.slice(-2)] : nums;
+  g.fillStyle = "rgba(122,74,64,0.1)";
+  g.textAlign = "right";
+  g.textBaseline = "top";
+  g.font = `300 ${34 * u}px ${fonts.display}`;
+  big.forEach((n, i) => g.fillText(n, W * 0.95, H * 0.05 + i * 27 * u));
+
+  const sprig = { stem: "#9a7a5f", flower: "#fffdf8", shade: "rgba(110,70,50,0.45)", bloom: 1.2 };
+  drawGypsophila(g, W * 0.99, H * 0.01, W * 0.8, Math.PI * 0.78, { ...sprig, seed: 3 });
+  drawGypsophila(g, W * 0.97, H * 0.995, W * 0.75, -Math.PI * 0.74, { ...sprig, seed: 6 });
+  drawGypsophila(g, W * 0.02, H * 0.86, W * 0.55, -Math.PI * 0.3, { ...sprig, seed: 8 });
+
+  const ink = "#4a1520";
+  const soft = "#6e4b45";
+  const [first, second] = twoNames(words);
+  g.textAlign = "center";
+  g.textBaseline = "alphabetic";
+  g.fillStyle = soft;
+  g.font = `500 ${3.1 * u}px ${fonts.body}`;
+  spacedText(g, "TOGETHER", cx, H * 0.37, 0.7 * u);
+  spacedText(g, "WITH THEIR FAMILIES", cx, H * 0.392, 0.7 * u);
+  const fit = (text: string, size: number) => {
+    g.font = `500 ${size}px ${fonts.display}`;
+    return Math.min(size, (size * W * 0.6) / Math.max(1, g.measureText(text).width));
+  };
+  g.fillStyle = ink;
+  g.font = `500 ${fit(first.toUpperCase(), 12 * u)}px ${fonts.display}`;
+  g.fillText(first.toUpperCase(), cx, H * 0.47);
+  g.font = `italic 400 ${7.5 * u}px ${fonts.display}`;
+  g.fillText("and", cx, H * 0.515);
+  g.font = `500 ${fit(second.toUpperCase(), 12 * u)}px ${fonts.display}`;
+  g.fillText(second.toUpperCase(), cx, H * 0.585);
+  g.fillStyle = soft;
+  g.font = `500 ${3.1 * u}px ${fonts.body}`;
+  spacedText(g, "INVITE YOU TO", cx, H * 0.65, 0.7 * u);
+  spacedText(g, "THEIR WEDDING", cx, H * 0.672, 0.7 * u);
+  g.fillStyle = ink;
+  g.font = `500 ${4 * u}px ${fonts.body}`;
+  spacedText(g, words.date.toUpperCase(), cx, H * 0.75, 0.8 * u);
+  g.strokeStyle = "rgba(184,144,63,0.55)";
+  g.lineWidth = 2;
+  g.beginPath();
+  g.moveTo(W * 0.94, H * 0.5);
+  g.lineTo(W * 0.94, H * 0.86);
+  g.stroke();
+  return { map: tex(c, { color: true, aniso: 16 }), aspect: W / H };
+}
+
+/** the sheer vellum band of the Velvet wrap: printed sprigs on a milky sheet */
+export function vellumTexture(color: string) {
+  const W = 560;
+  const H = 2048;
+  const c = canvas(W, H);
+  const g = ctx2d(c);
+  g.fillStyle = color;
+  g.globalAlpha = 0.6;
+  g.fillRect(0, 0, W, H);
+  g.globalAlpha = 1;
+  for (let i = 0; i < 7; i++) {
+    drawGypsophila(
+      g,
+      W * (0.15 + (i % 3) * 0.3),
+      H * (0.08 + i * 0.13),
+      W * 0.55,
+      -Math.PI * (0.25 + (i % 2) * 0.5),
+      {
+        stem: "rgba(140,105,80,0.8)",
+        flower: "#fffdf8",
+        shade: "rgba(110,70,50,0.35)",
+        seed: 30 + i,
+        bloom: 0.8,
+      },
+    );
+  }
+  return tex(c, { color: true });
+}
+
+/** pale gold dried sprigs printed on the Velvet flap (transparent canvas) */
+export function flapSprigsTexture() {
+  const W = 520;
+  const H = 2048;
+  const c = canvas(W, H);
+  const g = ctx2d(c);
+  const stem = "rgba(214,186,140,0.85)";
+  const flower = "rgba(244,226,196,0.95)";
+  for (let i = 0; i < 6; i++) {
+    drawGypsophila(g, W * 0.04, H * (0.1 + i * 0.16), W * 1.1, -Math.PI * (0.18 + (i % 3) * 0.1), {
+      stem,
+      flower,
+      seed: 41 + i,
+      bloom: 0.45,
+    });
+  }
   return tex(c, { color: true });
 }

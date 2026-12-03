@@ -44,6 +44,8 @@ export function envelopeDims(G: OpeningGeometry) {
   return {
     k,
     toW,
+    /** the seal's centre across (0: the envelope's middle) */
+    sealX: 0,
     W,
     H,
     sealR,
@@ -125,3 +127,23 @@ export function framing(
 }
 
 export type Framing = ReturnType<typeof framing>;
+
+/**
+ * The tall Velvet envelope, in the Figma frame's render px: most of the
+ * screen's height, satin around it, 9:16. The seal is where the side flap
+ * and the vellum meet, towards the left edge. Shared by the 3D scene and the
+ * pre-rendered poster, so they line up (the scene tilts it in perspective
+ * about its centre).
+ */
+export function portraitPiece(G: OpeningGeometry) {
+  const { w, h } = G.IMG;
+  const portrait = h > w;
+  const H = portrait ? h * 0.63 : h * 0.68;
+  const W = H * (9 / 16);
+  const l = w / 2 - W / 2;
+  const t = h * (portrait ? 0.44 : 0.46) - H / 2;
+  const seal = { cx: l + W * 0.24, cy: t + H / 2, r: W * 0.11 };
+  return { l, t, r: l + W, b: t + H, w: W, h: H, seal };
+}
+
+export type PortraitPiece = ReturnType<typeof portraitPiece>;

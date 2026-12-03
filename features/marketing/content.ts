@@ -1,3 +1,5 @@
+import { screen } from "@/lib/invitation/screens";
+
 export const navLinks = [
   { label: "The experience", href: "/#experience" },
   { label: "Designs", href: "/#designs" },
@@ -24,28 +26,28 @@ export const journey = [
     number: "01",
     title: "The opening",
     copy: "On Signature, your guests tap the link and break a wax seal pressed with your initials. On Luxe, a 3D velvet envelope opens.",
-    screen: "/assets/marketing/screens/luxe-opening.webp",
+    screen: screen("luxe-opening"),
     alt: "The Luxe opening: a wine velvet envelope with a gold wax seal",
   },
   {
     number: "02",
     title: "The invitation",
     copy: "Your names, your families and your portrait, on one card that feels like your wedding.",
-    screen: "/assets/marketing/screens/signature-card.webp",
+    screen: screen("signature-card"),
     alt: "The Signature invitation card with the couple's portrait",
   },
   {
     number: "03",
     title: "The day",
     copy: "A live countdown, your story, and every ceremony on a timeline with directions and calendar.",
-    screen: "/assets/marketing/screens/signature-countdown.webp",
+    screen: screen("signature-countdown"),
     alt: "A live countdown over the couple's photograph",
   },
   {
     number: "04",
     title: "The reply",
     copy: "Guests RSVP in seconds from their phone. You always know who is coming and how many seats.",
-    screen: "/assets/marketing/screens/signature-rsvp.webp",
+    screen: screen("signature-rsvp"),
     alt: "The RSVP card",
   },
 ];

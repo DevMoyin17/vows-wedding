@@ -1,52 +1,75 @@
 /**
- * Captures real phone screens of the three demo invitations for the landing
- * page (public/assets/marketing/screens/*.webp).
+ * Captures real phone screens of the demo invitations for the landing page and
+ * the design galleries (public/assets/marketing/screens/v2/*.webp), at the
+ * size of an iPhone Pro Max (440 × 956 points, 3× pixels).
  *
  *   npm run build && npx next start -p 3100     # in another terminal
- *   node scripts/capture-screens.mjs             # BASE=http://localhost:3100 by default
+ *   PHASE=base      node scripts/capture-screens.mjs   # demos on their own packages
+ *   PHASE=luxe      node scripts/capture-screens.mjs   # every demo set to Luxe
+ *   PHASE=signature node scripts/capture-screens.mjs   # every demo set to Signature
  *
- * Re-run whenever a template's design changes so the landing page shows the
- * product as it really is.
+ * Each design is shown the way its package opens it: Luxe with the design's
+ * own 3D envelope, Signature with the animated card, Essential with no
+ * opening at all (straight onto the invitation). The luxe and signature
+ * phases need the demo invitations switched to that package first (staging
+ * only), then put back.
+ *
+ * The folder is versioned: when the screens change, bump it (and SCREENS in
+ * lib/invitation/screens.ts) so no browser or image cache keeps old ones.
  */
 import { mkdir } from "node:fs/promises";
 import { chromium } from "@playwright/test";
 import sharp from "sharp";
 
 const BASE = process.env.BASE ?? "http://localhost:3100";
-const OUT = "public/assets/marketing/screens";
-const VIEWPORT = { width: 390, height: 844 };
+const OUT = "public/assets/marketing/screens/v2";
+const VIEWPORT = { width: 440, height: 956 };
 
-/** [file name, path, what to wait for] */
-const SHOTS = [
-  ["luxe-opening", "/i/demo-luxe", "envelope"],
-  ["signature-opening", "/i/demo-signature", "gatefold"],
-  // Essential has no opening: guests land straight on the invitation
-  ["essential-opening", "/i/demo-essential", "page"],
-  ["luxe-card", "/i/demo-luxe/the-couple", "page"],
-  ["signature-card", "/i/demo-signature/the-couple", "page"],
-  ["essential-card", "/i/demo-essential/the-couple", "page"],
-  ["signature-countdown", "/i/demo-signature/save-the-date", "page"],
-  ["luxe-story", "/i/demo-luxe/our-story", "page"],
-  ["signature-details", "/i/demo-signature/wedding-details", "page"],
-  ["luxe-rsvp", "/i/demo-luxe/rsvp", "page"],
-  ["signature-rsvp", "/i/demo-signature/rsvp", "page"],
-  ["luxe-closing", "/i/demo-luxe/with-love", "page"],
-  // one opening and one card per template, for the design gallery (/new).
-  // The openings show each design's own 3D envelope, so capture them with the
-  // demos set to Luxe (scripts/demos-luxe.sql), then put the packages back.
-  ...[
-    ["royalty", "demo-essential", "envelope"],
-    ["garden", "demo-garden", "envelope"],
-    ["lace", "demo-lace", "envelope"],
-    ["coast", "demo-coast", "envelope"],
-    ["terracotta", "demo-signature", "envelope"],
-    ["velvet", "demo-luxe", "envelope"],
-    ["midnight", "demo-midnight", "envelope"],
-  ].flatMap(([t, demo, opening]) => [
-    [`template-${t}-opening`, `/i/${demo}`, opening],
-    [`template-${t}-card`, `/i/${demo}/the-couple`, "page"],
-  ]),
+/** which demo shows each design */
+const DEMOS = [
+  ["royalty", "demo-essential"],
+  ["garden", "demo-garden"],
+  ["lace", "demo-lace"],
+  ["coast", "demo-coast"],
+  ["terracotta", "demo-signature"],
+  ["velvet", "demo-luxe"],
+  ["midnight", "demo-midnight"],
 ];
+/** designs a package can't use are never shown with that package's opening */
+const LUXE_ONLY = new Set(["velvet", "midnight"]);
+
+/** [file name, path, what to wait for] per phase */
+const PHASES = {
+  base: [
+    ["luxe-opening", "/i/demo-luxe", "envelope"],
+    ["signature-opening", "/i/demo-signature", "gatefold"],
+    // Essential has no opening: guests land straight on the invitation
+    ["essential-opening", "/i/demo-essential", "page"],
+    ["luxe-card", "/i/demo-luxe/the-couple", "page"],
+    ["signature-card", "/i/demo-signature/the-couple", "page"],
+    ["essential-card", "/i/demo-essential/the-couple", "page"],
+    ["signature-countdown", "/i/demo-signature/save-the-date", "page"],
+    ["luxe-story", "/i/demo-luxe/our-story", "page"],
+    ["signature-details", "/i/demo-signature/wedding-details", "page"],
+    ["luxe-rsvp", "/i/demo-luxe/rsvp", "page"],
+    ["signature-rsvp", "/i/demo-signature/rsvp", "page"],
+    ["luxe-closing", "/i/demo-luxe/with-love", "page"],
+    ...DEMOS.flatMap(([t, demo]) => [
+      [`template-${t}-card`, `/i/${demo}/the-couple`, "page"],
+      [`template-${t}-date`, `/i/${demo}/save-the-date`, "page"],
+    ]),
+  ],
+  luxe: DEMOS.map(([t, demo]) => [`template-${t}-luxe`, `/i/${demo}`, "envelope"]),
+  signature: DEMOS.filter(([t]) => !LUXE_ONLY.has(t)).map(([t, demo]) => [
+    `template-${t}-signature`,
+    `/i/${demo}`,
+    "gatefold",
+  ]),
+};
+
+const phase = process.env.PHASE ?? "base";
+const shots = PHASES[phase];
+if (!shots) throw new Error(`PHASE must be one of ${Object.keys(PHASES).join(", ")}`);
 
 await mkdir(OUT, { recursive: true });
 // the real GPU: the 3D envelope needs WebGL2 that software rendering is too slow for
@@ -55,10 +78,10 @@ const browser = await chromium.launch({
 });
 
 const only = process.env.ONLY;
-for (const [name, path, wait] of SHOTS.filter(([n]) => !only || new RegExp(only).test(n))) {
+for (const [name, path, wait] of shots.filter(([n]) => !only || new RegExp(only).test(n))) {
   const context = await browser.newContext({
     viewport: VIEWPORT,
-    deviceScaleFactor: 2,
+    deviceScaleFactor: 3,
     isMobile: true,
     hasTouch: true,
     reducedMotion: "reduce",
@@ -75,7 +98,7 @@ for (const [name, path, wait] of SHOTS.filter(([n]) => !only || new RegExp(only)
     await page.waitForTimeout(5000);
   } else if (wait === "gatefold") {
     await page.waitForSelector(".scene-gatefold", { timeout: 30_000 });
-    await page.waitForTimeout(1200);
+    await page.waitForTimeout(1500);
   } else {
     await page.waitForSelector(".page", { timeout: 30_000 });
     // let the scroll alignment, reveals and images settle
@@ -84,7 +107,8 @@ for (const [name, path, wait] of SHOTS.filter(([n]) => !only || new RegExp(only)
   }
 
   const png = await page.screenshot({ type: "png" });
-  await sharp(png).webp({ quality: 82 }).toFile(`${OUT}/${name}.webp`);
+  // 3× is sharper than any phone frame on the site needs: keep 2× (880 × 1912)
+  await sharp(png).resize(880, 1912).webp({ quality: 82 }).toFile(`${OUT}/${name}.webp`);
   console.log(`✓ ${name}`);
   await context.close();
 }

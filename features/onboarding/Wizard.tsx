@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useActionState, useEffect, useMemo, useState } from "react";
 import type { CatalogueTemplate } from "@/lib/catalogue";
 import type { PackageSlug } from "@/lib/invitation/schema";
+import { SCREEN_SIZE } from "@/lib/invitation/screens";
+import { galleryScreens } from "@/lib/invitation/templates";
 import { slugSchema, suggestSlugs } from "@/lib/onboarding/schema";
 import { checkAddress, startInvitation, type AddressStatus, type StartState } from "./actions";
 
@@ -90,12 +92,22 @@ const primary =
 
 // ------------------------------------------------------------------ steps --
 
+const galleryAlt = (pkg: PackageSlug) =>
+  pkg === "essential"
+    ? (["the invitation card", "save the date"] as const)
+    : pkg === "signature"
+      ? (["the animated card opening", "the invitation card"] as const)
+      : (["the 3D envelope opening", "the invitation card"] as const);
+
 function TemplateStep({
   templates,
+  pkg,
   selected,
   onSelect,
 }: {
   templates: CatalogueTemplate[];
+  /** each design is shown the way this package opens it */
+  pkg: PackageSlug;
   selected: string | null;
   onSelect: (slug: CatalogueTemplate["slug"]) => void;
 }) {
@@ -121,22 +133,28 @@ function TemplateStep({
             }`}
           >
             <div className="relative flex h-72 items-end justify-center gap-3 overflow-hidden bg-gradient-to-b from-blush/40 to-cream px-6 pt-8">
-              {[t.screens.opening, t.screens.card].map((src, j) => (
+              {galleryScreens(t, pkg).map((src, j) => (
                 <div
                   key={src}
-                  className={`w-[44%] shrink-0 translate-y-10 rounded-[22px] bg-plum p-1.5 shadow-xl transition duration-500 group-hover:translate-y-6 ${
+                  className={`@container w-[44%] shrink-0 translate-y-10 transition duration-500 group-hover:translate-y-6 ${
                     j === 0 ? "-rotate-3" : "rotate-3"
                   }`}
                 >
-                  <Image
-                    src={src}
-                    alt={j === 0 ? `${t.name}: the opening` : `${t.name}: the invitation card`}
-                    width={390}
-                    height={844}
-                    sizes="(min-width: 1024px) 140px, 40vw"
-                    className="rounded-[17px]"
-                    preload={i === 0}
-                  />
+                  <div className="relative rounded-[14.5cqw] bg-[#0a0a0b] p-[2.5cqw] shadow-[0_0_0_0.9cqw_#5b5a5f,0_18px_36px_rgba(47,14,29,0.25)]">
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-[4.6cqw] left-1/2 z-10 h-[8cqw] w-[29cqw] -translate-x-1/2 rounded-full bg-black"
+                    />
+                    <Image
+                      src={src}
+                      alt={`${t.name}: ${galleryAlt(pkg)[j]}`}
+                      width={SCREEN_SIZE.width}
+                      height={SCREEN_SIZE.height}
+                      sizes="(min-width: 1024px) 140px, 40vw"
+                      className="aspect-[440/956] rounded-[12cqw] object-cover object-top"
+                      preload={i === 0}
+                    />
+                  </div>
                 </div>
               ))}
               {on && (
@@ -405,6 +423,7 @@ export function Wizard({
             <>
               <TemplateStep
                 templates={shownTemplates}
+                pkg={pkg}
                 selected={templateSlug}
                 onSelect={setTemplateSlug}
               />

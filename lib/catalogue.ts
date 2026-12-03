@@ -1,7 +1,12 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import type { PackageSlug } from "@/lib/invitation/schema";
-import { isTemplateSlug, TEMPLATES, type TemplateSlug } from "@/lib/invitation/templates";
+import {
+  isTemplateSlug,
+  TEMPLATES,
+  type TemplateScreens,
+  type TemplateSlug,
+} from "@/lib/invitation/templates";
 import { guestApi } from "@/lib/supabase/server";
 
 export type CatalogueTemplate = {
@@ -9,7 +14,7 @@ export type CatalogueTemplate = {
   /** Name shown to couples (database, editable by admins). */
   name: string;
   minPackage: PackageSlug;
-  screens: { opening: string; card: string };
+  screens: TemplateScreens;
 };
 
 export type Catalogue = {

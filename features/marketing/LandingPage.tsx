@@ -16,6 +16,7 @@ import {
   templates,
 } from "./content";
 import { TEMPLATE_SLUGS, TEMPLATES } from "@/lib/invitation/templates";
+import { SCREEN_SIZE, screen } from "@/lib/invitation/screens";
 import { DEMO_SLUG } from "@/lib/site";
 
 const INVITATION_BASE = `/i/${DEMO_SLUG}`;
@@ -127,8 +128,6 @@ function MarketingNav() {
   );
 }
 
-const SCREENS = "/assets/marketing/screens";
-
 /** A phone frame around a real screen of a VOWS invitation. */
 function Phone({
   src,
@@ -145,9 +144,18 @@ function Phone({
 }) {
   return (
     <div className={`lp-phone${className ? ` ${className}` : ""}`}>
-      <span className="lp-phone__notch" aria-hidden="true" />
-      <div className="lp-phone__screen">
-        <Image src={src} alt={alt} width={390} height={844} sizes={sizes} preload={preload} />
+      <div className="lp-phone__body">
+        <span className="lp-phone__island" aria-hidden="true" />
+        <div className="lp-phone__screen">
+          <Image
+            src={src}
+            alt={alt}
+            width={SCREEN_SIZE.width}
+            height={SCREEN_SIZE.height}
+            sizes={sizes}
+            preload={preload}
+          />
+        </div>
       </div>
     </div>
   );
@@ -183,19 +191,19 @@ function Hero({ from }: { from: string }) {
         <div className="lp-hero__phones" aria-label="The three VOWS templates">
           <Phone
             className="lp-phone--back lp-phone--left"
-            src={`${SCREENS}/essential-opening.webp`}
+            src={screen("essential-opening")}
             alt="The Essential opening"
             sizes="(min-width: 1000px) 230px, 34vw"
           />
           <Phone
             className="lp-phone--back lp-phone--right"
-            src={`${SCREENS}/signature-opening.webp`}
+            src={screen("signature-opening")}
             alt="The Signature opening"
             sizes="(min-width: 1000px) 230px, 34vw"
           />
           <Phone
             className="lp-phone--front"
-            src={`${SCREENS}/luxe-opening.webp`}
+            src={screen("luxe-opening")}
             alt="The Luxe 3D envelope"
             preload
             sizes="(min-width: 1000px) 280px, 44vw"
@@ -336,13 +344,21 @@ function Templates({ prices }: { prices: Prices }) {
                   aria-label={`Open the ${pkg.name} demo`}
                 >
                   <Phone
-                    src={`${SCREENS}/${pkg.slug}-opening.webp`}
-                    alt={`${pkg.name}: the opening`}
+                    src={
+                      pkg.slug === "essential"
+                        ? screen("template-royalty-date")
+                        : screen(`${pkg.slug}-opening`)
+                    }
+                    alt={
+                      pkg.slug === "essential"
+                        ? `${pkg.name}: save the date`
+                        : `${pkg.name}: the opening`
+                    }
                     className="lp-phone--tier lp-phone--tier-back"
                     sizes="200px"
                   />
                   <Phone
-                    src={`${SCREENS}/${pkg.slug}-card.webp`}
+                    src={screen(`${pkg.slug}-card`)}
                     alt={`${pkg.name}: the invitation card`}
                     className="lp-phone--tier lp-phone--tier-front"
                     sizes="200px"
@@ -414,7 +430,7 @@ function FirstYes() {
             />
           </div>
           <Phone
-            src={`${SCREENS}/luxe-card.webp`}
+            src={screen("luxe-card")}
             alt="Simeon and Janet's Luxe invitation"
             className="lp-phone--small lp-first__phone"
             sizes="200px"

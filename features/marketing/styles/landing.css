@@ -770,34 +770,65 @@
    ========================================================================== */
 
 /* ---------------------------------------------------------- phone frame -- */
+/*
+ * An iPhone Pro Max: 440 × 956 screen with even black bezels, a titanium rim,
+ * the Dynamic Island and side buttons. Every measure is a share of the phone's
+ * own width (cqw), so a phone looks the same at any size.
+ */
 .lp-phone {
   position: relative;
-  width: 260px;
-  aspect-ratio: 390 / 844;
-  padding: 9px;
-  border-radius: 30px;
-  background: linear-gradient(160deg, #2c1a1f, #120a0c);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06) inset,
-    0 40px 80px rgba(47, 14, 29, 0.28),
-    0 12px 24px rgba(47, 14, 29, 0.16);
+  container-type: inline-size;
+  width: 290px;
 }
-.lp-phone__notch {
+.lp-phone__body {
+  position: relative;
+  padding: 2.5cqw;
+  border-radius: 14.5cqw;
+  background: #0a0a0b;
+  box-shadow:
+    0 0 0 0.9cqw #5b5a5f,
+    0 0 0 1.2cqw #2c2b2f,
+    0 40px 80px rgba(47, 14, 29, 0.26),
+    0 12px 24px rgba(47, 14, 29, 0.14);
+}
+/* side buttons: action + volume on the left, power on the right */
+.lp-phone__body::before,
+.lp-phone__body::after {
+  content: "";
   position: absolute;
-  top: 16px;
+  width: 1.1cqw;
+  border-radius: 1cqw;
+  background: #48474c;
+}
+.lp-phone__body::before {
+  left: -2.1cqw;
+  top: 24%;
+  height: 7cqw;
+  /* the action button, then volume up and down */
+  box-shadow:
+    0 11cqw 0 #48474c,
+    0 22cqw 0 #48474c;
+}
+.lp-phone__body::after {
+  right: -2.1cqw;
+  top: 33%;
+  height: 21cqw;
+}
+.lp-phone__island {
+  position: absolute;
+  top: 5.2cqw;
   left: 50%;
   z-index: 2;
-  width: 76px;
-  height: 20px;
-  margin-left: -38px;
+  width: 28.5cqw;
+  height: 8.2cqw;
+  transform: translateX(-50%);
   border-radius: 999px;
-  background: #0b0607;
+  background: #000;
 }
 .lp-phone__screen {
-  width: 100%;
-  height: 100%;
+  aspect-ratio: 440 / 956;
   overflow: hidden;
-  border-radius: 22px;
+  border-radius: 12cqw;
   background: #ffffff;
 }
 .lp-phone__screen img {
@@ -808,18 +839,10 @@
   object-position: top center;
 }
 .lp-phone--small {
-  width: 210px;
-  border-radius: 24px;
-  padding: 7px;
+  width: 240px;
 }
-.lp-phone--small .lp-phone__screen {
-  border-radius: 18px;
-}
-.lp-phone--small .lp-phone__notch {
-  top: 13px;
-  width: 60px;
-  height: 16px;
-  margin-left: -30px;
+.lp-designs .lp-phone--small {
+  width: 230px;
 }
 
 /* ----------------------------------------------------------------- hero -- */
@@ -837,7 +860,7 @@
 }
 .lp-hero__phones {
   position: relative;
-  height: clamp(440px, 64vw, 620px);
+  height: clamp(560px, 128vw, 720px);
   display: grid;
   place-items: center;
 }
@@ -846,11 +869,11 @@
 }
 .lp-phone--front {
   z-index: 3;
-  width: clamp(200px, 36vw, 280px);
+  width: clamp(230px, 46vw, 320px);
 }
 .lp-phone--back {
   z-index: 1;
-  width: clamp(160px, 28vw, 230px);
+  width: clamp(180px, 36vw, 260px);
   opacity: 0.96;
 }
 .lp-phone--left {
@@ -865,7 +888,7 @@
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
   }
   .lp-hero__phones {
-    height: 640px;
+    height: 740px;
   }
 }
 
@@ -1024,20 +1047,9 @@
 }
 .lp-phone--tier {
   position: absolute;
-  bottom: -110px;
-  width: 170px;
-  padding: 6px;
-  border-radius: 20px;
+  bottom: -130px;
+  width: 196px;
   transition: transform 0.5s cubic-bezier(0.22, 0.61, 0.36, 1);
-}
-.lp-phone--tier .lp-phone__screen {
-  border-radius: 15px;
-}
-.lp-phone--tier .lp-phone__notch {
-  top: 11px;
-  width: 50px;
-  height: 13px;
-  margin-left: -25px;
 }
 .lp-phone--tier-back {
   left: 50%;
@@ -1152,18 +1164,7 @@
   position: absolute;
   right: -18px;
   bottom: 0;
-  width: 150px;
-  padding: 6px;
-  border-radius: 20px;
-}
-.lp-first__phone .lp-phone__screen {
-  border-radius: 14px;
-}
-.lp-first__phone .lp-phone__notch {
-  top: 11px;
-  width: 44px;
-  height: 12px;
-  margin-left: -22px;
+  width: 170px;
 }
 .lp-first__copy .lp-lede {
   margin-top: 18px;
@@ -1202,10 +1203,11 @@
 .lp-designs {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(200px, 1fr);
-  gap: 22px;
+  grid-auto-columns: 250px;
+  gap: 26px;
   margin: 44px -20px 0;
-  padding: 0 20px 16px;
+  /* room for the phones' rim, side buttons and lift */
+  padding: 12px 24px 16px;
   list-style: none;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
@@ -1244,36 +1246,19 @@
   text-transform: uppercase;
   color: var(--lp-wine);
 }
-@media (min-width: 1200px) {
+/* wide screens: full-size phones in centred rows (4 + 3) instead of a strip */
+@media (min-width: 900px) {
   .lp-designs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 48px 30px;
     margin-inline: 0;
     padding-inline: 0;
-    grid-auto-columns: minmax(0, 1fr);
-    gap: 18px;
     overflow: visible;
   }
-  .lp-designs .lp-design__name {
-    font-size: 21px;
-  }
-  .lp-designs .lp-design__from {
-    font-size: 11px;
-    letter-spacing: 0.12em;
-  }
-  /* seven phones share the row: they shrink to their column */
-  .lp-designs .lp-phone--small {
-    width: 100%;
-    max-width: 210px;
-    border-radius: 16px;
-    padding: 5px;
-  }
-  .lp-designs .lp-phone--small .lp-phone__screen {
-    border-radius: 12px;
-  }
-  .lp-designs .lp-phone--small .lp-phone__notch {
-    top: 10px;
-    width: 44px;
-    height: 12px;
-    margin-left: -22px;
+  .lp-design {
+    width: 250px;
   }
 }
 

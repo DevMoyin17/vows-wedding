@@ -1,4 +1,5 @@
 import type { PackageSlug } from "./schema";
+import { screen } from "./screens";
 
 /**
  * The designs. A template is only the look; the package decides the features
@@ -42,14 +43,30 @@ export type Template = {
   envelopeTheme: string;
   /** Colours for the generated link-preview image (WhatsApp, social). */
   preview: { background: string; paper: string; ink: string; accent: string; gold: string };
-  /** Real phone screens of the demo (scripts/capture-screens.mjs), for galleries. */
-  screens: { opening: string; card: string };
+  /**
+   * Real phone screens of the demo (scripts/capture-screens.mjs), for galleries:
+   * the opening as each package shows it (Luxe: this design's 3D envelope;
+   * Signature: the animated card; Essential has none), the invitation card and
+   * the save-the-date page.
+   */
+  screens: TemplateScreens;
 };
 
-const screens = (slug: string) => ({
-  opening: `/assets/marketing/screens/template-${slug}-opening.webp`,
-  card: `/assets/marketing/screens/template-${slug}-card.webp`,
+export type TemplateScreens = { luxe: string; signature: string; card: string; date: string };
+
+const screens = (slug: string): TemplateScreens => ({
+  luxe: screen(`template-${slug}-luxe`),
+  signature: screen(`template-${slug}-signature`),
+  card: screen(`template-${slug}-card`),
+  date: screen(`template-${slug}-date`),
 });
+
+/** The two screens a gallery shows for a design under a package. */
+export function galleryScreens(t: { screens: TemplateScreens }, pkg: PackageSlug | null) {
+  if (pkg === "essential") return [t.screens.card, t.screens.date] as const;
+  if (pkg === "signature") return [t.screens.signature, t.screens.card] as const;
+  return [t.screens.luxe, t.screens.card] as const;
+}
 
 export const TEMPLATES: Record<TemplateSlug, Template> = {
   royalty: {

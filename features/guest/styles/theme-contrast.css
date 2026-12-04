@@ -287,3 +287,12 @@
   margin-inline: auto;
   text-align: center;
 }
+/* the openings lay names out in a row: stack them too */
+.gatefold__names:has(> .names-stack__amp) {
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+.scene-entrance__amp {
+  font-size: 0.7em;
+}

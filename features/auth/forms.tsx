@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState, useId, useState } from "react";
 import { PASSWORD_MIN } from "@/lib/auth/validation";
+import { ToastOnLoad } from "@/features/toast/ToastOnLoad";
 import {
   requestPasswordReset,
   resendVerification,
@@ -16,18 +17,26 @@ const EMPTY: AuthFormState = {};
 
 // ---------------------------------------------------------------- pieces --
 
-export function Alert({ tone, children }: { tone: "error" | "notice"; children: React.ReactNode }) {
+/**
+ * A message for the person: shown as a toast. `stamp` (a form’s state)
+ * shows it again after each attempt; `clear` drops the query keys that
+ * carried it, so a reload does not repeat it.
+ */
+export function Alert({
+  tone,
+  children,
+  stamp,
+  clear,
+}: {
+  tone: "error" | "notice";
+  children: React.ReactNode;
+  stamp?: unknown;
+  clear?: string[];
+}) {
   return (
-    <p
-      role={tone === "error" ? "alert" : "status"}
-      className={
-        tone === "error"
-          ? "rounded-xl border border-wine/25 bg-wine/5 px-4 py-3 text-sm leading-relaxed text-wine-dark"
-          : "rounded-xl border border-gold/40 bg-gold-soft/30 px-4 py-3 text-sm leading-relaxed text-plum"
-      }
-    >
+    <ToastOnLoad tone={tone} stamp={stamp} clear={clear}>
       {children}
-    </p>
+    </ToastOnLoad>
   );
 }
 
@@ -127,7 +136,7 @@ export function SignInForm({ next }: { next: string }) {
     <form action={action} className="space-y-5" noValidate>
       <input type="hidden" name="next" value={next} />
       {state.error && (
-        <Alert tone="error">
+        <Alert tone="error" stamp={state}>
           {state.error}{" "}
           {state.needsVerification && (
             <Link href="/check-email" className={linkClass}>
@@ -167,7 +176,11 @@ export function SignUpForm({ next }: { next: string }) {
   return (
     <form action={action} className="space-y-5" noValidate>
       <input type="hidden" name="next" value={next} />
-      {state.error && <Alert tone="error">{state.error}</Alert>}
+      {state.error && (
+        <Alert tone="error" stamp={state}>
+          {state.error}
+        </Alert>
+      )}
       <Field
         label="Your name"
         name="fullName"
@@ -213,8 +226,16 @@ export function ResendVerificationForm({ next }: { next: string }) {
   return (
     <form action={action} className="space-y-4">
       <input type="hidden" name="next" value={next} />
-      {state.error && <Alert tone="error">{state.error}</Alert>}
-      {state.notice && <Alert tone="notice">{state.notice}</Alert>}
+      {state.error && (
+        <Alert tone="error" stamp={state}>
+          {state.error}
+        </Alert>
+      )}
+      {state.notice && (
+        <Alert tone="notice" stamp={state}>
+          {state.notice}
+        </Alert>
+      )}
       <button
         type="submit"
         disabled={pending}
@@ -228,10 +249,20 @@ export function ResendVerificationForm({ next }: { next: string }) {
 
 export function ForgotPasswordForm() {
   const [state, action, pending] = useActionState(requestPasswordReset, EMPTY);
-  if (state.notice) return <Alert tone="notice">{state.notice}</Alert>;
+  if (state.notice) {
+    return (
+      <p role="status" className="text-sm leading-relaxed text-ink">
+        {state.notice}
+      </p>
+    );
+  }
   return (
     <form action={action} className="space-y-5" noValidate>
-      {state.error && <Alert tone="error">{state.error}</Alert>}
+      {state.error && (
+        <Alert tone="error" stamp={state}>
+          {state.error}
+        </Alert>
+      )}
       <Field
         label="Email"
         name="email"
@@ -250,7 +281,11 @@ export function ResetPasswordForm() {
   const [state, action, pending] = useActionState(resetPassword, EMPTY);
   return (
     <form action={action} className="space-y-5" noValidate>
-      {state.error && <Alert tone="error">{state.error}</Alert>}
+      {state.error && (
+        <Alert tone="error" stamp={state}>
+          {state.error}
+        </Alert>
+      )}
       <Field
         label="New password"
         name="password"

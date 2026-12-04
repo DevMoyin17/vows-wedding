@@ -41,36 +41,29 @@ async function Dashboard({ searchParams }: PageProps<"/dashboard">) {
       <DashboardHeader user={user} />
       <main className="mx-auto max-w-5xl px-5 py-10 sm:px-8 sm:py-14">
         {query.password === "updated" && (
-          <div className="mb-8">
-            <Alert tone="notice">Your new password is saved.</Alert>
-          </div>
+          <Alert tone="notice" clear={["password", "created", "draft"]}>
+            Your new password is saved.
+          </Alert>
         )}
         {typeof query.created === "string" && (
-          <div className="mb-8">
-            <Alert tone="notice">
-              Your invitation <strong className="font-semibold">{query.created}</strong> is ready.
-              Next you&apos;ll personalise it section by section; it stays private until you go
-              live.
-            </Alert>
-          </div>
+          <Alert tone="notice" clear={["password", "created", "draft"]}>
+            Your invitation <strong className="font-semibold">{query.created}</strong> is ready.
+            Next you&apos;ll personalise it section by section; it stays private until you go live.
+          </Alert>
         )}
         {query.draft === "too_many_drafts" && (
-          <div className="mb-8">
-            <Alert tone="error">
-              You already have three unpaid drafts, so we didn&apos;t create another. Finish or
-              delete one first.
-            </Alert>
-          </div>
+          <Alert tone="error" clear={["password", "created", "draft"]}>
+            You already have three unpaid drafts, so we didn&apos;t create another. Finish or delete
+            one first.
+          </Alert>
         )}
         {query.draft === "failed" && (
-          <div className="mb-8">
-            <Alert tone="error">
-              We couldn&apos;t create your invitation.{" "}
-              <Link href="/new" className="font-semibold underline underline-offset-4">
-                Try again
-              </Link>
-            </Alert>
-          </div>
+          <Alert tone="error" clear={["password", "created", "draft"]}>
+            We couldn&apos;t create your invitation.{" "}
+            <Link href="/new" className="font-semibold underline underline-offset-4">
+              Try again
+            </Link>
+          </Alert>
         )}
 
         <p className="text-xs font-semibold tracking-[0.24em] text-wine uppercase">Dashboard</p>

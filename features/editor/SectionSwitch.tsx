@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { setSectionShown } from "./actions";
+import { toast } from "@/features/toast/toast";
 
 /**
  * "Show on your invitation": lets a couple switch a section off entirely.
@@ -20,7 +21,9 @@ export function SectionSwitch({
   shown: boolean;
 }) {
   const [shown, setShown] = useState(initial);
-  const [error, setError] = useState("");
+  const setError = (message: string | null) => {
+    if (message) toast(message, "error");
+  };
   const [pending, startTransition] = useTransition();
 
   const toggle = () => {
@@ -32,6 +35,8 @@ export function SectionSwitch({
       if (!result.ok) {
         setShown(!next);
         setError(result.error);
+      } else {
+        toast(next ? "Shown on your invitation" : "Hidden from your invitation", "success");
       }
     });
   };
@@ -66,11 +71,6 @@ export function SectionSwitch({
           />
         </button>
       </div>
-      {error && (
-        <p role="alert" className="mt-2 text-sm text-wine-dark">
-          {error}
-        </p>
-      )}
     </div>
   );
 }

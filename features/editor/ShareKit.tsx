@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { toast } from "@/features/toast/toast";
 
 /**
  * Everything a couple needs to send their live invitation: the address, a
@@ -23,6 +24,7 @@ export function ShareKit({
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
+      toast("Link copied", "success");
       setTimeout(() => setCopied(false), 2000);
     } catch {
       /* the address is selectable in the field */

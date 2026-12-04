@@ -13,6 +13,7 @@ import {
   saveSongLink,
 } from "./media-actions";
 import { inputClass, SAVED_EVENT } from "./ui";
+import { toast } from "@/features/toast/toast";
 
 /**
  * Photos are resized in the browser (2000px on the long side, WebP) before
@@ -61,7 +62,9 @@ export function PhotoSlot({
   current?: { key: string; src: string };
 }) {
   const [busy, startBusy] = useTransition();
-  const [error, setError] = useState<string | null>(null);
+  const setError = (message: string | null) => {
+    if (message) toast(message, "error");
+  };
 
   const choose = (file: File | undefined) => {
     if (!file) return;
@@ -79,7 +82,10 @@ export function PhotoSlot({
           height,
         });
         if (!result.ok) setError(result.error);
-        else window.dispatchEvent(new CustomEvent(SAVED_EVENT));
+        else {
+          toast("Photo saved", "success");
+          window.dispatchEvent(new CustomEvent(SAVED_EVENT));
+        }
       } catch (e) {
         console.error(e);
         setError("That photo couldn't be uploaded. Please try another.");
@@ -114,7 +120,10 @@ export function PhotoSlot({
                 startBusy(async () => {
                   const r = await removePhoto(id, current.key);
                   if (!r.ok) setError(r.error);
-                  else window.dispatchEvent(new CustomEvent(SAVED_EVENT));
+                  else {
+                    toast("Photo removed", "success");
+                    window.dispatchEvent(new CustomEvent(SAVED_EVENT));
+                  }
                 })
               }
             >
@@ -122,7 +131,6 @@ export function PhotoSlot({
             </button>
           )}
         </div>
-        {error && <p className="mt-2 text-sm text-wine-dark">{error}</p>}
       </div>
     </div>
   );
@@ -140,7 +148,9 @@ export function GalleryEditor({
 }) {
   const [busy, startBusy] = useTransition();
   const [progress, setProgress] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const setError = (message: string | null) => {
+    if (message) toast(message, "error");
+  };
   const room = limit - photos.length;
 
   const add = (files: FileList | null) => {
@@ -197,7 +207,6 @@ export function GalleryEditor({
           </label>
         )}
       </div>
-      {error && <p className="text-sm text-wine-dark">{error}</p>}
       {photos.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-ink/20 bg-paper p-8 text-center text-sm text-muted">
           Your favourite photographs, shown in a full-screen gallery.
@@ -243,7 +252,9 @@ export function MusicEditor({
 }) {
   const [busy, startBusy] = useTransition();
   const [label, setLabel] = useState(current?.label ?? "");
-  const [error, setError] = useState<string | null>(null);
+  const setError = (message: string | null) => {
+    if (message) toast(message, "error");
+  };
 
   const choose = (file: File | undefined) => {
     if (!file) return;
@@ -260,7 +271,10 @@ export function MusicEditor({
           bytes: file.size,
         });
         if (!r.ok) setError(r.error);
-        else window.dispatchEvent(new CustomEvent(SAVED_EVENT));
+        else {
+          toast("Song saved", "success");
+          window.dispatchEvent(new CustomEvent(SAVED_EVENT));
+        }
       } catch (e) {
         console.error(e);
         setError("That song couldn't be uploaded. Use an MP3 or M4A file under 12 MB.");
@@ -314,7 +328,6 @@ export function MusicEditor({
       <p className="text-sm text-muted">
         MP3 or M4A, up to 12 MB. Please only use music you have the right to share.
       </p>
-      {error && <p className="text-sm text-wine-dark">{error}</p>}
     </div>
   );
 }
@@ -326,19 +339,19 @@ export function MusicEditor({
  */
 export function SongLinkEditor({ id, current }: { id: string; current?: string }) {
   const [link, setLink] = useState(current ?? "");
-  const [error, setError] = useState<string | null>(null);
-  const [saved, setSaved] = useState(false);
+  const setError = (message: string | null) => {
+    if (message) toast(message, "error");
+  };
   const [busy, startBusy] = useTransition();
   const embed = songEmbed(link);
 
   const save = (value: string) => {
     setError(null);
-    setSaved(false);
     startBusy(async () => {
       const r = await saveSongLink(id, value);
       if (!r.ok) setError(r.error);
       else {
-        setSaved(true);
+        toast(value ? "Song link saved" : "Song link removed", "success");
         window.dispatchEvent(new CustomEvent(SAVED_EVENT));
       }
     });
@@ -362,7 +375,6 @@ export function SongLinkEditor({ id, current }: { id: string; current?: string }
         value={link}
         onChange={(e) => {
           setLink(e.target.value);
-          setSaved(false);
         }}
         placeholder="https://open.spotify.com/track/…"
         className={inputClass}
@@ -404,13 +416,7 @@ export function SongLinkEditor({ id, current }: { id: string; current?: string }
             Remove link
           </button>
         )}
-        {saved && <span className="text-sm text-muted">Saved.</span>}
       </div>
-      {error && (
-        <p role="alert" className="text-sm text-wine-dark">
-          {error}
-        </p>
-      )}
     </div>
   );
 }

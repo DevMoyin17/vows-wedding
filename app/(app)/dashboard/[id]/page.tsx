@@ -83,9 +83,9 @@ async function Overview({ params, searchParams }: PageProps<"/dashboard/[id]">) 
   return (
     <EditorFrame user={user} inv={inv} page="overview">
       {notice && (
-        <div className="mb-6">
-          <Alert tone={notice.tone}>{notice.text}</Alert>
-        </div>
+        <Alert tone={notice.tone} clear={["paid", "published", "payment"]}>
+          {notice.text}
+        </Alert>
       )}
       <h1 className="font-display text-4xl font-medium text-ink sm:text-5xl">
         Personalise your invitation

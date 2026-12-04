@@ -1,19 +1,14 @@
 import type { Metadata } from "next";
 import { fontVariables } from "@/lib/fonts";
-import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { SITE_ICONS, SITE_NAME, SITE_URL } from "@/lib/site";
+import { Toaster } from "@/features/toast/Toaster";
 import "./app.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
   robots: { index: false, follow: false },
-  icons: {
-    icon: [
-      { url: "/favicon.ico", sizes: "any" },
-      { url: "/favicon.svg", type: "image/svg+xml" },
-    ],
-    apple: "/icons/apple-touch-icon.png",
-  },
+  icons: SITE_ICONS,
 };
 
 /**
@@ -23,7 +18,10 @@ export const metadata: Metadata = {
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={fontVariables}>
-      <body className="min-h-dvh font-sans antialiased">{children}</body>
+      <body className="min-h-dvh font-sans antialiased">
+        {children}
+        <Toaster />
+      </body>
     </html>
   );
 }

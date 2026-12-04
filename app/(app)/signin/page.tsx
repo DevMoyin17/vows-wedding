@@ -13,15 +13,24 @@ const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : u
 /** Messages that arrive in the URL: after sign-out, from an email link, … */
 function Banner({ query }: { query: Record<string, string | string[] | undefined> }) {
   if (one(query.link) === "expired")
-    return <Alert tone="error">That link has expired. Sign in, or ask for a new one.</Alert>;
+    return (
+      <Alert tone="error" clear={["link", "signedout"]}>
+        That link has expired. Sign in, or ask for a new one.
+      </Alert>
+    );
   if (one(query.link) === "invalid")
     return (
-      <Alert tone="notice">
+      <Alert tone="notice" clear={["link", "signedout"]}>
         That link opened in a different browser or was already used. If you have just verified your
         email, sign in below.
       </Alert>
     );
-  if (one(query.signedout)) return <Alert tone="notice">You have signed out.</Alert>;
+  if (one(query.signedout))
+    return (
+      <Alert tone="notice" clear={["link", "signedout"]}>
+        You have signed out.
+      </Alert>
+    );
   return null;
 }
 

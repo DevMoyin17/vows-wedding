@@ -2660,11 +2660,25 @@
   bottom: max(18px, env(safe-area-inset-bottom));
   gap: 8px;
 }
+/* over the full-screen envelopes: plain small words, no pill, kept legible
+   on any paper by a soft shadow */
 .scene-entrance--3d:is([data-layout="wrap"], [data-layout="gate"]) .tap-hint {
-  padding: 7px 14px 7px 9px;
-  border-radius: 999px;
-  background: rgba(255, 252, 247, 0.82);
-  color: #4a1520;
-  box-shadow: 0 6px 18px rgba(40, 10, 15, 0.18);
-  backdrop-filter: blur(6px);
+  padding: 8px 12px;
+  background: none;
+  color: #fffaf2;
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.55),
+    0 0 12px rgba(0, 0, 0, 0.45);
+}
+.scene-entrance--3d:is([data-layout="wrap"], [data-layout="gate"]) .tap-hint__ring {
+  display: none;
+}
+/* the gates stand on pale satin: dark words with a light halo */
+.scene-entrance--3d[data-layout="gate"] .tap-hint {
+  color: #2a1f17;
+  text-shadow:
+    0 0 2px rgba(255, 255, 255, 0.9),
+    0 0 14px rgba(255, 255, 255, 0.85);
 }

@@ -70,6 +70,7 @@ function SectionForm({
         ok={state.ok}
         savedAt={state.savedAt}
         error={state.error}
+        stamp={state}
         onNext={() => {
           nextRequested.current = true;
           formRef.current?.requestSubmit();

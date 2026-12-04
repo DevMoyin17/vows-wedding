@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { createContext, useContext, useEffect, useId, useState, type ReactNode } from "react";
+import { toast } from "@/features/toast/toast";
 
 /** Fired after a successful save so the preview reloads. */
 export const SAVED_EVENT = "vows:draft-saved";
@@ -124,20 +125,29 @@ export function SaveBar({
   ok,
   savedAt,
   error,
+  stamp,
   onNext,
 }: {
   pending: boolean;
   ok?: boolean;
   savedAt?: number;
   error?: string;
+  /** changes with every save attempt, so the same error toasts again */
+  stamp?: unknown;
   onNext?: () => void;
 }) {
   const next = useNextStep();
 
-  // tell the preview to reload once per successful save
+  // once per successful save: a toast, and the preview reloads
   useEffect(() => {
-    if (ok && savedAt) window.dispatchEvent(new CustomEvent(SAVED_EVENT));
+    if (!ok || !savedAt) return;
+    toast("Saved to your draft", "success");
+    window.dispatchEvent(new CustomEvent(SAVED_EVENT));
   }, [ok, savedAt]);
+
+  useEffect(() => {
+    if (error) toast(error, "error");
+  }, [error, stamp]);
 
   const nextLabel = next ? (next.last ? "Finish" : "Next") : null;
   const nextTitle = next
@@ -150,11 +160,7 @@ export function SaveBar({
     <div className="sticky bottom-0 z-10 -mx-5 mt-8 border-t border-ink/10 bg-cream/95 px-5 py-4 backdrop-blur sm:-mx-8 sm:px-8">
       <div className="flex items-center gap-3">
         <p className="min-w-0 flex-1 text-sm" aria-live="polite">
-          {pending ? (
-            <span className="text-muted">Saving…</span>
-          ) : error ? (
-            <span className="text-wine-dark">{error}</span>
-          ) : null}
+          {pending ? <span className="text-muted">Saving…</span> : null}
         </p>
 
         <div className="flex shrink-0 items-center gap-2">
@@ -166,21 +172,6 @@ export function SaveBar({
             >
               {pending ? "Saving…" : "Save"}
             </button>
-
-            {ok && savedAt && !pending && (
-              <span
-                key={savedAt}
-                role="status"
-                className="editor-save-tooltip pointer-events-none absolute right-0 bottom-full mb-3 flex items-center gap-1.5 rounded-full bg-ink px-3.5 py-2 text-xs font-medium whitespace-nowrap text-paper shadow-lg"
-              >
-                <span aria-hidden="true">✓</span>
-                Saved to your draft
-                <span
-                  aria-hidden="true"
-                  className="absolute top-full right-5 -mt-1 size-2 rotate-45 bg-ink"
-                />
-              </span>
-            )}
           </div>
 
           {next && nextLabel && (

@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { sharePreview, stopSharingPreview } from "./share-actions";
+import { toast } from "@/features/toast/toast";
 
 /**
  * The private preview link: send the draft to family or a planner before
@@ -41,6 +42,7 @@ export function SharePreview({
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
+      toast("Link copied", "success");
       setTimeout(() => setCopied(false), 2000);
     } catch {
       setError("Copy the link by selecting it.");

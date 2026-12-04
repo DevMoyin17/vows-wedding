@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { audiusStreamUrl, type LibraryTrack } from "@/lib/music/audius";
 import { chooseLibrarySong, searchSongs } from "./media-actions";
 import { inputClass, SAVED_EVENT } from "./ui";
+import { toast } from "@/features/toast/toast";
 
 const SONG_IDEAS = [
   "Afrobeat love",
@@ -33,7 +34,9 @@ export function SongLibrary({
   const [query, setQuery] = useState("");
   const [shownFor, setShownFor] = useState("");
   const [tracks, setTracks] = useState<LibraryTrack[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const setError = (message: string | null) => {
+    if (message) toast(message, "error");
+  };
   const [playing, setPlaying] = useState<string | null>(null);
   const [choosing, setChoosing] = useState<string | null>(null);
   const [searching, startSearch] = useTransition();
@@ -82,6 +85,7 @@ export function SongLibrary({
       if (!r.ok) setError(r.error);
       else {
         stop();
+        toast(`“${t.title}” will play on your invitation`, "success");
         window.dispatchEvent(new CustomEvent(SAVED_EVENT));
       }
     });
@@ -144,11 +148,6 @@ export function SongLibrary({
           </button>
         ))}
       </div>
-      {error && (
-        <p role="alert" className="text-sm text-wine-dark">
-          {error}
-        </p>
-      )}
       <div aria-live="polite">
         {tracks &&
           (tracks.length === 0 ? (

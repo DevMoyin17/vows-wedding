@@ -19,3 +19,20 @@ export const SITE_DESCRIPTION =
 
 /** The invitation the marketing site links to as its live example. */
 export const DEMO_SLUG = "simeon-janet";
+
+/**
+ * Browser-tab and home-screen icons, shared by every layout. Browsers keep a
+ * favicon for weeks under the same address, so the `?v=` changes whenever the
+ * brand mark does: bump it after rerunning scripts/build-brand-icons.mjs.
+ */
+const ICON_VERSION = "2";
+const v = (path: string) => `${path}?v=${ICON_VERSION}`;
+export const SITE_ICONS = {
+  icon: [
+    { url: v("/favicon.ico"), sizes: "any" },
+    { url: v("/favicon.svg"), type: "image/svg+xml" },
+    { url: v("/icons/favicon-32.png"), sizes: "32x32", type: "image/png" },
+    { url: v("/icons/favicon-16.png"), sizes: "16x16", type: "image/png" },
+  ],
+  apple: v("/icons/apple-touch-icon.png"),
+};

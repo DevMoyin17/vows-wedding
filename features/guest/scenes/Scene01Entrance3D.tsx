@@ -23,6 +23,7 @@ import { readableAccent } from "@/lib/invitation/theme";
 import { resolveTheme, withCoupleColours, type ResolvedTheme } from "../three/envelope/themes";
 import { portraitPiece, Z } from "../three/envelope/framing";
 import POSTER_SEALS_JSON from "../three/envelope/poster-seals.json";
+import { StackedNames } from "../components/StackedNames";
 
 const POSTER_SEALS: Record<string, { x: number; y: number; r: number }> = POSTER_SEALS_JSON;
 import type {
@@ -497,8 +498,7 @@ export function Scene01Entrance3D({
         <div className="scene-entrance__head">
           <p className="type-overline">You are invited to the wedding of</p>
           <h1 className="scene-entrance__names">
-            {first}
-            <br className="br-mobile" /> &amp; {second}
+            <StackedNames first={first} second={second} ampClassName="scene-entrance__amp" />
           </h1>
         </div>
 

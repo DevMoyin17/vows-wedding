@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BrandMark } from "@/features/brand/BrandMark";
 import { signOut } from "@/features/auth/actions";
 import type { CurrentUser } from "@/lib/auth/user";
 
@@ -8,7 +9,11 @@ export function DashboardHeader({ user }: { user: CurrentUser }) {
   return (
     <header className="border-b border-ink/10 bg-paper/80 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-5 sm:px-8">
-        <Link href="/dashboard" className="font-display text-2xl tracking-[0.3em] text-ink">
+        <Link
+          href="/dashboard"
+          className="inline-flex items-center font-display text-2xl tracking-[0.3em] text-ink"
+        >
+          <BrandMark size={30} className="mr-2.5" />
           VOWS<span className="text-wine">.</span>
         </Link>
         <div className="flex items-center gap-4">
@@ -36,7 +41,8 @@ export function HeaderSkeleton() {
   return (
     <header className="border-b border-ink/10 bg-paper/80">
       <div className="mx-auto flex h-16 max-w-5xl items-center px-5 sm:px-8">
-        <span className="font-display text-2xl tracking-[0.3em] text-ink">
+        <span className="inline-flex items-center font-display text-2xl tracking-[0.3em] text-ink">
+          <BrandMark size={30} className="mr-2.5" />
           VOWS<span className="text-wine">.</span>
         </span>
       </div>

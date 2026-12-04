@@ -214,6 +214,8 @@
 }
 
 .lp-wordmark {
+  display: inline-flex;
+  align-items: center;
   font-family: var(--font-display);
   font-size: 28px;
   font-weight: 500;
@@ -221,6 +223,9 @@
   line-height: 1;
   text-decoration: none;
   white-space: nowrap;
+}
+.lp-wordmark svg {
+  margin-right: 10px;
 }
 .lp-wordmark span {
   color: var(--lp-wine);
@@ -688,7 +693,7 @@
   }
 }
 .lp-footer__brand .lp-wordmark {
-  display: inline-block;
+  display: inline-flex;
   margin-bottom: 12px;
 }
 .lp-footer__brand p {

@@ -226,6 +226,8 @@
 }
 
 .mkt-wordmark {
+  display: inline-flex;
+  align-items: center;
   font-family: var(--font-display);
   font-size: 28px;
   font-weight: 500;
@@ -233,6 +235,9 @@
   line-height: 1;
   text-decoration: none;
   white-space: nowrap;
+}
+.mkt-wordmark svg {
+  margin-right: 10px;
 }
 .mkt-wordmark span {
   color: var(--mkt-gold);
@@ -1514,7 +1519,7 @@
   }
 }
 .mkt-footer__brand .mkt-wordmark {
-  display: inline-block;
+  display: inline-flex;
   margin-bottom: 14px;
 }
 .mkt-footer__brand p {

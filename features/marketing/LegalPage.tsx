@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BrandMark } from "@/features/brand/BrandMark";
 import type { ReactNode } from "react";
 import { CONTACT_WHATSAPP } from "./content";
 
@@ -20,6 +21,7 @@ export function LegalPage({
     <div className="mkt mkt-legal">
       <header className="mkt-start__nav">
         <Link className="mkt-wordmark" href="/">
+          <BrandMark size={30} />
           VOWS<span>.</span>
         </Link>
         <Link className="mkt-start__back" href="/">

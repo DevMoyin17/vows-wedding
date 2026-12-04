@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { BrandMark } from "@/features/brand/BrandMark";
 
 /**
  * The frame around every sign-in page: a photograph and a line of copy on
@@ -41,9 +42,10 @@ export function AuthShell({
       <main className="flex flex-col px-5 py-8 sm:px-10 lg:px-16">
         <Link
           href="/"
-          className="font-display text-2xl tracking-[0.3em] text-ink"
+          className="inline-flex items-center font-display text-2xl tracking-[0.3em] text-ink"
           aria-label="VOWS home"
         >
+          <BrandMark size={30} className="mr-2.5" />
           VOWS<span className="text-wine">.</span>
         </Link>
 

@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { BrandMark } from "@/features/brand/BrandMark";
 import { useActionState, useEffect, useMemo, useState } from "react";
 import type { CatalogueTemplate } from "@/lib/catalogue";
 import type { PackageSlug } from "@/lib/invitation/schema";
@@ -398,7 +399,11 @@ export function Wizard({
     <div className="flex min-h-dvh flex-col">
       <header className="border-b border-ink/10 bg-paper/80 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-5 sm:px-8">
-          <Link href="/" className="font-display text-2xl tracking-[0.3em] text-ink">
+          <Link
+            href="/"
+            className="inline-flex items-center font-display text-2xl tracking-[0.3em] text-ink"
+          >
+            <BrandMark size={30} className="mr-2.5" />
             VOWS<span className="text-wine">.</span>
           </Link>
           <Steps current={step} />

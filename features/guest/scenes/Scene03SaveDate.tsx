@@ -54,8 +54,12 @@ function useSaveDate() {
     city,
     timeZone,
     child: reduced ? reducedChild : riseChild,
-    // Essential has one photo, on the hero: its countdown is plain colour
-    photo: view.package === "essential" ? undefined : saveTheDatePhoto(view.content),
+    // Essential has one photo, on the hero: its countdown is plain colour.
+    // Velvet's countdown is plain wine too: no photo behind the timer.
+    photo:
+      view.package === "essential" || view.template.slug === "velvet"
+        ? undefined
+        : saveTheDatePhoto(view.content),
     eventTime: view.events[0]?.time,
   };
 }
@@ -410,7 +414,7 @@ function Classic() {
         <h1 className="type-display">{married ? "The Celebration" : "The Countdown"}</h1>
       </motion.header>
 
-      <div className="save-date__stage">
+      <div className={`save-date__stage${photo ? "" : " save-date__stage--plain"}`}>
         <Photo
           photo={photo}
           alt=""

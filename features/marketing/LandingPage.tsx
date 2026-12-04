@@ -19,7 +19,7 @@ import { TEMPLATE_SLUGS, TEMPLATES } from "@/lib/invitation/templates";
 import { SCREEN_SIZE, screen } from "@/lib/invitation/screens";
 import { DEMO_SLUG } from "@/lib/site";
 
-const INVITATION_BASE = `/i/${DEMO_SLUG}`;
+const INVITATION_BASE = `/${DEMO_SLUG}`;
 
 function Reveal({
   children,

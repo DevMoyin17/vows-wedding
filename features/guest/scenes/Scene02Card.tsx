@@ -36,7 +36,7 @@ function useCouple() {
     hero: heroPhoto ? photos[heroPhoto] : undefined,
     families,
     requestLine,
-    rsvpLabel: view.rsvp.by ? `RSVP by ${view.rsvp.by}` : "RSVP",
+    rsvpLabel: "RSVP",
   };
 }
 

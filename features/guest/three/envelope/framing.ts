@@ -139,6 +139,14 @@ export function framing(
 export type Framing = ReturnType<typeof framing>;
 
 /**
+ * Velvet's side flap covers about nine tenths of the envelope: its edge runs
+ * from WRAP_FLAP_EDGE of the width at the top and the bottom in to a notch
+ * at the seal (WRAP_SEAL_X), where the vellum shows the card beneath.
+ */
+export const WRAP_FLAP_EDGE = 0.97;
+export const WRAP_SEAL_X = 0.82;
+
+/**
  * The tall full-screen envelopes (Velvet's wrap, the gates of Modern Royalty
  * and Terracotta), in the Figma frame's render px: nearly the screen's whole
  * height, a little satin around it. Shared by the 3D scene and the
@@ -155,12 +163,12 @@ export function portraitPiece(G: OpeningGeometry, kind: "wrap" | "gate" = "wrap"
   const W = portrait ? Math.min(H * (9 / 16), w * 0.74) : H * (9 / 16);
   const l = w / 2 - W / 2;
   const t = h * 0.47 - H / 2;
-  // the wrap's seal is where its side flap meets the vellum; the gate's
-  // straddles the seam between its doors
+  // the wrap's seal is where its side flap (nine tenths of the width) meets
+  // the vellum; the gate's straddles the seam between its doors
   const seal =
     kind === "gate"
       ? { cx: l + W / 2, cy: t + H / 2, r: W * 0.125 }
-      : { cx: l + W * 0.24, cy: t + H / 2, r: W * 0.11 };
+      : { cx: l + W * WRAP_SEAL_X, cy: t + H / 2, r: W * 0.11 };
   return { l, t, r: l + W, b: t + H, w: W, h: H, seal };
 }
 

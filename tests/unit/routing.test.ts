@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { parseInvitationPath, sectionExists, SLUG_PATTERN } from "@/lib/invitation/routing";
+import { readdirSync } from "node:fs";
+import {
+  parseInvitationPath,
+  parseRootInvitationPath,
+  sectionExists,
+  SITE_PATHS,
+  SLUG_PATTERN,
+} from "@/lib/invitation/routing";
 
 describe("invitation paths", () => {
   it("parses the slug and section segments", () => {
@@ -46,5 +53,33 @@ describe("sections that exist", () => {
     expect(sectionExists(["our-story"], "essential")).toBe(false);
     expect(sectionExists(["photographs"], "essential")).toBe(false);
     expect(sectionExists(["rsvp"], "essential")).toBe(true);
+  });
+});
+
+describe("addresses at the site root", () => {
+  it("reads /<slug> and /<slug>/<section>", () => {
+    expect(parseRootInvitationPath("/simeon-janet")).toEqual({ slug: "simeon-janet", segments: [] });
+    expect(parseRootInvitationPath("/Simeon-Janet/rsvp/")).toEqual({
+      slug: "simeon-janet",
+      segments: ["rsvp"],
+    });
+  });
+
+  it("leaves the site's own pages alone", () => {
+    for (const p of ["/", "/dashboard", "/signin", "/designs/luxe", "/i/x", "/rsvp", "/terms"]) {
+      expect(parseRootInvitationPath(p)).toBeNull();
+    }
+    expect(parseRootInvitationPath("/favicon.ico")).toBeNull();
+    expect(parseRootInvitationPath("/%E0%A4%A")).toBeNull();
+  });
+
+  it("reserves every top-level route in app/", () => {
+    const groups = ["app", "app/(app)", "app/(site)", "app/(site)/(marketing)"];
+    const routes = groups.flatMap((g) =>
+      readdirSync(g, { withFileTypes: true })
+        .filter((e) => e.isDirectory() && !/^[([_]/.test(e.name))
+        .map((e) => e.name),
+    );
+    for (const r of routes) expect(SITE_PATHS.has(r), r).toBe(true);
   });
 });

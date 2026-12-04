@@ -78,7 +78,7 @@ async function InvitationAdmin({ params }: PageProps<"/admin/invitations/[id]">)
                       {i.ownerEmail}
                     </Link>
                   ) : (
-                    "—"
+                    "No owner"
                   )}
                 </dd>
               </div>
@@ -133,7 +133,7 @@ async function InvitationAdmin({ params }: PageProps<"/admin/invitations/[id]">)
                       <Badge value={o.status} />
                     </td>
                     <td className="px-4 py-3 font-mono text-xs text-muted">
-                      {o.providerReference ?? "—"}
+                      {o.providerReference ?? "None"}
                     </td>
                     <td className="px-4 py-3">
                       {o.status === "paid" && <RefundForm orderId={o.id} />}

@@ -4,7 +4,8 @@ import { motion, useReducedMotion } from "framer-motion";
 import { useInvitation } from "../context";
 import { inView, riseChild, reducedChild } from "../lib/motion";
 import { directionsUrl } from "../lib/maps";
-import { downloadWeddingIcs } from "../lib/calendar";
+import { dressPalette } from "@/lib/invitation/theme";
+import { AddToCalendar } from "../components/AddToCalendar";
 import { EventIcon } from "../components/EventIcon";
 
 const COUNT_WORDS = [
@@ -21,7 +22,7 @@ const COUNT_WORDS = [
   "Ten",
 ];
 
-/** "Three moments across one day" — the old copy, counted from the real events. */
+/** "Three moments across one day", counted from the real events. */
 function eventsIntro(count: number): string {
   const word = COUNT_WORDS[count] ?? String(count);
   return count === 1
@@ -39,8 +40,10 @@ export function Scene06Details() {
   const reduced = useReducedMotion();
   const child = reduced ? reducedChild : riseChild;
   const dress = view.features.dressCode ? view.content.dressCode : undefined;
-  const paletteLabel = dress?.palette.length
-    ? `Colour palette: ${dress.palette.map((c) => c.name.toLowerCase()).join(" and ")}`
+  // the palette is always the invitation's own colours (the couple's choice or the design's)
+  const palette = dress ? dressPalette(view.template.slug, view.content.theme) : [];
+  const paletteLabel = palette.length
+    ? `Colour palette: ${palette.map((c) => c.name.toLowerCase()).join(", ")}`
     : undefined;
 
   return (
@@ -65,7 +68,7 @@ export function Scene06Details() {
           whileInView="animate"
           viewport={inView}
         >
-          {view.events.map((e) => (
+          {view.events.map((e, index) => (
             <motion.article
               className="venue-card"
               key={`${e.label}-${e.venue}`}
@@ -90,13 +93,7 @@ export function Scene06Details() {
                     Directions
                   </a>
                 )}
-                <button
-                  type="button"
-                  className="vbtn vbtn--white"
-                  onClick={() => downloadWeddingIcs(view)}
-                >
-                  Calendar
-                </button>
+                <AddToCalendar className="vbtn vbtn--white" event={index} label="Calendar" />
               </div>
             </motion.article>
           ))}
@@ -121,10 +118,10 @@ export function Scene06Details() {
               {dress.intro && <p className="dress-card__copytext">{dress.intro}</p>}
               {dress.guide && <p className="dress-card__copytext">{dress.guide}</p>}
             </div>
-            {dress.palette.length > 0 && (
+            {palette.length > 0 && (
               <div className="dress-card__palette">
-                <div className="dress-palette" aria-label={paletteLabel}>
-                  {dress.palette.map((colour) => (
+                <div className="dress-palette" role="group" aria-label={paletteLabel}>
+                  {palette.map((colour) => (
                     <div className="dress-swatch" key={colour.name}>
                       <span
                         className="dress-swatch__chip"

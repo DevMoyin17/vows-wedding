@@ -1,6 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { safeNext } from "@/lib/auth/validation";
-import { parseInvitationPath, sectionExists, SLUG_PATTERN } from "@/lib/invitation/routing";
+import {
+  parseInvitationPath,
+  parseRootInvitationPath,
+  sectionExists,
+  SLUG_PATTERN,
+} from "@/lib/invitation/routing";
 import { PACKAGES, type PackageSlug } from "@/lib/invitation/schema";
 import { slugFromHost } from "@/lib/invitation/hosts";
 import { redirectKeepingSession, refreshSession } from "@/lib/supabase/proxy-session";
@@ -15,9 +20,11 @@ import { redirectKeepingSession, refreshSession } from "@/lib/supabase/proxy-ses
  *
  * 2. Real 404s for invitation URLs.
  *
- * 3. Couples' own addresses. With ROOT_DOMAIN set, <slug>.<root>/ and
- *    <slug>.<root>/<section> are served from /i/<slug>/…, and the old
- *    /i/<slug> links on the main site redirect there.
+ * 3. Couples' own addresses. Without ROOT_DOMAIN an invitation lives on the
+ *    main site at /<slug> and /<slug>/<section> (served from /c/<slug>/…).
+ *    With ROOT_DOMAIN set, <slug>.<root>/ and <slug>.<root>/<section> are
+ *    served from /s/<slug>/…, and /<slug> on the main site redirects there.
+ *    Old /i/<slug> links redirect to whichever address is current.
  *
  * With Cache Components the invitation page sends its static shell first, so
  * a notFound() inside the page can only show the not-found UI with a 200.
@@ -26,29 +33,16 @@ import { redirectKeepingSession, refreshSession } from "@/lib/supabase/proxy-ses
  * (no content) and remembers the answer briefly to stay fast.
  */
 export const config = {
-  matcher: [
-    "/i/:slug",
-    "/i/:slug/:path*",
-    "/dashboard",
-    "/dashboard/:path*",
-    "/admin",
-    "/admin/:path*",
-    "/signin",
-    "/signup",
-    "/check-email",
-    "/forgot-password",
-    "/reset-password",
-    "/new/finish",
-    "/preview/:path*",
-    "/s/:path*",
-    // an invitation's own subdomain: its opening and sections
-    "/",
-    "/:section(the-couple|save-the-date|our-story|wedding-details|photographs|rsvp|with-love)",
-  ],
+  // every page: an invitation can be any top-level name (/<slug>). Files
+  // (anything with a dot), Next's own assets and the API skip the proxy.
+  matcher: ["/((?!_next/|api/|assets/|icons/)[^.]*)"],
 };
 
 /** Pages that need someone signed in. */
 const PROTECTED = /^\/(dashboard|admin|reset-password|new\/finish|preview)(\/|$)/;
+/** Pages whose session the proxy keeps fresh. */
+const ACCOUNT =
+  /^\/(dashboard|admin|signin|signup|check-email|forgot-password|reset-password|new\/finish|preview)(\/|$)/;
 /** Pages for people who are not signed in yet. */
 const GUEST_ONLY = /^\/(signin|signup)$/;
 
@@ -158,6 +152,7 @@ export async function proxy(request: NextRequest) {
     const prefix = `/i/${hostSlug}`;
     if (pathname === prefix || pathname.startsWith(`${prefix}/`)) {
       const rest = pathname.slice(prefix.length) || "/";
+      if (INVITATION_FILES.has(rest.slice(1))) return NextResponse.next();
       return NextResponse.redirect(new URL(rest + search, request.url), 308);
     }
     if (!SUBDOMAIN_PATH.test(pathname)) return notFound(request);
@@ -168,25 +163,41 @@ export async function proxy(request: NextRequest) {
     return NextResponse.rewrite(new URL(`/s/${hostSlug}${section}${search}`, request.url));
   }
 
-  // /s/<slug> is only reached by the rewrite above
-  if (pathname === "/s" || pathname.startsWith("/s/")) return notFound(request);
+  // /s/<slug> and /c/<slug> are only reached by the rewrites here
+  if (/^\/[sc](\/|$)/.test(pathname)) return notFound(request);
 
-  // the main site's own "/" (the landing page) needs nothing from the proxy
-  if (SUBDOMAIN_PATH.test(pathname)) return NextResponse.next();
-
-  if (!pathname.startsWith("/i/")) return accounts(request);
-
-  // the main site's /i/<slug> moves to the couple's own address once the domain exists
-  if (root) {
+  if (pathname.startsWith("/i/")) {
+    // old /i/<slug> links move to the couple's current address
     const path = parseInvitationPath(pathname);
-    if (path && SLUG_PATTERN.test(path.slug) && path.segments[0] !== "preview.png") {
-      const rest = path.segments.length ? `/${path.segments.join("/")}` : "/";
-      return NextResponse.redirect(`https://${path.slug}.${root}${rest}${search}`, 308);
+    if (path && SLUG_PATTERN.test(path.slug) && !INVITATION_FILES.has(path.segments[0] ?? "")) {
+      const rest = path.segments.length ? `/${path.segments.join("/")}` : "";
+      const target = root
+        ? `https://${path.slug}.${root}${rest || "/"}${search}`
+        : new URL(`/${path.slug}${rest}${search}`, request.url);
+      return NextResponse.redirect(target, 308);
     }
+    // the link preview image and calendar file stay at /i/<slug>/…
+    return (await invitation(request, pathname)) ?? NextResponse.next();
   }
 
-  return (await invitation(request, pathname)) ?? NextResponse.next();
+  const path = parseRootInvitationPath(pathname);
+  if (!path) return ACCOUNT.test(pathname) ? accounts(request) : NextResponse.next();
+
+  const rest = path.segments.length ? `/${path.segments.join("/")}` : "";
+  if (root) {
+    return NextResponse.redirect(`https://${path.slug}.${root}${rest || "/"}${search}`, 308);
+  }
+  const checked = await invitation(request, `/i/${path.slug}${rest}`);
+  if (checked) return checked;
+  return NextResponse.rewrite(new URL(`/c/${path.slug}${rest}${search}`, request.url));
 }
+
+/**
+ * Files served at /i/<slug>/<file> rather than redirected to the couple's
+ * address: the link preview image and the calendar file. (The matcher skips
+ * paths with a dot today; this keeps them safe if that changes.)
+ */
+const INVITATION_FILES: ReadonlySet<string> = new Set(["preview.png", "event.ics"]);
 
 /** A 404 response for an unknown invitation or section, or null to carry on. */
 async function invitation(request: NextRequest, pathname: string): Promise<NextResponse | null> {
@@ -199,8 +210,8 @@ async function invitation(request: NextRequest, pathname: string): Promise<NextR
   if (pkg === undefined) return null;
   if (pkg === null) return notFound(request);
   if (pkg === "archived") return ended(request);
-  // the link preview (/i/<slug>/preview.png) only needs the invitation to exist
-  if (path.segments.length === 1 && path.segments[0] === "preview.png") return null;
+  // the link preview and calendar file (/i/<slug>/preview.png, event.ics) only need the invitation to exist
+  if (path.segments.length === 1 && INVITATION_FILES.has(path.segments[0]!)) return null;
   if (!sectionExists(path.segments, pkg)) return notFound(request);
   return null;
 }

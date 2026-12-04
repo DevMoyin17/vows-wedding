@@ -30,6 +30,7 @@ import {
   pocketTop,
   portraitPiece,
   FOV,
+  WRAP_FLAP_EDGE,
   Z,
   type EnvelopeDims,
   type Framing,
@@ -370,6 +371,8 @@ function World({
       compiled.current = true;
       const sg = sealRef.current;
       if (sg) {
+        // nothing has been drawn yet: bring the camera's matrices up to date
+        camera.updateMatrixWorld();
         const v = sg.getWorldPosition(new THREE.Vector3());
         const r = tall ? piece.seal.r : d.sealR;
         const a = v.clone().project(camera);
@@ -1890,22 +1893,26 @@ function Wrap({
   const apex = sealLocal[0] + seal.r * 0.2;
   const sealY = sealLocal[1];
   const g = useMemo(() => {
+    // the flap covers about nine tenths of the envelope, its edge notched in
+    // to the seal; the vellum fills the notch and the strip beside it
+    const edgeX = W * WRAP_FLAP_EDGE;
     const flapPts: Pt[] = [
       [0, H / 2],
-      [W * 0.42, H / 2],
+      [edgeX, H / 2],
       [apex, sealY],
-      [W * 0.42, -H / 2],
+      [edgeX, -H / 2],
       [0, -H / 2],
     ];
-    const box = { x0: 0, y0: -H / 2, x1: W * 0.42, y1: H / 2 };
+    const box = { x0: 0, y0: -H / 2, x1: edgeX, y1: H / 2 };
     const vellumPts: Pt[] = [
-      [W * 0.42, H / 2],
-      [W * 0.72, H / 2],
-      [apex + W * 0.22, sealY],
-      [W * 0.72, -H / 2],
-      [W * 0.42, -H / 2],
+      [edgeX, H / 2],
+      [W, H / 2],
+      [W, -H / 2],
+      [edgeX, -H / 2],
       [apex, sealY],
     ];
+    // the vellum's print at its own proportions (560 × 2048), from the right edge
+    const vellumBox = { x0: W - H * (560 / 2048), y0: -H / 2, x1: W, y1: H / 2 };
     // the flap's paper has a thickness: its edge, under the printed face
     const edge = new THREE.ExtrudeGeometry(new THREE.Shape(flapPts.map(([x, y]) => V2(x, y))), {
       depth: 0.012,
@@ -1916,7 +1923,7 @@ function Wrap({
       flap: polygonWorldUv(flapPts),
       edge,
       sprigs: polygon(flapPts, box),
-      vellum: polygon(vellumPts),
+      vellum: polygon(vellumPts, vellumBox),
     };
   }, [W, H, apex, sealY]);
   useEffect(() => () => Object.values(g).forEach((x) => x.dispose()), [g]);

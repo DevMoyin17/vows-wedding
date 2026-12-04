@@ -235,9 +235,9 @@ function PackageStep({
             <p className="mt-1 text-sm text-ink">{designs.map((t) => t.name).join(" · ")}</p>
             <p className="mt-2 text-sm text-muted">
               {p.slug === "luxe"
-                ? "Opens with the 3D envelope, sealed with your monogram."
+                ? "Opens with a full-screen 3D envelope, sealed with your monogram."
                 : p.slug === "signature"
-                  ? "Opens with an animated card."
+                  ? "Opens with an animated card, sealed with your initials."
                   : "Opens straight onto your invitation."}
             </p>
             <ul className="mt-5 space-y-2 border-t border-ink/10 pt-5 text-sm text-ink">
@@ -518,7 +518,7 @@ export function Wizard({
                   <Field
                     label="Your invitation's address"
                     error={state.fields?.slug}
-                    hint="You can change it until your invitation goes live."
+                    hint="The link you share with your guests. You can change it until your invitation goes live."
                   >
                     <span className="flex items-stretch overflow-hidden rounded-xl border border-ink/15 bg-paper shadow-sm focus-within:border-wine focus-within:ring-4 focus-within:ring-wine/10">
                       {address.prefix && (
@@ -597,6 +597,14 @@ export function Wizard({
                       <dt className="text-muted">Package</dt>
                       <dd className="text-ink">
                         {packageInfo.name} · {packageInfo.price}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between gap-3">
+                      <dt className="text-muted">Address</dt>
+                      <dd className="min-w-0 text-right break-all text-ink">
+                        {address.prefix}
+                        {shownSlug || "your-names"}
+                        {address.suffix}
                       </dd>
                     </div>
                     <div className="flex justify-between gap-3">

@@ -70,7 +70,7 @@
   border-radius: 0;
   border-color: currentColor;
   background: transparent;
-  color: #fff;
+  color: var(--tc-gold-soft);
 }
 .sd-btn--foil,
 .cl-btn--main {
@@ -228,7 +228,7 @@
   justify-items: center;
   gap: 6px;
   padding: 22px 8px 18px;
-  border: 1px solid rgba(220, 199, 143, 0.45);
+  border: 1px solid color-mix(in srgb, var(--tc-gold-soft) 45%, transparent);
   border-radius: 4px;
   background: rgba(10, 8, 5, 0.28);
   backdrop-filter: blur(2px);
@@ -267,10 +267,10 @@
   font-size: clamp(44px, 12vw, 64px);
 }
 .cl--royalty .cl-btn--main {
-  border: 1px solid rgba(255, 255, 255, 0.8);
+  border: 0;
   border-radius: 0;
-  background: transparent;
-  color: #fff;
+  background: var(--foil-gradient, var(--tc-gold));
+  color: #1d160c;
 }
 .cl--royalty .cl-footer {
   color: rgba(255, 255, 255, 0.6);
@@ -805,7 +805,7 @@
 .page-section .scene.cl--midnight {
   min-height: 100svh;
   padding-inline: 0;
-  background: #121a33;
+  background: color-mix(in srgb, var(--tc-terracotta) 60%, var(--tc-terracotta-deep));
   color: #fff;
   text-align: left;
 }
@@ -1070,7 +1070,7 @@
 }
 .invitation-garden.invitation-garden .letter-card:nth-child(even) > :not(.letter-card__photo) {
   grid-column: 1;
-  text-align: right;
+  text-align: left;
 }
 .invitation-garden.invitation-garden .letter-card:nth-child(even) .letter-card__photo {
   grid-column: 2;
@@ -1132,7 +1132,7 @@
   opacity: 0.7;
 }
 .invitation-midnight.invitation-midnight .letter-card__photo figcaption::before {
-  content: "Fig. — ";
+  content: "Fig. ";
 }
 
 /* ============================================================ gallery ==== */

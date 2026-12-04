@@ -7,9 +7,11 @@ import {
   formatDayMonth,
   formatTime,
 } from "@/lib/invitation/dates";
-import { buildIcs, escapeText, fold } from "@/lib/invitation/ics";
+import { buildIcs, calendarEntry, calendarLink, escapeText, fold } from "@/lib/invitation/ics";
 import { featuresFor } from "@/lib/invitation/packages";
 import { invitationContentSchema } from "@/lib/invitation/schema";
+import { colourName, dressPalette, SWATCHES } from "@/lib/invitation/theme";
+import { saveTheDatePhoto } from "@/features/guest/lib/photos";
 import { templateAllowed, templateFor, templatesFor, TEMPLATES } from "@/lib/invitation/templates";
 import { buildInvitationView, type InvitationView } from "@/lib/invitation/view";
 
@@ -319,5 +321,57 @@ describe("messages", () => {
 
   it("uses the defaults when no wording is given", () => {
     expect(view({ package: "luxe" }).messages.welcome).toBe("An invitation awaits you");
+  });
+});
+
+describe("add to calendar", () => {
+  it("serves one ceremony when asked", () => {
+    const ics = buildIcs(view(), new Date("2026-12-01T00:00:00Z"), { event: 1 });
+    expect(ics.match(/BEGIN:VEVENT/g)).toHaveLength(1);
+    expect(ics).toContain("SUMMARY:Church wedding: Simeon & Janet");
+    expect(ics).not.toContain("—");
+  });
+
+  it("prefills Google, Outlook, Office 365 and Yahoo", () => {
+    const entry = calendarEntry(view(), 0);
+    const google = new URL(calendarLink("google", entry));
+    expect(google.host).toBe("calendar.google.com");
+    expect(google.searchParams.get("dates")).toBe("20270220T070000Z/20270220T093000Z");
+    expect(google.searchParams.get("location")).toContain("Richbam Junction");
+    const outlook = new URL(calendarLink("outlook", entry));
+    expect(outlook.host).toBe("outlook.live.com");
+    expect(outlook.searchParams.get("startdt")).toBe("2027-02-20T07:00:00.000Z");
+    expect(new URL(calendarLink("office365", entry)).host).toBe("outlook.office.com");
+    const yahoo = new URL(calendarLink("yahoo", entry));
+    expect(yahoo.searchParams.get("st")).toBe("20270220T070000Z");
+  });
+
+  it("covers the whole day without an event", () => {
+    const entry = calendarEntry(view());
+    expect(entry.start).toBe("2027-02-20T08:00:00+01:00");
+    expect(entry.end).toBe("2027-02-20T17:00:00+01:00");
+    expect(entry.details.split("\n").length).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe("guest page rules", () => {
+  it("shows at most 4 gallery photos on Signature and all of them on Luxe", () => {
+    expect(view({ package: "signature" }).content.gallery).toHaveLength(4);
+    expect(view({ package: "luxe" }).content.gallery).toHaveLength(seed.content.gallery.length);
+  });
+
+  it("draws the dress code palette from the design's colours", () => {
+    const own = dressPalette("royalty", undefined);
+    expect(own[0]).toEqual({ name: "Antique gold", color: SWATCHES.royalty[0]!.accent });
+    const picked = dressPalette("royalty", { accent: "#1f4d3a", metal: "#b8933a" });
+    expect(picked.map((c) => c.color)).toContain("#1f4d3a");
+    expect(colourName("#1c2a4c")).toBe("Navy");
+  });
+
+  it("never repeats the hero portrait on the save-the-date page", () => {
+    const content = structuredClone(view().content);
+    content.saveTheDatePhoto = content.heroPhoto;
+    const photo = saveTheDatePhoto(content);
+    expect(photo?.src).not.toBe(content.photos[content.heroPhoto!]!.src);
   });
 });

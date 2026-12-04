@@ -64,3 +64,15 @@ export const PACKAGE_FEATURES: Record<PackageSlug, Features> = {
 export function featuresFor(pkg: PackageSlug): Features {
   return PACKAGE_FEATURES[pkg];
 }
+
+/**
+ * Gallery photos each package shows (and lets the couple upload): none on
+ * Essential, 4 on Signature, unlimited on Luxe (the schema keeps a technical
+ * ceiling). The editor refuses uploads past it and the guest page never shows
+ * more, even if older content holds extra photos.
+ */
+export const GALLERY_LIMIT: Record<PackageSlug, number> = {
+  essential: 0,
+  signature: 4,
+  luxe: Number.POSITIVE_INFINITY,
+};

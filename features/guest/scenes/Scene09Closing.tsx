@@ -15,9 +15,12 @@ import { WaxSeal } from "../components/WaxSeal";
  *   royalty     "With love," over a full-bleed portrait, gold seal
  *   garden      an arched portrait, seal and script
  *   lace        a thank-you card with a seal
- *   coast       a polaroid, seal, "See you in <city>"
+ *   coast       seal and "See you in <city>"
  *   midnight    the back cover: "Fin." and a colophon
  *   terracotta  the coloured thank-you card (original; also Velvet)
+ *
+ * Essential opens straight onto the invitation, so its closing has no seal
+ * and nothing to replay.
  */
 type Actions = { onDetails: () => void; onReplay: () => void };
 
@@ -29,6 +32,7 @@ function useClosing() {
   return {
     view,
     city,
+    essential: view.package === "essential",
     place: country ? `${city}, ${country}` : city,
     photo: key ? photos[key] : undefined,
     child: reduced ? reducedChild : riseChild,
@@ -67,14 +71,17 @@ function Buttons({
   details?: string;
   replay?: string;
 }) {
+  const { essential } = useClosing();
   return (
     <div className="cl-actions">
       <button type="button" className="cl-btn cl-btn--main" onClick={onDetails}>
         {details}
       </button>
-      <button type="button" className="cl-btn cl-btn--text" onClick={onReplay}>
-        {replay}
-      </button>
+      {!essential && (
+        <button type="button" className="cl-btn cl-btn--text" onClick={onReplay}>
+          {replay}
+        </button>
+      )}
     </div>
   );
 }
@@ -82,15 +89,17 @@ function Buttons({
 /* ------------------------------------------------------------ royalty -- */
 
 function Royalty(actions: Actions) {
-  const { view, city, photo, child } = useClosing();
+  const { view, city, photo, child, essential } = useClosing();
   return (
     <section className="scene scene-thanks cl cl--royalty" aria-label="With love">
       <Photo photo={photo} alt="" width={1080} height={1600} sizes="100vw" className="cl-bg" />
       <span className="cl-veil" aria-hidden="true" />
       <Stage className="cl-inner">
-        <motion.div variants={child}>
-          <WaxSeal size={104} />
-        </motion.div>
+        {!essential && (
+          <motion.div variants={child}>
+            <WaxSeal size={104} />
+          </motion.div>
+        )}
         <motion.p className="cl-script" variants={child}>
           With love,
         </motion.p>
@@ -115,16 +124,18 @@ function Royalty(actions: Actions) {
 /* ------------------------------------------------------------- garden -- */
 
 function Garden(actions: Actions) {
-  const { view, city, photo, child } = useClosing();
+  const { view, city, photo, child, essential } = useClosing();
   return (
     <section className="scene scene-thanks cl cl--garden" aria-label="With love">
       <Stage className="cl-inner">
         <motion.div className="cl-arch" variants={child}>
           <Photo photo={photo} alt="" width={420} height={520} sizes="80vw" />
         </motion.div>
-        <motion.div className="cl-seal" variants={child}>
-          <WaxSeal size={78} />
-        </motion.div>
+        {!essential && (
+          <motion.div className="cl-seal" variants={child}>
+            <WaxSeal size={78} />
+          </motion.div>
+        )}
         <motion.p className="cl-script" variants={child}>
           With love,
         </motion.p>
@@ -146,12 +157,12 @@ function Garden(actions: Actions) {
 /* --------------------------------------------------------------- lace -- */
 
 function Lace(actions: Actions) {
-  const { view, child } = useClosing();
+  const { view, child, essential } = useClosing();
   return (
     <section className="scene scene-thanks cl cl--lace" aria-label="With gratitude">
       <Stage className="cl-inner">
         <motion.article className="cl-card" variants={child}>
-          <WaxSeal size={84} />
+          {!essential && <WaxSeal size={84} />}
           <p className="cl-script">With gratitude</p>
           <p className="cl-line">{view.messages.thankYou}</p>
           <span className="cl-dots" aria-hidden="true" />
@@ -170,24 +181,23 @@ function Lace(actions: Actions) {
 /* -------------------------------------------------------------- coast -- */
 
 function Coast(actions: Actions) {
-  const { view, city, photo, child } = useClosing();
+  const { view, city, child, essential } = useClosing();
   return (
     <section className="scene scene-thanks cl cl--coast" aria-label="See you there">
       <Stage className="cl-inner">
-        <motion.figure className="cl-polaroid" variants={child}>
-          <Photo photo={photo} alt="" width={340} height={300} sizes="80vw" />
-          <figcaption>
-            {city} · {view.dates.short.replace(/ · /g, ".")}
-          </figcaption>
-        </motion.figure>
-        <motion.div className="cl-seal" variants={child}>
-          <WaxSeal size={70} />
-        </motion.div>
+        {!essential && (
+          <motion.div className="cl-seal" variants={child}>
+            <WaxSeal size={70} />
+          </motion.div>
+        )}
         <motion.h1 className="cl-script" variants={child}>
           See you in {city}
         </motion.h1>
         <motion.p className="cl-line" variants={child}>
           With love, {view.couple.first} &amp; {view.couple.second}
+        </motion.p>
+        <motion.p className="cl-date" variants={child}>
+          {view.dates.short}
         </motion.p>
         <motion.div variants={child}>
           <Buttons {...actions} />
@@ -244,7 +254,7 @@ function Midnight(actions: Actions) {
 /* ---------------------------------------- terracotta + velvet (original) -- */
 
 function Classic({ onDetails, onReplay }: Actions) {
-  const { view, child } = useClosing();
+  const { view, child, essential } = useClosing();
   const reduced = useReducedMotion();
   return (
     <section className="scene scene-thanks" aria-label="With gratitude">
@@ -283,9 +293,11 @@ function Classic({ onDetails, onReplay }: Actions) {
         <button type="button" className="vbtn vbtn--foil" onClick={onDetails}>
           View the details
         </button>
-        <button type="button" className="vbtn vbtn--ghost" onClick={onReplay}>
-          Replay
-        </button>
+        {!essential && (
+          <button type="button" className="vbtn vbtn--ghost" onClick={onReplay}>
+            Replay
+          </button>
+        )}
       </motion.div>
 
       <p className="thanks-footer">Made with VOWS</p>

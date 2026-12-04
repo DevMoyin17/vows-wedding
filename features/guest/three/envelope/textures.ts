@@ -1016,14 +1016,17 @@ export function vellumTexture(color: string) {
 
 /** pale gold dried sprigs printed on the Velvet flap (transparent canvas) */
 export function flapSprigsTexture() {
-  const W = 520;
+  // the flap is nearly the envelope's width (about 1 : 1.9); the sprigs
+  // spray in from its hinged edge
+  const W = 1080;
   const H = 2048;
+  const reach = 600;
   const c = canvas(W, H);
   const g = ctx2d(c);
   const stem = "rgba(214,186,140,0.85)";
   const flower = "rgba(244,226,196,0.95)";
   for (let i = 0; i < 6; i++) {
-    drawGypsophila(g, W * 0.04, H * (0.1 + i * 0.16), W * 1.1, -Math.PI * (0.18 + (i % 3) * 0.1), {
+    drawGypsophila(g, 20, H * (0.1 + i * 0.16), reach, -Math.PI * (0.18 + (i % 3) * 0.1), {
       stem,
       flower,
       seed: 41 + i,

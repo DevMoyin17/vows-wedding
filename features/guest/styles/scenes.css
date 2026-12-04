@@ -127,25 +127,6 @@
   pointer-events: auto;
 }
 
-.scene-entrance__skip {
-  position: absolute;
-  z-index: 3;
-  left: 0;
-  right: 0;
-  bottom: 3.2%;
-  margin: 0;
-  text-align: center;
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: clamp(13px, 1.9cqh, 18px);
-  color: var(--color-text-accent);
-  opacity: 0;
-  transition: opacity 0.6s ease;
-  pointer-events: none;
-}
-[data-phase="hold"] .scene-entrance__skip {
-  opacity: 0.85;
-}
 [data-phase="hold"] {
   cursor: pointer;
 }
@@ -218,47 +199,13 @@
   letter-spacing: 0.02em;
 }
 
-.scene-entrance__music {
-  display: inline-flex;
-  align-items: center;
-  gap: 1.8cqw;
-  margin: 0;
-  font-size: clamp(9px, 3.33cqw, 14px);
-  line-height: 1.54;
-  color: var(--color-text-secondary);
+/* on phones the envelope waits a little lower (Scene01Entrance3D's
+   IDLE_SHIFT, 2.5%), and the words above and below it come down with it */
+.scene-entrance--3d[data-bp="mobile"][data-layout="envelope"] .scene-entrance__head {
+  top: 11.5%;
 }
-.scene-entrance__music .pill__bars {
-  width: clamp(24px, 9.03cqw, 36px);
-  height: clamp(24px, 9.03cqw, 36px);
-  padding: 0 2.3cqw;
-  align-items: center;
-  border-radius: 50%;
-  background: var(--color-bg-surface);
-  border: 0.8px solid var(--color-border);
-  justify-content: center;
-}
-.scene-entrance__music .pill__bars {
-  padding: 0 !important;
-  gap: 2.4px;
-  align-items: center;
-  justify-content: center;
-}
-.scene-entrance__music .pill__bars i {
-  width: 2.4px;
-  flex-shrink: 0;
-  border-radius: 1.2px;
-}
-.scene-entrance__music .pill__bars i:nth-child(1) {
-  height: 6.4px;
-}
-.scene-entrance__music .pill__bars i:nth-child(2) {
-  height: 12.8px;
-}
-.scene-entrance__music .pill__bars i:nth-child(3) {
-  height: 8.8px;
-}
-.scene-entrance__music .pill__bars i:nth-child(4) {
-  height: 11.2px;
+.scene-entrance--3d[data-bp="mobile"][data-layout="envelope"] .scene-entrance__cta {
+  top: 68.4%;
 }
 
 /* ------------------------------------------------------- scene 02 · card --- */
@@ -1918,17 +1865,6 @@
   font-size: 1.367cqh;
   letter-spacing: 0.027cqh;
 }
-.scene-entrance[data-bp="tablet"] .scene-entrance__music {
-  font-size: 1.27cqh;
-  line-height: 1.953cqh;
-  gap: 0.78cqh;
-}
-.scene-entrance[data-bp="tablet"] .scene-entrance__music .pill__bars {
-  width: 3.4375cqh;
-  height: 3.4375cqh;
-  padding: 0 0.9cqh;
-}
-
 /* "Now playing" chip 225:5566 — x541 y24 h44 */
 .scene-entrance[data-bp="tablet"] .scene-entrance__chip {
   top: 2.34%;
@@ -1978,19 +1914,6 @@
   font-size: 1.667cqh;
   letter-spacing: 0.0333cqh;
 }
-.scene-entrance[data-bp="desktop"] .scene-entrance__music {
-  font-size: 1.556cqh;
-  line-height: 2.444cqh;
-  gap: 1.333cqh;
-  white-space: normal;
-  text-align: center;
-}
-.scene-entrance[data-bp="desktop"] .scene-entrance__music .pill__bars {
-  width: 3.911cqh;
-  height: 3.911cqh;
-  padding: 0 1cqh;
-}
-
 /* "Now playing" chip 225:5510 — x1179 y24 h44, from the frame's right edge */
 .scene-entrance[data-bp="desktop"] .env-stage {
   flex-shrink: 0;
@@ -2323,11 +2246,6 @@
     height: 5.2cqh;
     font-size: 1.5cqh;
   }
-  .scene-entrance[data-bp="desktop"] .scene-entrance__music {
-    font-size: 1.4cqh;
-    line-height: 2.2cqh;
-    gap: 0.8cqh;
-  }
 }
 @media (min-width: 1024px) and (max-height: 650px) {
   .scene-entrance[data-bp="desktop"] .scene-entrance__cta {
@@ -2341,7 +2259,11 @@
 }
 
 /* ============================================================ wax seal === */
-/* Drawn in CSS with the couple's initials; templates set the colours. */
+/* Drawn in CSS with the couple's initials, modelled like the 3D opening's
+   seal: lit from the top left, an uneven puddle of wax with a rounded edge,
+   a disc pressed into it, raised initials and a soft shadow on the paper.
+   Everything is in shares of the seal, so it holds at any size; templates
+   set the colours. */
 .wax-seal {
   --seal-light: #e7c983;
   --seal-dark: #9b7633;
@@ -2350,36 +2272,85 @@
   display: inline-grid;
   place-items: center;
   flex: none;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.55), transparent 32%),
-    radial-gradient(circle at 50% 50%, var(--seal-light) 0%, var(--seal-dark) 78%);
-  box-shadow:
-    inset 0 2px 3px rgba(255, 255, 255, 0.4),
-    inset 0 -5px 9px rgba(0, 0, 0, 0.22),
-    0 6px 16px rgba(0, 0, 0, 0.22);
   color: var(--seal-ink);
   font-family: var(--font-display);
   user-select: none;
+  /* the shadow follows the wax's outline, not a box */
+  filter: drop-shadow(0 0.04em 0.03em rgba(0, 0, 0, 0.3))
+    drop-shadow(0.06em 0.22em 0.26em rgba(0, 0, 0, 0.26));
 }
+/* the puddle of wax, two uneven lobes so its outline is never a circle */
+.wax-seal__wax,
+.wax-seal::before {
+  content: "";
+  position: absolute;
+  background:
+    radial-gradient(120% 100% at 30% 22%, rgba(255, 255, 255, 0.5), transparent 38%),
+    radial-gradient(90% 90% at 72% 80%, rgba(0, 0, 0, 0.28), transparent 60%),
+    radial-gradient(circle at 42% 38%, var(--seal-light) 0%, var(--seal-dark) 92%);
+  box-shadow:
+    inset 0.05em 0.07em 0.06em rgba(255, 255, 255, 0.55),
+    inset -0.07em -0.1em 0.14em rgba(0, 0, 0, 0.34),
+    inset 0 0 0.04em rgba(0, 0, 0, 0.25);
+}
+.wax-seal::before {
+  inset: 3% 4% -4% -3%;
+  border-radius: 46% 54% 41% 59% / 55% 43% 57% 45%;
+  rotate: 18deg;
+}
+.wax-seal__wax {
+  inset: 1% -3% -3% 2%;
+  border-radius: 57% 43% 52% 48% / 44% 58% 42% 56%;
+}
+/* the disc the stamp pressed in: sunk below the wax, its edge catching the light */
 .wax-seal__rim {
   position: absolute;
-  inset: 13%;
+  inset: 15%;
   border-radius: 50%;
-  border: 1px solid rgba(0, 0, 0, 0.16);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+  background: radial-gradient(circle at 40% 35%, var(--seal-light), var(--seal-dark) 105%);
+  box-shadow:
+    0 0 0 0.035em rgba(255, 255, 255, 0.28),
+    0 0 0 0.07em rgba(0, 0, 0, 0.12),
+    inset 0.06em 0.09em 0.12em rgba(0, 0, 0, 0.38),
+    inset -0.05em -0.06em 0.08em rgba(255, 255, 255, 0.45);
+}
+/* a raised ring just inside the pressed edge, like the stamp's border */
+.wax-seal__rim::after {
+  content: "";
+  position: absolute;
+  inset: 9%;
+  border-radius: 50%;
+  border: 0.035em solid rgba(0, 0, 0, 0.14);
+  box-shadow:
+    0 -0.02em 0 rgba(255, 255, 255, 0.35),
+    inset 0 0.02em 0 rgba(255, 255, 255, 0.3);
 }
 .wax-seal__mono {
   position: relative;
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.02em;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+  /* raised from the disc: lit above, shadowed below */
+  text-shadow:
+    -0.03em -0.04em 0.02em rgba(255, 255, 255, 0.6),
+    0.03em 0.05em 0.04em rgba(0, 0, 0, 0.4);
 }
 .wax-seal__b {
   position: relative;
   top: 0.16em;
   margin-left: -0.06em;
+}
+/* a glint on the wax's shoulder */
+.wax-seal__gloss {
+  position: absolute;
+  left: 14%;
+  top: 9%;
+  width: 34%;
+  height: 20%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.7), transparent);
+  rotate: -32deg;
+  pointer-events: none;
 }
 
 /* ======================================================= gatefold opening === */
@@ -2590,12 +2561,6 @@
   letter-spacing: 0.2em;
   text-transform: uppercase;
 }
-.gatefold__music {
-  margin: 0;
-  font-size: 12px;
-  color: var(--gf-ink);
-  opacity: 0.65;
-}
 .scene-gatefold[data-phase]:not([data-phase="idle"]) .gatefold__cta,
 .scene-gatefold[data-phase]:not([data-phase="idle"]) .gatefold__head {
   opacity: 0;
@@ -2695,16 +2660,10 @@
   gap: 8px;
 }
 .scene-entrance--3d:is([data-layout="wrap"], [data-layout="gate"]) .tap-hint {
-  padding: 8px 16px 8px 10px;
+  padding: 7px 14px 7px 9px;
   border-radius: 999px;
   background: rgba(255, 252, 247, 0.82);
   color: #4a1520;
   box-shadow: 0 6px 18px rgba(40, 10, 15, 0.18);
   backdrop-filter: blur(6px);
-}
-.scene-entrance--3d:is([data-layout="wrap"], [data-layout="gate"]) .scene-entrance__music {
-  padding: 4px 12px 4px 4px;
-  border-radius: 999px;
-  background: rgba(255, 252, 247, 0.72);
-  color: #3b3026;
 }

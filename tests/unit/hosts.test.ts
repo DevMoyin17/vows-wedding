@@ -25,6 +25,6 @@ describe("invitation subdomains", () => {
 
   it("builds the public address", () => {
     expect(invitationUrl("ada-and-tobi", "vows.ng")).toBe("https://ada-and-tobi.vows.ng");
-    expect(invitationUrl("ada-and-tobi", null)).toMatch(/\/i\/ada-and-tobi$/);
+    expect(invitationUrl("ada-and-tobi", null)).toMatch(/[a-z0-9]\/ada-and-tobi$/);
   });
 });

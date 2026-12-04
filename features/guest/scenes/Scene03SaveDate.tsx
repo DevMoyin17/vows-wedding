@@ -5,8 +5,9 @@ import { motion, useReducedMotion } from "framer-motion";
 import { useInvitation } from "../context";
 import { inView, riseChild, reducedChild } from "../lib/motion";
 import { useCountdown } from "../lib/useCountdown";
-import { downloadWeddingIcs } from "../lib/calendar";
+import { AddToCalendar } from "../components/AddToCalendar";
 import { Photo } from "../components/Photo";
+import { saveTheDatePhoto } from "../lib/photos";
 
 /**
  * Scene 03 — save the date and the countdown. Each template composes it
@@ -44,7 +45,7 @@ function useSaveDate() {
     { value: n ? pad(n.minutes) : "--", label: "min" },
     { value: n ? pad(n.seconds) : "--", label: "sec" },
   ];
-  const { photos, saveTheDatePhoto, heroPhoto, city, timeZone } = view.content;
+  const { city, timeZone } = view.content;
   return {
     view,
     n,
@@ -53,9 +54,8 @@ function useSaveDate() {
     city,
     timeZone,
     child: reduced ? reducedChild : riseChild,
-    photo: saveTheDatePhoto ? photos[saveTheDatePhoto] : heroPhoto ? photos[heroPhoto] : undefined,
+    photo: saveTheDatePhoto(view.content),
     eventTime: view.events[0]?.time,
-    addToCalendar: () => downloadWeddingIcs(view),
   };
 }
 
@@ -105,11 +105,7 @@ function CalendarButton({
   s: ReturnType<typeof useSaveDate>;
 }) {
   if (s.married) return null;
-  return (
-    <button type="button" className={className} onClick={s.addToCalendar}>
-      Add to calendar
-    </button>
-  );
+  return <AddToCalendar className={className} />;
 }
 
 /** Year, month (1–12), day and weekday of the wedding in its own time zone. */
@@ -312,7 +308,7 @@ function Coast() {
             </div>
             <div>
               <dt>Boarding</dt>
-              <dd>{first?.time ?? "—"}</dd>
+              <dd>{first?.time ?? "To follow"}</dd>
             </div>
             <div>
               <dt>Gate</dt>

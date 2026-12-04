@@ -17,8 +17,9 @@ import { fetchGuest } from "@/lib/supabase/server";
 export type InvitationRouteProps = {
   params: Promise<{ slug: string; section?: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
-  /** "" on the couple's own subdomain (/s/<slug>, rewritten from <slug>.<root>). */
-  base?: string;
+  /** "" on the couple's own subdomain (/s/<slug>, rewritten from <slug>.<root>);
+   *  "slug" for /<slug> on the main site (/c/<slug>). */
+  base?: string | "slug";
 };
 
 const guestSchema = z.object({
@@ -95,7 +96,14 @@ async function InvitationRoute({ params, searchParams, base }: InvitationRoutePr
   const token = typeof query.g === "string" ? query.g.trim() : "";
   const guest = view.features.personalLinks && token ? await getGuest(slug, token) : null;
 
-  return <InvitationExperience view={view} guest={guest} initialScene={initialScene} base={base} />;
+  return (
+    <InvitationExperience
+      view={view}
+      guest={guest}
+      initialScene={initialScene}
+      base={base === "slug" ? `/${slug}` : base}
+    />
+  );
 }
 
 /**

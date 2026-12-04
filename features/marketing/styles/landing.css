@@ -891,6 +891,27 @@
     height: 740px;
   }
 }
+/* phones: a smaller fan so the copy and the mockups share the first screens */
+@media (max-width: 599px) {
+  .lp-hero__inner {
+    gap: 28px;
+  }
+  .lp-hero__phones {
+    height: clamp(360px, 104vw, 450px);
+  }
+  .lp-phone--front {
+    width: clamp(150px, 42vw, 200px);
+  }
+  .lp-phone--back {
+    width: clamp(116px, 32vw, 156px);
+  }
+  .lp-phone--left {
+    transform: translateX(-60%) rotate(-8deg) translateY(18px);
+  }
+  .lp-phone--right {
+    transform: translateX(60%) rotate(8deg) translateY(18px);
+  }
+}
 
 /* ------------------------------------------------------------- promises -- */
 .lp-promises {
@@ -1275,10 +1296,33 @@
 /* "The designs" follows "The experience" on the same background: one gap, not two */
 #designs.lp-section {
   padding-top: 8px;
+  padding-bottom: 56px;
+}
+#designs .lp-designs {
+  margin-top: 20px;
 }
 @media (min-width: 768px) {
   #designs.lp-section {
-    padding-top: 24px;
+    padding-top: 16px;
+    padding-bottom: 72px;
+  }
+}
+@media (min-width: 900px) {
+  #designs .lp-designs {
+    gap: 32px 28px;
+  }
+}
+
+/* Packages & pricing: a tighter frame around the cards */
+#templates.lp-section {
+  padding-block: 64px;
+}
+#templates .lp-section-head {
+  margin-bottom: 28px;
+}
+@media (min-width: 768px) {
+  #templates.lp-section {
+    padding-block: 80px;
   }
 }
 

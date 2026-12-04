@@ -1,8 +1,7 @@
 /**
  * Invitation addresses. With ROOT_DOMAIN set (e.g. "vows.ng") every invitation
- * lives on its own subdomain, https://ada-and-tobi.vows.ng; without it (local
- * development, previews before the domain exists) it lives at /i/<slug> on
- * the main site. Server-only: ROOT_DOMAIN is not exposed to the browser.
+ * lives on its own subdomain, https://ada-and-tobi.vows.ng; without it it
+ * lives at /<slug> on the main site, https://vows.com.ng/ada-and-tobi. Server-only: ROOT_DOMAIN is not exposed to the browser.
  */
 import { SITE_URL } from "@/lib/site";
 import { SLUG_PATTERN } from "@/lib/invitation/routing";
@@ -29,5 +28,5 @@ export function slugFromHost(host: string | null | undefined, root = rootDomain(
 
 /** The public address of an invitation, for links shown to couples and guests. */
 export function invitationUrl(slug: string, root = rootDomain()): string {
-  return root ? `https://${slug}.${root}` : `${SITE_URL.replace(/\/$/, "")}/i/${slug}`;
+  return root ? `https://${slug}.${root}` : `${SITE_URL.replace(/\/$/, "")}/${slug}`;
 }

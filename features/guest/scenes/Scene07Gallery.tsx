@@ -12,14 +12,15 @@ import { Lightbox, type LightboxItem } from "../components/Lightbox";
  * Scene 07 — the gallery. After each template's Figma "07 — Gallery" frame:
  *
  *   garden      "Little moments": two columns, alternate arches
- *   lace        "Photographs": mounted prints with italic captions
+ *   lace        "Photographs": mounted prints
  *   coast       "Wish you'd seen this": a wall of tilted polaroids
- *   midnight    "Contact sheet": a cover shot over a numbered grid
+ *   midnight    "Contact sheet": a cover shot over a grid
  *   terracotta  a continuous marquee of portraits (original; also Velvet)
  *
+ * Pictures only: no captions or numbers (each photo keeps its alt text).
  * Royalty (Essential) has no gallery.
  */
-type Item = LightboxItem & { caption?: string };
+type Item = LightboxItem;
 
 const GRID = new Set(["garden", "lace", "coast", "midnight"]);
 
@@ -32,7 +33,7 @@ export function Scene07Gallery() {
   const items: Item[] = view.content.gallery.flatMap((g) => {
     const photo = view.content.photos[g.photo];
     return photo
-      ? [{ photo, alt: g.alt ?? photo.alt ?? "", photoKey: g.photo, caption: g.caption }]
+      ? [{ photo, alt: g.alt ?? photo.alt ?? "", photoKey: g.photo }]
       : [];
   });
 
@@ -84,10 +85,13 @@ function Grid({
     >
       {cover && (
         <motion.figure className="gl-cover" variants={riseChild}>
-          <button type="button" onClick={() => onOpen(0)} aria-label={`View ${cover.alt}`}>
+          <button
+            type="button"
+            onClick={() => onOpen(0)}
+            aria-label={`View ${cover.alt || "photo"}`}
+          >
             <Photo photo={cover.photo} alt={cover.alt} width={720} height={520} sizes="100vw" />
           </button>
-          <figcaption>Cover shot{cover.caption ? ` — ${cover.caption}` : ""}</figcaption>
         </motion.figure>
       )}
       <ul className="gl-list">
@@ -97,7 +101,7 @@ function Grid({
               type="button"
               className="gl-print"
               onClick={() => onOpen(i + offset)}
-              aria-label={`View ${item.alt || item.caption || "photo"}`}
+              aria-label={`View ${item.alt || "photo"}`}
             >
               <span className="gl-print__img">
                 <Photo
@@ -107,9 +111,6 @@ function Grid({
                   height={440}
                   sizes="(min-width: 700px) 260px, 50vw"
                 />
-              </span>
-              <span className="gl-print__caption">
-                {slug === "midnight" ? String(i + offset + 1).padStart(2, "0") : item.caption}
               </span>
             </button>
           </motion.li>
@@ -131,7 +132,7 @@ function Marquee({ items, onOpen }: { items: Item[]; onOpen: (i: number) => void
                 key={`${copy}-${item.photoKey}-${i}`}
                 className="keepsake"
                 onClick={() => onOpen(i)}
-                aria-label={`View ${item.alt}`}
+                aria-label={`View ${item.alt || "photo"}`}
                 tabIndex={copy ? -1 : undefined}
               >
                 <span className="keepsake__printwrap">

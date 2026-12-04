@@ -411,7 +411,6 @@ export function DressCodeForm({
   id: string;
   initial: { eyebrow: string; title: string; intro: string; guide: string; palette: Colour[] };
 }) {
-  const { rows, add, remove } = useRows(initial.palette, () => ({ name: "", color: "#c9a961" }));
   return (
     <SectionForm id={id} section="dressCode">
       {(e) => (
@@ -434,37 +433,10 @@ export function DressCodeForm({
           </div>
           <TextArea label="Introduction" name="intro" defaultValue={initial.intro} rows={3} />
           <TextArea label="Guide for guests" name="guide" defaultValue={initial.guide} rows={3} />
-          <div>
-            <p className="text-sm font-medium text-ink">Your colours</p>
-            <div className="mt-2 space-y-3">
-              {rows.map(({ key, value: c }) => (
-                <div key={key} className="flex items-center gap-3">
-                  <input
-                    type="color"
-                    name={`palette.${key}.color`}
-                    defaultValue={c.color}
-                    aria-label="Colour"
-                    className="h-11 w-14 cursor-pointer rounded-lg border border-ink/15 bg-paper"
-                  />
-                  <input
-                    name={`palette.${key}.name`}
-                    defaultValue={c.name}
-                    placeholder="Champagne"
-                    aria-label="Colour name"
-                    className={inputClass}
-                  />
-                  <button type="button" className={removeButton} onClick={() => remove(key)}>
-                    Remove
-                  </button>
-                </div>
-              ))}
-            </div>
-            {rows.length < 6 && (
-              <button type="button" className={`${smallButton} mt-3`} onClick={add}>
-                + Add a colour
-              </button>
-            )}
-          </div>
+          <p className="text-sm text-muted">
+            The colour palette guests see comes from your design&apos;s colours, so the dress code
+            always matches your invitation. You can change the colours under Design.
+          </p>
         </>
       )}
     </SectionForm>

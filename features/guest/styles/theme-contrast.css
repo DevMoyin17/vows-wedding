@@ -1,0 +1,150 @@
+/* ==========================================================================
+   Colour and contrast, across every design. Loaded last.
+
+   1. Buttons in the couple's colours: foil buttons are drawn from the metal
+      (--metal-base / --metal-highlight, which the couple's choice sets)
+      without the dark foil edges, so dark text on them stays readable.
+   2. Text that fell below WCAG AA (4.5:1 body, 3:1 large) on some designs:
+      white on white where a design made the story's wedding card
+      transparent, gold on ivory, muted ink on sand.
+   Selectors double the template class to win over the template sheets.
+   ========================================================================== */
+
+/* -------------------------------------------------- 1. foil buttons ---- */
+
+.invitation-royalty.invitation-royalty,
+.invitation-garden.invitation-garden,
+.invitation-lace.invitation-lace,
+.invitation-coast.invitation-coast,
+.invitation-midnight.invitation-midnight,
+.invitation-velvet.invitation-velvet {
+  --foil-button: linear-gradient(
+    165deg,
+    var(--metal-base) 0%,
+    var(--metal-highlight) 50%,
+    var(--metal-base) 100%
+  );
+  --on-foil: color-mix(in srgb, var(--tc-ink, #241d0c) 55%, #000);
+}
+
+.invitation-royalty.invitation-royalty .vbtn--foil,
+.invitation-garden.invitation-garden .vbtn--foil,
+.invitation-lace.invitation-lace .vbtn--foil,
+.invitation-coast.invitation-coast .vbtn--foil,
+.invitation-midnight.invitation-midnight .vbtn--foil,
+.invitation-velvet.invitation-velvet .vbtn--foil,
+.invitation-velvet.invitation-velvet .venue-card__actions .vbtn--ink,
+.invitation-royalty.invitation-royalty .vbtn--onphoto,
+.invitation-midnight.invitation-midnight .vbtn--onphoto,
+.invitation-midnight.invitation-midnight .sd-btn--foil,
+.invitation-royalty.invitation-royalty .cl-btn--main,
+.invitation-garden.invitation-garden .cl-btn--main,
+.invitation-lace.invitation-lace .cl-btn--main,
+.invitation-midnight.invitation-midnight .cl-btn--main {
+  border: 0;
+  background: var(--foil-button);
+  color: var(--on-foil);
+}
+.invitation-royalty.invitation-royalty .vbtn--foil:hover:not([disabled]),
+.invitation-garden.invitation-garden .vbtn--foil:hover:not([disabled]),
+.invitation-lace.invitation-lace .vbtn--foil:hover:not([disabled]),
+.invitation-coast.invitation-coast .vbtn--foil:hover:not([disabled]),
+.invitation-midnight.invitation-midnight .vbtn--foil:hover:not([disabled]),
+.invitation-velvet.invitation-velvet .vbtn--foil:hover:not([disabled]) {
+  background: var(--foil-button);
+  filter: brightness(1.04);
+}
+
+/* terracotta's outline buttons: the deeper accent reads on its sand paper */
+.invitation-terracotta.invitation-terracotta .vbtn--white,
+.invitation-terracotta.invitation-terracotta .vbtn--ghost {
+  color: var(--tc-terracotta-deep);
+}
+
+/* --------------------------------- 2. the story's wedding card (wide) ---- */
+
+/* Garden, Coast and Midnight draw every story card on the page itself (no
+   coloured card), so the wedding chapter keeps the page's ink. */
+.invitation-garden.invitation-garden .letter-card--wide .letter-card__title,
+.invitation-coast.invitation-coast .letter-card--wide .letter-card__title,
+.invitation-midnight.invitation-midnight .letter-card--wide .letter-card__title,
+.invitation-garden.invitation-garden .letter-card--wide .letter-card__body,
+.invitation-coast.invitation-coast .letter-card--wide .letter-card__body,
+.invitation-midnight.invitation-midnight .letter-card--wide .letter-card__body,
+.invitation-midnight.invitation-midnight .letter-card--wide .letter-card__photo figcaption {
+  color: var(--tc-ink);
+}
+.invitation-garden.invitation-garden .letter-card--wide .letter-card__date,
+.invitation-coast.invitation-coast .letter-card--wide .letter-card__date,
+.invitation-midnight.invitation-midnight .letter-card--wide .letter-card__date,
+.invitation-garden.invitation-garden .letter-card--wide .letter-card__more,
+.invitation-coast.invitation-coast .letter-card--wide .letter-card__more,
+.invitation-midnight.invitation-midnight .letter-card--wide .letter-card__more {
+  color: var(--tc-terracotta);
+  border-color: color-mix(in srgb, var(--tc-terracotta) 45%, transparent);
+}
+
+/* where the wedding chapter is a coloured card, deepen it so its light text
+   passes on every accent the couple may pick */
+.invitation-royalty.invitation-royalty .letter-card--wide,
+.invitation-lace.invitation-lace .letter-card--wide,
+.invitation-terracotta.invitation-terracotta .letter-card--wide {
+  background: color-mix(in srgb, var(--tc-terracotta) 78%, #000);
+}
+.invitation-royalty.invitation-royalty .letter-card--wide .letter-card__body,
+.invitation-lace.invitation-lace .letter-card--wide .letter-card__body,
+.invitation-terracotta.invitation-terracotta .letter-card--wide .letter-card__body {
+  color: var(--tc-paper);
+}
+
+/* the coloured thank-you card (Terracotta) */
+.invitation-terracotta.invitation-terracotta .thanks-card {
+  background: color-mix(in srgb, var(--tc-terracotta) 78%, #000);
+}
+.invitation-terracotta.invitation-terracotta .thanks-card__line,
+.invitation-terracotta.invitation-terracotta .thanks-card__date {
+  color: var(--tc-paper);
+}
+
+/* ------------------------------------------------- 2. gold on ivory ---- */
+
+/* Royalty's section kickers were metal gold on near-white */
+.invitation-royalty.invitation-royalty .scene:not(.scene-reply) .scene-head .kicker,
+.invitation-royalty.invitation-royalty .save-date__head .kicker {
+  color: var(--tc-terracotta);
+}
+/* the decorative ampersands: large, so 3:1 */
+.invitation-garden.invitation-garden .cv-amp,
+.invitation-garden.invitation-garden .cl-amp {
+  color: var(--tc-terracotta);
+}
+.invitation-lace.invitation-lace .cv-amp,
+.invitation-lace.invitation-lace .cl-amp {
+  color: var(--tc-gold-deep);
+}
+
+/* Coast's boarding pass labels */
+.invitation-coast.invitation-coast .sd-pass__label,
+.invitation-coast.invitation-coast .sd-pass__facts dt {
+  opacity: 1;
+  color: var(--tc-muted);
+}
+
+/* Velvet: antique gold on cream paper */
+.invitation-velvet.invitation-velvet .letter-card:not(.letter-card--wide) .letter-card__date,
+.invitation-velvet.invitation-velvet .dress-card__eyebrow,
+.invitation-velvet.invitation-velvet .scene-reply .scene-head .kicker {
+  color: color-mix(in srgb, var(--inv-gold-deep) 78%, #000);
+}
+.invitation-velvet.invitation-velvet .thanks-footer {
+  color: rgba(245, 238, 221, 0.72);
+}
+
+/* Terracotta's card ampersand, in whatever metal the couple picks */
+.invitation-terracotta.invitation-terracotta .invite-card__amp {
+  color: var(--tc-gold-deep);
+}
+/* Midnight's footer on the dark back cover */
+.invitation-midnight.invitation-midnight .cl--midnight .cl-footer {
+  color: rgba(255, 255, 255, 0.72);
+}

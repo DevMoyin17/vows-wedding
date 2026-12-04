@@ -115,7 +115,7 @@ export function replyEmail(p: {
     heading: `${esc(p.guest)} ${esc(what)}`,
     paragraphs: [
       ...(p.note ? [`“${esc(p.note)}”`] : []),
-      "Every reply is in your dashboard, with totals and a download.",
+      "You can see every reply, and your running totals, in your dashboard.",
     ],
     button: { label: "See your replies", href: p.repliesUrl },
   });
@@ -131,7 +131,7 @@ export function deadlineReminderEmail(p: {
     heading: "Replies close soon",
     paragraphs: [
       `Your RSVP deadline is ${esc(p.deadline)}. ${p.replies} ${p.replies === 1 ? "guest has" : "guests have"} replied so far.`,
-      "A gentle nudge on WhatsApp to anyone who hasn’t usually does it.",
+      "If someone hasn’t replied yet, a friendly WhatsApp message usually does the trick.",
     ],
     button: { label: "See your replies", href: p.repliesUrl },
   });

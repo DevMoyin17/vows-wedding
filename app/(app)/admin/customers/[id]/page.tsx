@@ -56,7 +56,7 @@ async function Customer({ params }: PageProps<"/admin/customers/[id]">) {
                 {c.orders.map((o) => (
                   <tr key={o.id}>
                     <td className="px-4 py-3 text-muted">{when(o.createdAt)}</td>
-                    <td className="px-4 py-3">{o.slug ?? "—"}</td>
+                    <td className="px-4 py-3">{o.slug ?? "Deleted invitation"}</td>
                     <td className="px-4 py-3">
                       {PACKAGE_NAMES[o.package]}
                       {o.kind === "upgrade" ? " (upgrade)" : ""}

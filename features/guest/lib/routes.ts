@@ -1,6 +1,6 @@
 /**
  * Clean, readable URLs for an invitation. Every section lives under the
- * couple's invitation base (/i/<slug>) so the marketing site owns `/`.
+ * couple's invitation base (/<slug>) so the marketing site owns `/`.
  *
  * Scene numbers are historical and skip 5 (a removed section). They are kept
  * because scene CSS classes and analytics refer to them.
@@ -19,7 +19,7 @@ export const SLUGS: Record<SceneNumber, string> = {
 };
 
 export function invitationBase(slug: string): string {
-  return `/i/${slug}`;
+  return `/${slug}`;
 }
 
 /** The scene for a section slug (the last URL segment); unknown or empty → 1. */

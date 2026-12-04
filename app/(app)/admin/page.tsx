@@ -12,7 +12,7 @@ import { templateFor } from "@/lib/invitation/templates";
 export const metadata: Metadata = { title: "Admin" };
 
 function pct(n: number, d: number) {
-  return d ? `${Math.round((n / d) * 100)}%` : "—";
+  return d ? `${Math.round((n / d) * 100)}%` : "No data";
 }
 
 /** Sign-ups per week as a small bar chart. */
@@ -120,7 +120,7 @@ async function Overview() {
                         {o.slug ?? "invitation"}
                       </Link>
                     ) : (
-                      "—"
+                      "Deleted invitation"
                     )}{" "}
                     <span className="text-muted">· {PACKAGE_NAMES[o.package]}</span>
                   </span>

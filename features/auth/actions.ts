@@ -55,7 +55,16 @@ export async function signUp(_prev: AuthFormState, data: FormData): Promise<Auth
     },
   });
   if (error) return { error: authMessage(error), values };
-  if (result.user && (result.user.identities?.length ?? 0) > 0) {
+  // Supabase answers a sign-up for an email that already has an account with
+  // a user that has no identities, and sends nothing. Say so instead of
+  // waiting on an email that will never come.
+  if (result.user && (result.user.identities?.length ?? 0) === 0) {
+    return {
+      error: "An account with this email already exists. Sign in, or reset your password.",
+      values,
+    };
+  }
+  if (result.user) {
     const to = { email: parsed.data.email, name: parsed.data.fullName };
     after(() => sendWelcome(to));
   }

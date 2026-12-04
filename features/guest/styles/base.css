@@ -830,16 +830,16 @@ select {
 .tap-hint {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 11px;
   margin: 14px auto 0;
   padding: 10px 14px;
   border: 0;
   background: none;
   color: var(--color-text-accent);
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.24em;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -855,8 +855,8 @@ select {
 }
 .tap-hint__ring {
   position: relative;
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
   background: currentColor;
 }

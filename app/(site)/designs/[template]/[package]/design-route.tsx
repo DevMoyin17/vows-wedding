@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { InvitationExperience } from "@/features/guest/InvitationExperience";
 import { sceneFromSegment } from "@/features/guest/lib/routes";
+import type { GuestInfo } from "@/features/guest/context";
+import { GALLERY_LIMIT } from "@/lib/editor/media";
 import { getInvitationView } from "@/lib/invitation/load";
 import { featuresFor } from "@/lib/invitation/packages";
 import { sectionExists } from "@/lib/invitation/routing";
@@ -12,6 +14,18 @@ import { DEMO_SLUG } from "@/lib/site";
 type Props = { params: Promise<{ template: string; package: string; section?: string }> };
 
 const PACKAGES = ["essential", "signature", "luxe"] as const;
+
+/**
+ * On Luxe every guest gets a personal link: the preview opens as one such guest,
+ * so the reply card shows their name and reserved seats. Replies stay off.
+ */
+const SAMPLE_GUEST: GuestInfo = {
+  token: "preview",
+  name: "Adaeze Okafor",
+  firstName: "Adaeze",
+  seatsAllowed: 2,
+  reply: null,
+};
 
 /**
  * /designs/<template>/<package>[/<section>]: any design, as the chosen package
@@ -35,24 +49,24 @@ async function DesignRoute({ params }: Props) {
     package: plan,
     template: t,
     features,
-    // the design's own colours, not the demo couple's
-    content: { ...demo.content, theme: undefined },
+    content: {
+      ...demo.content,
+      // the design's own colours, not the demo couple's
+      theme: undefined,
+      // the gallery holds what the package allows (Signature 4, Luxe all)
+      gallery: demo.content.gallery.slice(0, GALLERY_LIMIT[plan]),
+    },
     messages: features.customMessages ? demo.messages : DEFAULT_MESSAGES,
   };
 
   return (
-    <>
-      <p className="preview-ribbon" role="note">
-        Preview · {t.name}
-      </p>
-      <InvitationExperience
-        view={view}
-        guest={null}
-        initialScene={sceneFromSegment(section)}
-        base={`/designs/${template}/${plan}`}
-        preview
-      />
-    </>
+    <InvitationExperience
+      view={view}
+      guest={features.personalLinks ? SAMPLE_GUEST : null}
+      initialScene={sceneFromSegment(section)}
+      base={`/designs/${template}/${plan}`}
+      preview
+    />
   );
 }
 

@@ -8,9 +8,9 @@ import { PearlDivider } from "../components/PearlDivider";
 import { Sparkles } from "../components/Sparkles";
 import { WaxSeal } from "../components/WaxSeal";
 import { Flourish } from "../components/Flourish";
+import { AddToCalendar } from "../components/AddToCalendar";
 import { useInvitation } from "../context";
 import { headingsFor } from "../lib/headings";
-import { downloadWeddingIcs } from "../lib/calendar";
 import { inView, riseChild, reducedChild } from "../lib/motion";
 import {
   readRememberedReply,
@@ -203,13 +203,7 @@ export function Scene08Rsvp({ onNext, onDetails }: { onNext: () => void; onDetai
         </motion.div>
 
         <div className="reply-done__actions">
-          <button
-            type="button"
-            className="vbtn vbtn--foil reply-done__cta"
-            onClick={() => downloadWeddingIcs(view)}
-          >
-            Add to calendar
-          </button>
+          <AddToCalendar className="vbtn vbtn--foil reply-done__cta" />
           <button type="button" className="vbtn vbtn--white reply-done__cta" onClick={onDetails}>
             View the locations
           </button>
@@ -243,7 +237,7 @@ export function Scene08Rsvp({ onNext, onDetails }: { onNext: () => void; onDetai
                 ? ` · ${saved.attendingCount} ${saved.attendingCount === 1 ? "guest" : "guests"}`
                 : ""}
             </strong>
-            .{view.rsvp.byFull ? ` You can update it until ${view.rsvp.byFull}.` : ""}
+            .
           </p>
         </motion.div>
         <div className="reply-done__actions">
@@ -274,8 +268,8 @@ export function Scene08Rsvp({ onNext, onDetails }: { onNext: () => void; onDetai
           <WaxSeal size={64} className="reply-done__seal" />
           <p className="type-title">RSVPs are now closed</p>
           <p className="type-body-lg text-secondary reply-done__line">
-            The couple are finalising numbers with the venue.
-            {whatsapp ? " If you need to reach them, message the couple on WhatsApp." : ""}
+            The couple are confirming numbers with the venue.
+            {whatsapp ? " If you need to reach them, send them a message on WhatsApp." : ""}
           </p>
         </motion.div>
         {whatsapp && (
@@ -295,7 +289,6 @@ export function Scene08Rsvp({ onNext, onDetails }: { onNext: () => void; onDetai
   }
 
   /* ---------------------------------------------------------------- form -- */
-  const initial = (name.trim()[0] || "G").toUpperCase();
   const titled = headingsFor(view.template.slug).rsvp;
 
   return (
@@ -309,9 +302,7 @@ export function Scene08Rsvp({ onNext, onDetails }: { onNext: () => void; onDetai
       >
         {titled ? (
           <>
-            <p className="kicker">
-              {view.rsvp.by ? `Kindly reply by ${view.rsvp.by}` : "Kindly reply"}
-            </p>
+            <p className="kicker">RSVP</p>
             <h1 className="type-display reply-title">{titled.title}</h1>
           </>
         ) : (
@@ -320,7 +311,7 @@ export function Scene08Rsvp({ onNext, onDetails }: { onNext: () => void; onDetai
             <p className="reply-mark" aria-hidden="true">
               RS<span>VP</span>
             </p>
-            {view.rsvp.by && <h1>by {view.rsvp.by}</h1>}
+            <h1 className="visually-hidden">RSVP</h1>
           </>
         )}
       </motion.header>
@@ -338,9 +329,6 @@ export function Scene08Rsvp({ onNext, onDetails }: { onNext: () => void; onDetai
         <Flourish corner="tr" />
 
         <div className="reply-name">
-          <span className="reply-name__initial" aria-hidden="true">
-            {initial}
-          </span>
           <div className="reply-name__field">
             <label className="visually-hidden" htmlFor="rsvp-name">
               Your full name

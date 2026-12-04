@@ -14,11 +14,13 @@ export const metadata: Metadata = {
 
 const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : undefined);
 
-/** How an address is written: <slug>.<domain> once the domain exists, …/i/<slug> until then. */
+/**
+ * How an address is written: <site host>/<slug>, e.g. vows-wedding.vercel.app/ada-and-tobi.
+ * Invitations live on the main site while subdomains are not in use, so the
+ * address stays path-style even where ROOT_DOMAIN is set.
+ */
 function addressParts() {
-  const root = process.env.ROOT_DOMAIN?.trim();
-  if (root) return { prefix: "", suffix: `.${root}` };
-  return { prefix: `${new URL(SITE_URL).host}/i/`, suffix: "" };
+  return { prefix: `${new URL(SITE_URL).host}/`, suffix: "" };
 }
 
 async function Onboarding({ searchParams }: PageProps<"/new">) {
@@ -34,9 +36,15 @@ async function Onboarding({ searchParams }: PageProps<"/new">) {
     price: formatNaira(catalogue.prices[p.slug]),
     description: p.description,
     badge: p.badge,
-    // the design is now chosen separately, and "coming soon" items are not promised here
+    // the design is chosen separately, the card names the opening itself, and
+    // "coming soon" items are not promised here
     features: p.features
-      .filter((f) => !f.soon && !/^(\d+ designs|All \d+ designs)/i.test(f.text))
+      .filter(
+        (f) =>
+          !f.soon &&
+          !/^(\d+ designs|All \d+ designs)/i.test(f.text) &&
+          !/^Opens |opening/i.test(f.text),
+      )
       .map((f) => f.text),
   }));
 

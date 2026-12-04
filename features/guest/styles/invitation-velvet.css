@@ -5,24 +5,31 @@
    ========================================================================== */
 
 .invitation-velvet {
-  --inv-wine-950: #1a050b;
-  --inv-wine-900: #2a0b14;
-  --inv-wine-850: #310d18;
-  --inv-wine-800: #3a0f1d;
-  --inv-wine-700: #4a1426;
-  --inv-wine-600: #5e1a31;
+  /* The couple's colours (lib/invitation/theme.ts) override these two
+     families; every wine and gold below is derived from them. */
+  --tc-terracotta: #6b1a29;
+  --tc-gold: #c9a961;
+  --tc-gold-soft: #e2cd9a;
+  --tc-gold-deep: #94742f;
+
+  --inv-wine-950: color-mix(in srgb, var(--tc-terracotta) 24%, #000);
+  --inv-wine-900: color-mix(in srgb, var(--tc-terracotta) 40%, #000);
+  --inv-wine-850: color-mix(in srgb, var(--tc-terracotta) 46%, #000);
+  --inv-wine-800: color-mix(in srgb, var(--tc-terracotta) 55%, #000);
+  --inv-wine-700: color-mix(in srgb, var(--tc-terracotta) 70%, #000);
+  --inv-wine-600: color-mix(in srgb, var(--tc-terracotta) 88%, #000);
   --inv-cream: #f5eedd;
   --inv-cream-soft: #eadfc6;
   --inv-paper: #f5eedc;
   --inv-paper-deep: #efe5d0;
-  --inv-gold: #c9a961;
-  --inv-gold-soft: #e2cd9a;
-  --inv-gold-deep: #94742f;
-  --inv-wine-ink: #3a0f1c;
-  --inv-wine-muted: #74585f;
-  --inv-wine-line: rgba(58, 15, 28, 0.18);
-  --inv-gold-line: rgba(201, 169, 97, 0.34);
-  --inv-gold-line-strong: rgba(201, 169, 97, 0.62);
+  --inv-gold: var(--tc-gold);
+  --inv-gold-soft: var(--tc-gold-soft);
+  --inv-gold-deep: var(--tc-gold-deep);
+  --inv-wine-ink: color-mix(in srgb, var(--tc-terracotta) 55%, #000);
+  --inv-wine-muted: color-mix(in srgb, var(--tc-terracotta) 40%, #7d7377);
+  --inv-wine-line: color-mix(in srgb, var(--inv-wine-ink) 18%, transparent);
+  --inv-gold-line: color-mix(in srgb, var(--inv-gold) 34%, transparent);
+  --inv-gold-line-strong: color-mix(in srgb, var(--inv-gold) 62%, transparent);
 
   /* Remap the shared tokens so the invitation chrome and base components
      inherit the velvet palette without touching the landing pages. */
@@ -37,9 +44,9 @@
   --color-text-secondary: rgba(245, 238, 221, 0.68);
   --color-text-accent: var(--inv-gold);
   --color-accent-decorative: var(--inv-gold-soft);
-  --color-stitch: rgba(201, 169, 97, 0.55);
-  --color-border: rgba(201, 169, 97, 0.26);
-  --color-border-strong: rgba(201, 169, 97, 0.58);
+  --color-stitch: color-mix(in srgb, var(--inv-gold) 55%, transparent);
+  --color-border: color-mix(in srgb, var(--inv-gold) 26%, transparent);
+  --color-border-strong: color-mix(in srgb, var(--inv-gold) 58%, transparent);
   --color-focus: var(--inv-gold-soft);
   --color-error: #e0a08a;
   --color-on-photo: var(--inv-cream);
@@ -70,7 +77,7 @@
 }
 
 .invitation-velvet ::selection {
-  background: rgba(201, 169, 97, 0.35);
+  background: color-mix(in srgb, var(--inv-gold) 35%, transparent);
   color: var(--inv-wine-950);
 }
 
@@ -82,7 +89,7 @@
 
 .invitation-velvet .topbar.is-stuck {
   background: rgba(28, 6, 12, 0.92);
-  border-bottom: 1px solid rgba(201, 169, 97, 0.22);
+  border-bottom: 1px solid color-mix(in srgb, var(--inv-gold) 22%, transparent);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
 }
@@ -110,7 +117,7 @@
 
 .invitation-velvet .pill {
   background: rgba(245, 238, 221, 0.04);
-  border-color: rgba(201, 169, 97, 0.36);
+  border-color: color-mix(in srgb, var(--inv-gold) 36%, transparent);
   color: var(--inv-cream);
 }
 .invitation-velvet .pill:hover {
@@ -149,20 +156,20 @@
 }
 .invitation-velvet .menu-panel {
   background: var(--inv-wine-950);
-  border-left: 1px solid rgba(201, 169, 97, 0.24);
+  border-left: 1px solid color-mix(in srgb, var(--inv-gold) 24%, transparent);
   color: var(--inv-cream);
 }
 .invitation-velvet .menu-panel__head {
-  border-bottom: 1px solid rgba(201, 169, 97, 0.18);
+  border-bottom: 1px solid color-mix(in srgb, var(--inv-gold) 18%, transparent);
   padding-bottom: 18px;
 }
 .invitation-velvet .menu-list a {
-  border-top-color: rgba(201, 169, 97, 0.16);
+  border-top-color: color-mix(in srgb, var(--inv-gold) 16%, transparent);
   color: var(--inv-cream);
   padding-block: 15px;
 }
 .invitation-velvet .menu-list a:hover {
-  background: rgba(201, 169, 97, 0.07);
+  background: color-mix(in srgb, var(--inv-gold) 7%, transparent);
 }
 .invitation-velvet .menu-list a .num {
   color: var(--inv-gold);
@@ -180,7 +187,7 @@
 .invitation-velvet .toast {
   background: var(--inv-paper);
   color: var(--inv-wine-ink);
-  border: 1px solid rgba(148, 116, 47, 0.3);
+  border: 1px solid color-mix(in srgb, var(--inv-gold-deep) 30%, transparent);
 }
 .invitation-velvet .toast__dot {
   background: #9b3b24;
@@ -222,7 +229,7 @@
 
 .invitation-velvet .page-section .scene-card {
   background:
-    radial-gradient(80% 60% at 50% 0%, rgba(201, 169, 97, 0.08), transparent 62%),
+    radial-gradient(80% 60% at 50% 0%, color-mix(in srgb, var(--inv-gold) 8%, transparent), transparent 62%),
     var(--inv-wine-900);
   padding-block: calc(96px + env(safe-area-inset-top)) calc(76px + env(safe-area-inset-bottom));
   padding-inline: 20px;
@@ -251,7 +258,7 @@
   border: 1px solid var(--inv-gold-line-strong);
   border-radius: 2px;
   background:
-    radial-gradient(90% 70% at 82% 10%, rgba(201, 169, 97, 0.1), transparent 64%),
+    radial-gradient(90% 70% at 82% 10%, color-mix(in srgb, var(--inv-gold) 10%, transparent), transparent 64%),
     linear-gradient(
       160deg,
       var(--inv-wine-700) 0%,
@@ -262,7 +269,7 @@
 }
 .invitation-velvet .invite-card::before {
   inset: 10px;
-  border: 1px solid rgba(201, 169, 97, 0.24);
+  border: 1px solid color-mix(in srgb, var(--inv-gold) 24%, transparent);
   border-radius: 0;
   opacity: 1;
   z-index: 0;
@@ -281,7 +288,7 @@
   aspect-ratio: 4 / 5;
   margin-inline: auto;
   padding: 7px;
-  border: 1px solid rgba(201, 169, 97, 0.55);
+  border: 1px solid color-mix(in srgb, var(--inv-gold) 55%, transparent);
   border-radius: 999px 999px 6px 6px;
   overflow: visible;
   background: rgba(28, 6, 12, 0.35);
@@ -420,13 +427,13 @@
 }
 .invitation-velvet .invite-card .vbtn--white {
   background: transparent;
-  border: 1px solid rgba(201, 169, 97, 0.5);
+  border: 1px solid color-mix(in srgb, var(--inv-gold) 50%, transparent);
   color: var(--inv-cream);
   box-shadow: none;
 }
 .invitation-velvet .invite-card .vbtn--white:hover {
   border-color: var(--inv-gold-soft);
-  background: rgba(201, 169, 97, 0.08);
+  background: color-mix(in srgb, var(--inv-gold) 8%, transparent);
   color: var(--inv-gold-soft);
 }
 
@@ -452,7 +459,7 @@
 
 .invitation-velvet .page-section .scene-save-date {
   background:
-    radial-gradient(70% 46% at 50% 12%, rgba(201, 169, 97, 0.08), transparent 68%),
+    radial-gradient(70% 46% at 50% 12%, color-mix(in srgb, var(--inv-gold) 8%, transparent), transparent 68%),
     var(--inv-wine-900);
   padding-top: calc(100px + env(safe-area-inset-top));
   padding-bottom: calc(52px + env(safe-area-inset-bottom));
@@ -502,7 +509,7 @@
   letter-spacing: 0.02em;
 }
 .invitation-velvet .save-date__unit + .save-date__unit {
-  border-left-color: rgba(201, 169, 97, 0.4);
+  border-left-color: color-mix(in srgb, var(--inv-gold) 40%, transparent);
 }
 .invitation-velvet .save-date__label {
   margin-top: 4px;
@@ -523,7 +530,7 @@
   min-height: 46px;
   height: 46px;
   padding: 0 26px;
-  border: 1px solid rgba(201, 169, 97, 0.55);
+  border: 1px solid color-mix(in srgb, var(--inv-gold) 55%, transparent);
   border-radius: 2px;
   background: rgba(28, 6, 12, 0.35);
   color: var(--inv-cream);
@@ -588,10 +595,10 @@
   flex-direction: column;
   gap: 16px;
   padding: 28px 26px;
-  border: 1px solid rgba(148, 116, 47, 0.28);
+  border: 1px solid color-mix(in srgb, var(--inv-gold-deep) 28%, transparent);
   border-radius: 2px;
   background: #fbf5e7;
-  box-shadow: 0 20px 44px rgba(58, 15, 28, 0.07);
+  box-shadow: 0 20px 44px color-mix(in srgb, var(--inv-wine-ink) 7%, transparent);
   color: var(--inv-wine-ink);
   text-align: left;
 }
@@ -599,7 +606,7 @@
   content: "";
   position: absolute;
   inset: 6px;
-  border: 1px solid rgba(148, 116, 47, 0.14);
+  border: 1px solid color-mix(in srgb, var(--inv-gold-deep) 14%, transparent);
   pointer-events: none;
 }
 .invitation-velvet .letter-card > * {
@@ -648,7 +655,7 @@
   letter-spacing: 0.16em;
   text-decoration: none;
   text-transform: uppercase;
-  border-bottom: 1px solid rgba(58, 15, 28, 0.4);
+  border-bottom: 1px solid color-mix(in srgb, var(--inv-wine-ink) 40%, transparent);
 }
 .invitation-velvet .letter-card__more:hover {
   opacity: 1;
@@ -663,13 +670,13 @@
   --color-text-accent: var(--inv-gold-soft);
 
   background:
-    radial-gradient(90% 80% at 90% 0%, rgba(201, 169, 97, 0.12), transparent 62%),
+    radial-gradient(90% 80% at 90% 0%, color-mix(in srgb, var(--inv-gold) 12%, transparent), transparent 62%),
     var(--inv-wine-800);
   border-color: var(--inv-gold-line-strong);
   color: var(--inv-cream);
 }
 .invitation-velvet .letter-card--wide::before {
-  border-color: rgba(201, 169, 97, 0.22);
+  border-color: color-mix(in srgb, var(--inv-gold) 22%, transparent);
 }
 .invitation-velvet .letter-card--wide .letter-card__date {
   color: var(--inv-gold-soft);
@@ -682,7 +689,7 @@
 }
 .invitation-velvet .letter-card--wide .letter-card__more {
   color: var(--inv-gold-soft);
-  border-color: rgba(201, 169, 97, 0.5);
+  border-color: color-mix(in srgb, var(--inv-gold) 50%, transparent);
 }
 
 /* ------------------------------------------------ scene 06 · locations ---- */
@@ -714,10 +721,10 @@
   flex-direction: column;
   align-items: center;
   padding: 14px 14px 22px;
-  border: 1px solid rgba(201, 169, 97, 0.4);
+  border: 1px solid color-mix(in srgb, var(--inv-gold) 40%, transparent);
   border-radius: 2px;
   background:
-    radial-gradient(100% 70% at 50% 0%, rgba(201, 169, 97, 0.06), transparent 60%),
+    radial-gradient(100% 70% at 50% 0%, color-mix(in srgb, var(--inv-gold) 6%, transparent), transparent 60%),
     linear-gradient(170deg, var(--inv-wine-700), var(--inv-wine-850));
   box-shadow: 0 22px 48px rgba(14, 2, 6, 0.24);
   color: var(--inv-cream);
@@ -727,7 +734,7 @@
   content: "";
   position: absolute;
   inset: 6px;
-  border: 1px solid rgba(201, 169, 97, 0.16);
+  border: 1px solid color-mix(in srgb, var(--inv-gold) 16%, transparent);
   pointer-events: none;
 }
 .invitation-velvet .venue-card > * {
@@ -739,7 +746,7 @@
   max-width: none;
   height: clamp(170px, 24vw, 230px);
   margin: 0 0 16px;
-  border: 1px solid rgba(201, 169, 97, 0.24);
+  border: 1px solid color-mix(in srgb, var(--inv-gold) 24%, transparent);
   border-radius: 1px;
   object-fit: cover;
   object-position: 50% 60%;
@@ -806,13 +813,13 @@
 }
 .invitation-velvet .venue-card__actions .vbtn--white {
   background: transparent;
-  border: 1px solid rgba(201, 169, 97, 0.5);
+  border: 1px solid color-mix(in srgb, var(--inv-gold) 50%, transparent);
   color: var(--inv-cream);
   box-shadow: none;
 }
 .invitation-velvet .venue-card__actions .vbtn--white:hover {
   border-color: var(--inv-gold-soft);
-  background: rgba(201, 169, 97, 0.08);
+  background: color-mix(in srgb, var(--inv-gold) 8%, transparent);
   color: var(--inv-gold-soft);
 }
 
@@ -898,11 +905,11 @@
 .invitation-velvet .dress-swatch__chip {
   width: clamp(74px, 9vw, 96px);
   height: clamp(126px, 15vw, 164px);
-  border: 1px solid rgba(58, 15, 28, 0.2);
+  border: 1px solid color-mix(in srgb, var(--inv-wine-ink) 20%, transparent);
   border-radius: 999px 999px 3px 3px;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.7),
-    0 14px 28px rgba(58, 15, 28, 0.12);
+    0 14px 28px color-mix(in srgb, var(--inv-wine-ink) 12%, transparent);
 }
 .invitation-velvet .dress-swatch__label {
   font-family: var(--font-body);
@@ -917,7 +924,7 @@
 
 .invitation-velvet .page-section .scene-gallery {
   background:
-    radial-gradient(80% 40% at 50% 0%, rgba(201, 169, 97, 0.07), transparent 64%),
+    radial-gradient(80% 40% at 50% 0%, color-mix(in srgb, var(--inv-gold) 7%, transparent), transparent 64%),
     var(--inv-wine-950);
   padding: 0 0 clamp(70px, 8vw, 110px);
 }
@@ -951,7 +958,7 @@
 .invitation-velvet .keepsake__printwrap {
   display: block;
   padding: 8px;
-  border: 1px solid rgba(201, 169, 97, 0.5);
+  border: 1px solid color-mix(in srgb, var(--inv-gold) 50%, transparent);
   border-radius: 999px 999px 4px 4px;
   background: rgba(245, 238, 221, 0.03);
   transition:
@@ -971,7 +978,7 @@
   }
   .invitation-velvet .keepsake:hover .keepsake__printwrap {
     border-color: var(--inv-gold-soft);
-    background: rgba(201, 169, 97, 0.06);
+    background: color-mix(in srgb, var(--inv-gold) 6%, transparent);
   }
 }
 
@@ -1013,14 +1020,14 @@
   margin: 30px auto 0;
   padding: clamp(24px, 4vw, 40px);
   gap: 22px;
-  border: 1px solid rgba(148, 116, 47, 0.34);
+  border: 1px solid color-mix(in srgb, var(--inv-gold-deep) 34%, transparent);
   border-radius: 2px;
   background: #fbf6e9;
-  box-shadow: 0 26px 56px rgba(58, 15, 28, 0.09);
+  box-shadow: 0 26px 56px color-mix(in srgb, var(--inv-wine-ink) 9%, transparent);
 }
 .invitation-velvet .reply-card__stitch {
   inset: 7px;
-  border: 1px solid rgba(148, 116, 47, 0.18);
+  border: 1px solid color-mix(in srgb, var(--inv-gold-deep) 18%, transparent);
   border-radius: 0;
   opacity: 1;
 }
@@ -1034,7 +1041,7 @@
   font-family: var(--font-display);
   font-size: clamp(22px, 3vw, 27px);
   color: var(--inv-wine-ink);
-  border-bottom-color: rgba(58, 15, 28, 0.28);
+  border-bottom-color: color-mix(in srgb, var(--inv-wine-ink) 28%, transparent);
 }
 .invitation-velvet .reply-name input::placeholder {
   color: rgba(116, 88, 95, 0.55);
@@ -1050,7 +1057,7 @@
 .invitation-velvet .reply-choice {
   gap: 9px;
   padding: 13px 14px;
-  border: 1px solid rgba(58, 15, 28, 0.26);
+  border: 1px solid color-mix(in srgb, var(--inv-wine-ink) 26%, transparent);
   border-radius: 2px;
   background: transparent;
   transition:
@@ -1067,7 +1074,7 @@
   width: 18px;
   height: 18px;
   border-width: 1px;
-  border-color: rgba(58, 15, 28, 0.45);
+  border-color: color-mix(in srgb, var(--inv-wine-ink) 45%, transparent);
   border-radius: 50%;
 }
 .invitation-velvet .reply-choice.is-selected .reply-choice__box {
@@ -1098,7 +1105,7 @@
   font-weight: 500;
 }
 .invitation-velvet .reply-stepper {
-  border-color: rgba(58, 15, 28, 0.3);
+  border-color: color-mix(in srgb, var(--inv-wine-ink) 30%, transparent);
   border-radius: 999px;
 }
 .invitation-velvet .reply-stepper output {
@@ -1116,7 +1123,7 @@
   color: var(--inv-wine-700);
 }
 .invitation-velvet .reply-note textarea {
-  border-bottom-color: rgba(58, 15, 28, 0.28);
+  border-bottom-color: color-mix(in srgb, var(--inv-wine-ink) 28%, transparent);
   color: var(--inv-wine-ink);
   font-family: var(--font-display);
 }
@@ -1144,14 +1151,14 @@
   width: calc(100% - 40px);
   max-width: 560px;
   padding: 38px 30px 32px;
-  border: 1px solid rgba(148, 116, 47, 0.34);
+  border: 1px solid color-mix(in srgb, var(--inv-gold-deep) 34%, transparent);
   border-radius: 2px;
   background: #fbf6e9;
-  box-shadow: 0 26px 56px rgba(58, 15, 28, 0.09);
+  box-shadow: 0 26px 56px color-mix(in srgb, var(--inv-wine-ink) 9%, transparent);
 }
 .invitation-velvet .reply-done__stitch {
   inset: 7px;
-  border: 1px solid rgba(148, 116, 47, 0.18);
+  border: 1px solid color-mix(in srgb, var(--inv-gold-deep) 18%, transparent);
   border-radius: 0;
   opacity: 1;
 }
@@ -1173,13 +1180,13 @@
 }
 .invitation-velvet .reply-done__actions .vbtn--white {
   background: transparent;
-  border: 1px solid rgba(58, 15, 28, 0.32);
+  border: 1px solid color-mix(in srgb, var(--inv-wine-ink) 32%, transparent);
   color: var(--inv-wine-ink);
   box-shadow: none;
 }
 .invitation-velvet .reply-done__actions .vbtn--white:hover {
   border-color: var(--inv-wine-700);
-  background: rgba(58, 15, 28, 0.05);
+  background: color-mix(in srgb, var(--inv-wine-ink) 5%, transparent);
 }
 .invitation-velvet .reply-done__actions .vbtn--ghost {
   color: var(--inv-wine-muted);
@@ -1192,7 +1199,7 @@
 
 .invitation-velvet .page-section .scene-thanks {
   background:
-    radial-gradient(70% 50% at 50% 24%, rgba(201, 169, 97, 0.08), transparent 66%),
+    radial-gradient(70% 50% at 50% 24%, color-mix(in srgb, var(--inv-gold) 8%, transparent), transparent 66%),
     var(--inv-wine-950);
   padding-top: calc(104px + env(safe-area-inset-top));
   padding-bottom: calc(44px + env(safe-area-inset-bottom));
@@ -1220,7 +1227,7 @@
   font-size: clamp(58px, 8.6vw, 112px);
   line-height: 1.02;
   letter-spacing: 0;
-  background: linear-gradient(165deg, #8e6f2f, #c9a961 32%, #f0dca8 52%, #c9a961 72%, #8e6f2f);
+  background: linear-gradient(165deg, #8e6f2f, var(--inv-gold) 32%, #f0dca8 52%, var(--inv-gold) 72%, #8e6f2f);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -1290,7 +1297,7 @@
   text-transform: uppercase;
 }
 .invitation-velvet .thanks-actions .vbtn--ghost {
-  border: 1px solid rgba(201, 169, 97, 0.4);
+  border: 1px solid color-mix(in srgb, var(--inv-gold) 40%, transparent);
   color: var(--inv-cream);
 }
 .invitation-velvet .thanks-actions .vbtn--ghost:hover {
@@ -1313,7 +1320,7 @@
   width: 42px;
   height: 1px;
   margin: 0 auto 16px;
-  background: rgba(201, 169, 97, 0.35);
+  background: color-mix(in srgb, var(--inv-gold) 35%, transparent);
 }
 
 /* ----------------------------------------------------------- responsive -- */
@@ -1348,7 +1355,7 @@
   }
   .invitation-velvet .dress-card__palette {
     padding-left: clamp(24px, 4vw, 56px);
-    border-left: 1px solid rgba(58, 15, 28, 0.16);
+    border-left: 1px solid color-mix(in srgb, var(--inv-wine-ink) 16%, transparent);
   }
   .invitation-velvet .gallery-group .keepsake {
     width: 400px;
@@ -1534,7 +1541,7 @@
   border: 1px solid var(--inv-gold-line-strong);
   border-radius: 50%;
   color: var(--inv-gold);
-  background: rgba(201, 169, 97, 0.06);
+  background: color-mix(in srgb, var(--inv-gold) 6%, transparent);
 }
 .invitation-velvet .venue-card__icon svg {
   width: 24px;

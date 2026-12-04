@@ -44,10 +44,17 @@ const EnvelopeCanvas = dynamic<EnvelopeCanvasProps>(
   { ssr: false, loading: () => null },
 );
 
-/* tablet's Figma Default sits the envelope 79.5 px higher than its keyframes */
+/* tablet's Figma Default sits the envelope 79.5 px higher than its keyframes;
+   on phones it waits a little lower, nearer the middle of the screen */
 const IDLE_SHIFT: Record<EntranceLayout, number> = {
-  mobile: 0,
+  mobile: 2.5,
   tablet: (-79.5 / 1024) * 100,
+  desktop: 0,
+};
+/* the tall envelopes fill the screen: on phones they come down to its middle */
+const TALL_SHIFT: Record<EntranceLayout, number> = {
+  mobile: 1.8,
+  tablet: 0,
   desktop: 0,
 };
 
@@ -128,7 +135,7 @@ function EnvelopePoster({
 }
 
 /**
- * Scene 01 — Invitation entrance, in real 3D.
+ * Scene 01: the invitation entrance, in real 3D.
  *
  * The envelope, lace, wax seal, card, pearls and petals are built in code
  * (features/guest/three/envelope) and coloured by the template theme, so the
@@ -167,8 +174,8 @@ export function Scene01Entrance3D({
   const { first, second, initials } = view.couple;
   const dateShort = view.dates.short;
   const [bake] = useState(isBake);
-  // the tall envelopes fill the screen: no Figma idle shift for them
-  const idleShift = theme.style.layout === "envelope" ? IDLE_SHIFT[bp] : 0;
+  // the poster is baked unshifted: the page moves it as it moves the scene
+  const idleShift = bake ? 0 : theme.style.layout === "envelope" ? IDLE_SHIFT[bp] : TALL_SHIFT[bp];
   const words = useMemo<EnvelopeWords>(
     () => ({
       initials: bake ? "" : initials,
@@ -244,9 +251,7 @@ export function Scene01Entrance3D({
     const hold = () => {
       holdRef.current = true;
       const el = sectionRef.current;
-      if (!el) return;
-      el.dataset.phase = "hold";
-      el.querySelector(".scene-entrance__skip")?.setAttribute("aria-hidden", "false");
+      if (el) el.dataset.phase = "hold";
     };
     const crack = () => {
       seal.whole.scale.setScalar(0.0001);
@@ -413,8 +418,6 @@ export function Scene01Entrance3D({
     if (holdRef.current && phase === "playing") tlRef.current?.seek("out");
   };
 
-  const hasMusic = view.features.music && !!view.content.music;
-
   return (
     <section
       ref={sectionRef}
@@ -488,22 +491,7 @@ export function Scene01Entrance3D({
         <div className="scene-entrance__cta">
           <p className="scene-entrance__prompt">{view.messages.welcome}</p>
           {phase === "idle" && <TapHint onOpen={open} disabled={!ready} />}
-          {hasMusic && (
-            <p className="scene-entrance__music">
-              <span className="pill__bars" aria-hidden="true">
-                <i />
-                <i />
-                <i />
-                <i />
-              </span>
-              <span className="music-label">Opens with music. Turn your sound up.</span>
-            </p>
-          )}
         </div>
-
-        <p className="scene-entrance__skip" aria-hidden="true">
-          Tap to continue
-        </p>
       </div>
     </section>
   );

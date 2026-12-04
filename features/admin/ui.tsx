@@ -7,7 +7,7 @@ export const PACKAGE_NAMES: Record<string, string> = {
 };
 
 export function when(iso: string | null | undefined, withTime = true): string {
-  if (!iso) return "—";
+  if (!iso) return "Not yet";
   return new Intl.DateTimeFormat("en-GB", {
     day: "numeric",
     month: "short",

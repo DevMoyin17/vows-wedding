@@ -36,9 +36,7 @@ async function Activity() {
                   >
                     open
                   </Link>
-                ) : (
-                  "—"
-                )}
+                ) : null}
               </td>
               <td className="max-w-xs break-all px-4 py-3 font-mono text-xs text-muted">
                 {a.details ? JSON.stringify(a.details) : ""}

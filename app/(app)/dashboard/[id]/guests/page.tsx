@@ -154,7 +154,7 @@ async function Guests({ params, searchParams }: PageProps<"/dashboard/[id]/guest
                   <p className="mt-1 text-sm text-muted">
                     {r.choice === "accepts"
                       ? `${r.attendingCount} seat${r.attendingCount === 1 ? "" : "s"}`
-                      : "—"}
+                      : "Not coming"}
                     {r.phone ? ` · ${r.phone}` : ""}
                     {r.source === "personal" ? " · personal link" : ""}
                   </p>

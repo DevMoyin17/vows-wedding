@@ -10,12 +10,12 @@
  * Re-run whenever an envelope's look changes (themes.ts, EnvelopeCanvas).
  * The seal is baked blank: the page presses the couple's initials into it.
  */
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { chromium } from "@playwright/test";
 import sharp from "sharp";
 
 const BASE = process.env.BASE ?? "http://localhost:3100";
-const DEMO = process.env.DEMO ?? "/i/demo-luxe";
+const DEMO = process.env.DEMO ?? "/demo-luxe";
 const OUT = "public/assets/three/posters/v3"; // versioned: bump it with the page when they change
 const THEMES = [
   "modern-royalty",
@@ -74,13 +74,16 @@ for (const theme of THEMES.filter((t) => !only || new RegExp(only).test(t))) {
 }
 
 await browser.close();
-if (!only) {
+{
+  // ONLY=<theme> re-bakes some designs: keep the others' seals as they were
+  const SEALS = "features/guest/three/envelope/poster-seals.json";
+  const before = only ? JSON.parse(await readFile(SEALS, "utf8")) : {};
   const round = (n) => Math.round(n * 10000) / 10000;
-  const out = Object.fromEntries(
-    Object.entries(seals).map(([k, v]) => [k, { x: round(v.x), y: round(v.y), r: round(v.r) }]),
-  );
-  await writeFile(
-    "features/guest/three/envelope/poster-seals.json",
-    JSON.stringify(out, null, 2) + String.fromCharCode(10),
-  );
+  const out = {
+    ...before,
+    ...Object.fromEntries(
+      Object.entries(seals).map(([k, v]) => [k, { x: round(v.x), y: round(v.y), r: round(v.r) }]),
+    ),
+  };
+  await writeFile(SEALS, JSON.stringify(out, null, 2) + String.fromCharCode(10));
 }

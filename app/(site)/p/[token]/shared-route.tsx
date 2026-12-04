@@ -16,19 +16,15 @@ async function SharedRoute({ params }: Props) {
   const view = result.view;
   if (!sectionExists(section ? [section] : [], view.package)) notFound();
 
+  // replies are switched off (preview); the RSVP form says so if a relative tries
   return (
-    <>
-      <p className="preview-ribbon" role="note">
-        Preview · not live yet
-      </p>
-      <InvitationExperience
-        view={view}
-        guest={null}
-        initialScene={sceneFromSegment(section)}
-        base={`/p/${token}`}
-        preview
-      />
-    </>
+    <InvitationExperience
+      view={view}
+      guest={null}
+      initialScene={sceneFromSegment(section)}
+      base={`/p/${token}`}
+      preview
+    />
   );
 }
 

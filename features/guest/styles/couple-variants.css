@@ -161,13 +161,13 @@
   max-width: 520px;
 }
 .cv--royalty .cv-overline {
-  color: #ead7a2;
+  color: var(--tc-gold-soft);
 }
 .cv--royalty .cv-names {
   color: #ffffff;
 }
 .cv--royalty .cv-amp {
-  color: #e2c47c;
+  color: var(--tc-gold-soft);
 }
 .cv--royalty .cv-request,
 .cv--royalty .cv-date {
@@ -233,7 +233,7 @@
   border-radius: 6px;
   background: #ffffff;
   box-shadow: var(--elev-card);
-  outline: 1.5px dashed rgba(184, 147, 58, 0.45);
+  outline: 1.5px dashed color-mix(in srgb, var(--tc-gold) 45%, transparent);
   outline-offset: -11px;
 }
 .cv-lace__oval {
@@ -272,8 +272,16 @@
 /* --------------------------------------------------------------- coast -- */
 .cv--coast {
   background:
-    radial-gradient(70% 40% at 100% 10%, rgba(156, 198, 208, 0.22), transparent 70%),
-    radial-gradient(60% 40% at 0% 90%, rgba(156, 198, 208, 0.18), transparent 70%),
+    radial-gradient(
+      70% 40% at 100% 10%,
+      color-mix(in srgb, var(--tc-terracotta-soft) 22%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      60% 40% at 0% 90%,
+      color-mix(in srgb, var(--tc-terracotta-soft) 18%, transparent),
+      transparent 70%
+    ),
     var(--color-bg-canvas);
 }
 .cv-coast {
@@ -329,8 +337,17 @@
 /* -------------------------------------------------------------- velvet -- */
 .cv--velvet {
   background:
-    radial-gradient(90% 50% at 50% 0%, rgba(140, 36, 60, 0.45), transparent 70%),
-    radial-gradient(70% 50% at 50% 100%, rgba(140, 36, 60, 0.25), transparent 70%), #2a0b14;
+    radial-gradient(
+      90% 50% at 50% 0%,
+      color-mix(in srgb, var(--tc-terracotta) 55%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      70% 50% at 50% 100%,
+      color-mix(in srgb, var(--tc-terracotta) 30%, transparent),
+      transparent 70%
+    ),
+    var(--inv-wine-900, #2a0b14);
 }
 .cv-velvet {
   display: grid;
@@ -342,7 +359,7 @@
   aspect-ratio: 240 / 310;
   margin: 22px 0 28px;
   padding: 6px;
-  border: 1px solid #c9a961;
+  border: 1px solid var(--tc-gold);
   border-radius: 50%;
   box-shadow:
     0 0 0 7px #2a0b14,
@@ -356,7 +373,7 @@
   border-radius: 50%;
 }
 .cv--velvet .cv-overline {
-  color: #c9a961;
+  color: var(--tc-gold);
 }
 .cv--velvet .cv-names {
   color: #f5eedd;
@@ -370,7 +387,7 @@
   font-family: var(--font-display);
   font-size: 0.42em;
   font-style: italic;
-  color: #c9a961;
+  color: var(--tc-gold);
 }
 .cv--velvet .cv-floral {
   mix-blend-mode: screen;
@@ -381,15 +398,15 @@
 .page-section .scene.scene-card.cv--midnight {
   align-content: stretch;
   padding-top: calc(84px + env(safe-area-inset-top));
-  background: #0d1428;
+  background: var(--tc-terracotta-deep);
 }
 .cv-midnight__photo::after {
   background: linear-gradient(
     180deg,
-    rgba(13, 20, 40, 0.55) 0%,
-    rgba(13, 20, 40, 0.1) 24%,
-    rgba(13, 20, 40, 0.25) 48%,
-    rgba(13, 20, 40, 0.9) 100%
+    color-mix(in srgb, var(--tc-terracotta-deep) 55%, transparent) 0%,
+    color-mix(in srgb, var(--tc-terracotta-deep) 10%, transparent) 24%,
+    color-mix(in srgb, var(--tc-terracotta-deep) 25%, transparent) 48%,
+    color-mix(in srgb, var(--tc-terracotta-deep) 90%, transparent) 100%
   );
 }
 .cv-midnight {
@@ -430,7 +447,7 @@
   padding-top: 40px;
 }
 .cv--midnight .cv-overline {
-  color: #e2c47c;
+  color: var(--tc-gold-soft);
 }
 .cv--midnight .cv-names {
   font-size: clamp(42px, 12vw, 62px);
@@ -459,7 +476,7 @@
 .cv-midnight__contents span {
   display: inline-block;
   min-width: 40px;
-  color: #e2c47c;
+  color: var(--tc-gold-soft);
 }
 .cv--midnight .cv-actions {
   justify-content: flex-start;
@@ -483,7 +500,16 @@
 /* the reply button over a photograph */
 .cv--royalty .cv-cta--rsvp,
 .cv--midnight .cv-cta--rsvp {
-  border: 1px solid rgba(255, 255, 255, 0.6);
+  border: 1px solid color-mix(in srgb, var(--tc-gold-soft) 85%, transparent);
   background: rgba(255, 255, 255, 0.08);
   color: #ffffff;
+}
+
+/* the primary button over the cover photo takes the couple's metal */
+.cv--royalty .vbtn--onphoto,
+.cv--midnight .vbtn--onphoto {
+  border: 0;
+  background: var(--foil-gradient, var(--tc-gold));
+  color: #1d160c;
+  backdrop-filter: none;
 }

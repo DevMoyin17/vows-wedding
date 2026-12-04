@@ -6,7 +6,7 @@ import {
   formatDayMonthYear,
   formatTime,
 } from "./dates";
-import { featuresFor, type Features } from "./packages";
+import { featuresFor, GALLERY_LIMIT, type Features } from "./packages";
 import {
   invitationContentSchema,
   invitationRecordSchema,
@@ -82,7 +82,11 @@ export function buildInvitationView(raw: unknown): InvitationViewResult {
   const r = record.data;
   const template = templateFor(r.template);
   if (!template) return { ok: false, error: "unknown_template", issues: [r.template] };
-  const content = parsed.data;
+  // the guest page shows no more gallery photos than the package allows
+  const content = {
+    ...parsed.data,
+    gallery: parsed.data.gallery.slice(0, GALLERY_LIMIT[r.package]),
+  };
   const tz = content.timeZone;
   const { first, second } = content.couple;
   const features = featuresFor(r.package);

@@ -70,10 +70,10 @@ async function Invitations({ searchParams }: PageProps<"/admin/invitations">) {
                 <td className="px-4 py-3 text-muted">
                   {i.ownerId ? (
                     <Link href={`/admin/customers/${i.ownerId}`} className="hover:text-wine">
-                      {i.ownerEmail ?? "—"}
+                      {i.ownerEmail ?? "No email"}
                     </Link>
                   ) : (
-                    "—"
+                    "No owner"
                   )}
                 </td>
                 <td className="px-4 py-3">

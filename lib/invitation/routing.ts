@@ -25,6 +25,38 @@ export function parseInvitationPath(pathname: string): InvitationPath | null {
   return { slug: parts[1].toLowerCase(), segments: parts.slice(2) };
 }
 
+/**
+ * First path segments the main site uses itself, so no invitation can live at
+ * /<name>: every top-level route, public folders, and the section names (an
+ * invitation subdomain serves those at its root). The reserved_slugs table
+ * holds the same names so the address check refuses them.
+ */
+export const SITE_PATHS: ReadonlySet<string> = new Set([
+  // app routes
+  "admin", "api", "auth", "c", "check-email", "dashboard", "designs", "forgot-password", "i",
+  "invitation-ended", "invitation-not-found", "new", "p", "pay", "preview", "privacy",
+  "reset-password", "s", "signin", "signup", "terms",
+  // public folders and files
+  "assets", "icons", "favicon", "robots", "sitemap", "manifest", "opengraph-image", "icon",
+  "apple-icon",
+  // invitation sections
+  ...Object.values(SLUGS).filter(Boolean),
+]);
+
+/** "/simeon-janet/rsvp" → { slug, segments: ["rsvp"] }; null for the site's own paths. */
+export function parseRootInvitationPath(pathname: string): InvitationPath | null {
+  let path: string;
+  try {
+    path = decodeURIComponent(pathname);
+  } catch {
+    return null;
+  }
+  const parts = path.split("/").filter(Boolean);
+  const first = parts[0]?.toLowerCase();
+  if (!first || SITE_PATHS.has(first) || !SLUG_PATTERN.test(first)) return null;
+  return { slug: first, segments: parts.slice(1) };
+}
+
 /** Whether `segments` name a section this package includes ([] is the envelope). */
 export function sectionExists(segments: string[], pkg: PackageSlug): boolean {
   if (segments.length === 0) return true;

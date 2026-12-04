@@ -1,7 +1,7 @@
-/**
+﻿/**
  * Captures real phone screens of the demo invitations for the landing page and
- * the design galleries (public/assets/marketing/screens/v5/*.webp), at the
- * size of an iPhone Pro Max (440 × 956 points, 3× pixels).
+ * the design galleries (public/assets/marketing/screens/v6/*.webp), at the
+ * size of an iPhone Pro Max (440 Ã— 956 points, 3Ã— pixels).
  *
  *   npm run build && npx next start -p 3100     # in another terminal
  *   PHASE=base      node scripts/capture-screens.mjs   # demos on their own packages
@@ -22,7 +22,7 @@ import { chromium } from "@playwright/test";
 import sharp from "sharp";
 
 const BASE = process.env.BASE ?? "http://localhost:3100";
-const OUT = "public/assets/marketing/screens/v5";
+const OUT = "public/assets/marketing/screens/v6";
 const VIEWPORT = { width: 440, height: 956 };
 
 /** which demo shows each design */
@@ -41,22 +41,22 @@ const LUXE_ONLY = new Set(["velvet", "midnight"]);
 /** [file name, path, what to wait for] per phase */
 const PHASES = {
   base: [
-    ["luxe-opening", "/i/demo-luxe", "envelope"],
-    ["signature-opening", "/i/demo-signature", "gatefold"],
+    ["luxe-opening", "/demo-luxe", "envelope"],
+    ["signature-opening", "/demo-signature", "gatefold"],
     // Essential has no opening: guests land straight on the invitation
-    ["essential-opening", "/i/demo-essential", "page"],
-    ["luxe-card", "/i/demo-luxe/the-couple", "page"],
-    ["signature-card", "/i/demo-signature/the-couple", "page"],
-    ["essential-card", "/i/demo-essential/the-couple", "page"],
-    ["signature-countdown", "/i/demo-signature/save-the-date", "page"],
-    ["luxe-story", "/i/demo-luxe/our-story", "page"],
-    ["signature-details", "/i/demo-signature/wedding-details", "page"],
-    ["luxe-rsvp", "/i/demo-luxe/rsvp", "page"],
-    ["signature-rsvp", "/i/demo-signature/rsvp", "page"],
-    ["luxe-closing", "/i/demo-luxe/with-love", "page"],
+    ["essential-opening", "/demo-essential", "page"],
+    ["luxe-card", "/demo-luxe/the-couple", "page"],
+    ["signature-card", "/demo-signature/the-couple", "page"],
+    ["essential-card", "/demo-essential/the-couple", "page"],
+    ["signature-countdown", "/demo-signature/save-the-date", "page"],
+    ["luxe-story", "/demo-luxe/our-story", "page"],
+    ["signature-details", "/demo-signature/wedding-details", "page"],
+    ["luxe-rsvp", "/demo-luxe/rsvp", "page"],
+    ["signature-rsvp", "/demo-signature/rsvp", "page"],
+    ["luxe-closing", "/demo-luxe/with-love", "page"],
     ...DEMOS.flatMap(([t, demo]) => [
-      [`template-${t}-card`, `/i/${demo}/the-couple`, "page"],
-      [`template-${t}-date`, `/i/${demo}/save-the-date`, "page"],
+      [`template-${t}-card`, `/${demo}/the-couple`, "page"],
+      [`template-${t}-date`, `/${demo}/save-the-date`, "page"],
     ]),
   ],
   luxe: DEMOS.map(([t]) => [`template-${t}-luxe`, `/designs/${t}/luxe`, "envelope"]),
@@ -109,9 +109,9 @@ for (const [name, path, wait] of shots.filter(([n]) => !only || new RegExp(only)
   }
 
   const png = await page.screenshot({ type: "png" });
-  // 3× is sharper than any phone frame on the site needs: keep 2× (880 × 1912)
+  // 3Ã— is sharper than any phone frame on the site needs: keep 2Ã— (880 Ã— 1912)
   await sharp(png).resize(880, 1912).webp({ quality: 82 }).toFile(`${OUT}/${name}.webp`);
-  console.log(`✓ ${name}`);
+  console.log(`âœ“ ${name}`);
   await context.close();
 }
 

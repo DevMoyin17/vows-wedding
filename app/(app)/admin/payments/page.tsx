@@ -66,7 +66,7 @@ async function Payments({ searchParams }: PageProps<"/admin/payments">) {
                       href={`/admin/invitations/${o.invitationId}`}
                       className="font-medium text-ink hover:text-wine"
                     >
-                      {o.slug ?? "—"}
+                      {o.slug ?? "invitation"}
                     </Link>
                   ) : (
                     "deleted"
@@ -75,10 +75,10 @@ async function Payments({ searchParams }: PageProps<"/admin/payments">) {
                 <td className="px-4 py-3 text-muted">
                   {o.userId ? (
                     <Link href={`/admin/customers/${o.userId}`} className="hover:text-wine">
-                      {o.email ?? "—"}
+                      {o.email ?? "No email"}
                     </Link>
                   ) : (
-                    "—"
+                    "No account"
                   )}
                 </td>
                 <td className="px-4 py-3">
@@ -90,7 +90,7 @@ async function Payments({ searchParams }: PageProps<"/admin/payments">) {
                   <Badge value={o.status} />
                 </td>
                 <td className="px-4 py-3 font-mono text-xs text-muted">
-                  {o.providerReference ?? "—"}
+                  {o.providerReference ?? "None"}
                 </td>
                 <td className="px-4 py-3">
                   {o.status === "paid" && <RefundForm orderId={o.id} />}

@@ -13,16 +13,16 @@ type Phase = "idle" | "opening" | "leaving";
 /**
  * Scene 01: the gatefold opening (Essential and Signature; also Luxe on a
  * device without WebGL2). A folded card closed with a band and a wax seal in
- * the couple's initials. Tap the card or the button: the seal lifts away, the
- * two panels swing open, and the invitation follows. Pure CSS + Framer Motion,
- * so it is ready the moment the page is.
+ * the couple's initials. Tap the card or the button: the music starts (if the
+ * invitation has a song; the chip mutes it), the seal lifts away, the two
+ * panels swing open, and the invitation follows. Pure CSS + Framer Motion, so
+ * it is ready the moment the page is.
  */
 export function Scene01EntranceCard({ onOpened }: { onOpened: () => void }) {
   const { view } = useInvitation();
   const reduced = useReducedMotion();
   const [phase, setPhase] = useState<Phase>("idle");
   const timers = useRef<number[]>([]);
-  const hasMusic = view.features.music && !!view.content.music;
 
   useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
 
@@ -128,7 +128,6 @@ export function Scene01EntranceCard({ onOpened }: { onOpened: () => void }) {
       <div className="gatefold__cta">
         <p className="gatefold__prompt">{view.messages.welcome}</p>
         <TapHint onOpen={open} disabled={opening} />
-        {hasMusic && <p className="gatefold__music">Opens with music. Turn your sound up.</p>}
       </div>
     </motion.section>
   );

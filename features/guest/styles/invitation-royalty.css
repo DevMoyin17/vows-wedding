@@ -23,8 +23,8 @@
   --tc-gold-deep: #5a4313;
   --tc-ink: #1c1c1c;
   --tc-muted: #5e5e5e;
-  --tc-line: rgba(122, 95, 30, 0.16);
-  --tc-gold-line: rgba(184, 147, 58, 0.42);
+  --tc-line: color-mix(in srgb, var(--tc-terracotta) 16%, transparent);
+  --tc-gold-line: color-mix(in srgb, var(--tc-gold) 42%, transparent);
   --tc-shadow: 0 28px 60px rgba(42, 38, 32, 0.1), 0 2px 6px rgba(42, 38, 32, 0.05);
 
   --color-bg-canvas: var(--tc-ivory);
@@ -38,7 +38,7 @@
   --color-text-secondary: var(--tc-muted);
   --color-text-accent: var(--tc-terracotta);
   --color-accent-decorative: var(--tc-gold);
-  --color-stitch: rgba(184, 147, 58, 0.45);
+  --color-stitch: color-mix(in srgb, var(--tc-gold) 45%, transparent);
   --color-border: var(--tc-line);
   --color-border-strong: var(--tc-gold-line);
   --color-focus: var(--tc-terracotta);
@@ -88,7 +88,7 @@
   z-index: 1;
 }
 .invitation-royalty ::selection {
-  background: rgba(122, 95, 30, 0.22);
+  background: color-mix(in srgb, var(--tc-terracotta) 22%, transparent);
   color: var(--tc-ink);
 }
 .invitation-royalty .page {
@@ -173,7 +173,7 @@
 .invitation-royalty .topbar-rsvp--ink {
   background: var(--tc-terracotta);
   color: var(--tc-paper);
-  box-shadow: 0 8px 20px rgba(90, 67, 19, 0.22);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--tc-terracotta-deep) 22%, transparent);
 }
 .invitation-royalty .scroll-progress {
   height: 2px;
@@ -184,7 +184,7 @@
   background: var(--tc-terracotta);
   color: var(--tc-paper);
   letter-spacing: 0.16em;
-  box-shadow: 0 12px 30px rgba(90, 67, 19, 0.28);
+  box-shadow: 0 12px 30px color-mix(in srgb, var(--tc-terracotta-deep) 28%, transparent);
 }
 .invitation-royalty .rsvp-dock__dot {
   background: var(--tc-gold-soft);
@@ -208,7 +208,7 @@
   padding-block: 15px;
 }
 .invitation-royalty .menu-list a:hover {
-  background: rgba(122, 95, 30, 0.05);
+  background: color-mix(in srgb, var(--tc-terracotta) 5%, transparent);
 }
 .invitation-royalty .menu-list a .num {
   color: var(--tc-gold);
@@ -246,7 +246,7 @@
   background: var(--tc-terracotta);
   color: var(--tc-paper);
   border: 1px solid var(--tc-terracotta);
-  box-shadow: 0 10px 24px rgba(90, 67, 19, 0.2);
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--tc-terracotta-deep) 20%, transparent);
 }
 .invitation-royalty .vbtn--foil:hover:not([disabled]),
 .invitation-royalty .vbtn--ink:hover:not([disabled]) {
@@ -258,12 +258,12 @@
 .invitation-royalty .vbtn--ghost {
   background: transparent;
   color: var(--tc-terracotta);
-  border: 1px solid rgba(122, 95, 30, 0.45);
+  border: 1px solid color-mix(in srgb, var(--tc-terracotta) 45%, transparent);
   box-shadow: none;
 }
 .invitation-royalty .vbtn--white:hover:not([disabled]),
 .invitation-royalty .vbtn--ghost:hover {
-  background: rgba(122, 95, 30, 0.06);
+  background: color-mix(in srgb, var(--tc-terracotta) 6%, transparent);
   border-color: var(--tc-terracotta);
   color: var(--tc-terracotta-deep);
 }
@@ -363,7 +363,7 @@
   border: 1px solid var(--tc-gold-line);
   border-radius: 4px;
   background:
-    radial-gradient(80% 50% at 85% 0%, rgba(184, 147, 58, 0.1), transparent 62%), var(--tc-paper);
+    radial-gradient(80% 50% at 85% 0%, color-mix(in srgb, var(--tc-gold) 10%, transparent), transparent 62%), var(--tc-paper);
   box-shadow: var(--tc-shadow);
   overflow: hidden;
 }
@@ -371,7 +371,7 @@
   content: "";
   position: absolute;
   inset: 9px;
-  border: 1px solid rgba(184, 147, 58, 0.22);
+  border: 1px solid color-mix(in srgb, var(--tc-gold) 22%, transparent);
   border-radius: 2px;
   opacity: 1;
   pointer-events: none;
@@ -418,7 +418,7 @@
   position: absolute;
   inset: 8px;
   border-radius: 999px 999px 12px 12px;
-  background: linear-gradient(180deg, transparent 58%, rgba(90, 67, 19, 0.38) 100%);
+  background: linear-gradient(180deg, transparent 58%, color-mix(in srgb, var(--tc-terracotta-deep) 38%, transparent) 100%);
   pointer-events: none;
 }
 .invitation-royalty .invite-card__seal {
@@ -563,10 +563,10 @@
 .invitation-royalty .save-date__veil {
   background: linear-gradient(
     180deg,
-    rgba(90, 67, 19, 0) 0%,
-    rgba(90, 67, 19, 0) 44%,
-    rgba(90, 67, 19, 0.62) 66%,
-    rgba(90, 67, 19, 0.96) 100%
+    color-mix(in srgb, var(--tc-terracotta-deep) 0%, transparent) 0%,
+    color-mix(in srgb, var(--tc-terracotta-deep) 0%, transparent) 44%,
+    color-mix(in srgb, var(--tc-terracotta-deep) 62%, transparent) 66%,
+    color-mix(in srgb, var(--tc-terracotta-deep) 96%, transparent) 100%
   );
 }
 .invitation-royalty .save-date__num {
@@ -576,7 +576,7 @@
   letter-spacing: 0.02em;
 }
 .invitation-royalty .save-date__unit + .save-date__unit {
-  border-left-color: rgba(220, 199, 143, 0.5);
+  border-left-color: color-mix(in srgb, var(--tc-gold-soft) 50%, transparent);
 }
 .invitation-royalty .save-date__label {
   margin-top: 4px;
@@ -647,7 +647,7 @@
   content: "";
   position: absolute;
   inset: 7px;
-  border: 1px solid rgba(184, 147, 58, 0.16);
+  border: 1px solid color-mix(in srgb, var(--tc-gold) 16%, transparent);
   border-radius: 2px;
   pointer-events: none;
 }
@@ -695,7 +695,7 @@
   text-transform: uppercase;
   text-decoration: none;
   color: var(--tc-terracotta);
-  border-bottom: 1px solid rgba(122, 95, 30, 0.45);
+  border-bottom: 1px solid color-mix(in srgb, var(--tc-terracotta) 45%, transparent);
 }
 .invitation-royalty .letter-card__more:hover {
   opacity: 1;
@@ -704,7 +704,7 @@
 /* the wedding chapter is the terracotta card */
 .invitation-royalty .letter-card--wide {
   background:
-    radial-gradient(90% 80% at 90% 0%, rgba(220, 199, 143, 0.18), transparent 62%),
+    radial-gradient(90% 80% at 90% 0%, color-mix(in srgb, var(--tc-gold-soft) 18%, transparent), transparent 62%),
     var(--tc-terracotta);
   border-color: var(--tc-terracotta);
   color: var(--tc-paper);
@@ -939,7 +939,7 @@
   padding: 10px 10px 12px;
   border-radius: 4px;
   background: var(--tc-paper);
-  border: 1px solid rgba(184, 147, 58, 0.28);
+  border: 1px solid color-mix(in srgb, var(--tc-gold) 28%, transparent);
   box-shadow: 0 16px 34px rgba(42, 38, 32, 0.12);
 }
 .invitation-royalty .keepsake__photo {
@@ -1000,7 +1000,7 @@
 .invitation-royalty .reply-card__stitch,
 .invitation-royalty .reply-done__stitch {
   inset: 9px;
-  border: 1px solid rgba(184, 147, 58, 0.2);
+  border: 1px solid color-mix(in srgb, var(--tc-gold) 20%, transparent);
   border-radius: 2px;
 }
 .invitation-royalty .reply-card .flourish--tr {
@@ -1038,10 +1038,10 @@
 }
 .invitation-royalty .reply-choice.is-selected {
   border-color: var(--tc-terracotta);
-  background: rgba(122, 95, 30, 0.05);
+  background: color-mix(in srgb, var(--tc-terracotta) 5%, transparent);
 }
 .invitation-royalty .reply-choice__box {
-  border-color: rgba(122, 95, 30, 0.5);
+  border-color: color-mix(in srgb, var(--tc-terracotta) 50%, transparent);
   border-radius: 50%;
 }
 .invitation-royalty .reply-choice.is-selected .reply-choice__box {
@@ -1120,10 +1120,10 @@
   text-align: center;
   border-radius: 4px;
   background:
-    radial-gradient(90% 70% at 50% 0%, rgba(220, 199, 143, 0.2), transparent 64%),
+    radial-gradient(90% 70% at 50% 0%, color-mix(in srgb, var(--tc-gold-soft) 20%, transparent), transparent 64%),
     var(--tc-terracotta);
   color: var(--tc-paper);
-  box-shadow: 0 34px 70px rgba(90, 67, 19, 0.28);
+  box-shadow: 0 34px 70px color-mix(in srgb, var(--tc-terracotta-deep) 28%, transparent);
   overflow: hidden;
 }
 .invitation-royalty .thanks-card::before {
@@ -1365,7 +1365,7 @@
   background: #ffffff;
   box-shadow:
     0 0 0 5px #fcfcfc,
-    0 0 0 6px rgba(184, 147, 58, 0.55);
+    0 0 0 6px color-mix(in srgb, var(--tc-gold) 55%, transparent);
 }
 .invitation-royalty .invite-card__portrait img,
 .invitation-royalty .invite-card__portrait::after {

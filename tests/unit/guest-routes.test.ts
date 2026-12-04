@@ -12,23 +12,23 @@ const base = invitationBase("simeon-janet");
 
 describe("invitation routes", () => {
   it("builds clean section paths", () => {
-    expect(base).toBe("/i/simeon-janet");
-    expect(pathFor(1, base)).toBe("/i/simeon-janet");
-    expect(pathFor(4, base)).toBe("/i/simeon-janet/our-story");
-    expect(pathFor(8, base)).toBe("/i/simeon-janet/rsvp");
+    expect(base).toBe("/simeon-janet");
+    expect(pathFor(1, base)).toBe("/simeon-janet");
+    expect(pathFor(4, base)).toBe("/simeon-janet/our-story");
+    expect(pathFor(8, base)).toBe("/simeon-janet/rsvp");
   });
 
   it("reads the scene from a path", () => {
-    expect(sceneFromPath("/i/simeon-janet", base)).toBe(1);
-    expect(sceneFromPath("/i/simeon-janet/", base)).toBe(1);
-    expect(sceneFromPath("/i/simeon-janet/wedding-details", base)).toBe(6);
-    expect(sceneFromPath("/i/simeon-janet/with-love/", base)).toBe(9);
-    expect(sceneFromPath("/i/simeon-janet/unknown", base)).toBe(1);
-    expect(sceneFromPath("/i/other-couple/rsvp", base)).toBe(1);
+    expect(sceneFromPath("/simeon-janet", base)).toBe(1);
+    expect(sceneFromPath("/simeon-janet/", base)).toBe(1);
+    expect(sceneFromPath("/simeon-janet/wedding-details", base)).toBe(6);
+    expect(sceneFromPath("/simeon-janet/with-love/", base)).toBe(9);
+    expect(sceneFromPath("/simeon-janet/unknown", base)).toBe(1);
+    expect(sceneFromPath("/other-couple/rsvp", base)).toBe(1);
   });
 
   it("does not throw on malformed percent-encoding (the old router did)", () => {
-    expect(() => sceneFromPath("/i/simeon-janet/%E0%A4%A", base)).not.toThrow();
+    expect(() => sceneFromPath("/simeon-janet/%E0%A4%A", base)).not.toThrow();
   });
 
   it("maps section segments", () => {

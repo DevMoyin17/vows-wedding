@@ -53,7 +53,7 @@
     "heroPhoto": "hero",
     "saveTheDatePhoto": "saveTheDate",
     "story": {
-      "intro": "From a chance meeting at a birthday celebration to “I do” — a few chapters from our story.",
+      "intro": "A few chapters from our story, from a chance meeting at a birthday party to “I do”.",
       "chapters": [
         {
           "label": "The beginning",
@@ -61,7 +61,7 @@
           "paragraphs": [
             "It began at a birthday celebration. As the evening came to an end, they exchanged contact details, giving them a reason to continue the conversation beyond the party. What followed were sweet messages, late-night conversations, laughter, and a growing friendship that slowly blossomed into love.",
             "With every conversation, they discovered more reasons to appreciate one another, and their hearts became increasingly connected. What started as a chance meeting at a birthday celebration turned into a beautiful journey of love, friendship, understanding, and shared dreams. Neither could have imagined that attending that birthday party would lead them to the person they would eventually call their forever.",
-            "And today, their story continues — not just as two people who met by chance, but as two hearts who found love and chose to build a lifetime together."
+            "Today their story continues, not just as two people who met by chance, but as two hearts who found love and chose to build a lifetime together."
           ],
           "photo": "met"
         },
@@ -81,7 +81,7 @@
           "label": "The proposal",
           "title": "The proposal",
           "paragraphs": [
-            "Simeon planned a moment she would never forget — a room filled with roses, candlelight and the words she had been waiting to hear. There were nerves, happy tears, and a question that had been on his heart for a long time. Janet said yes."
+            "Simeon planned a moment she would never forget, with a room full of roses, candlelight and the words she had been waiting to hear. There were nerves, happy tears, and a question that had been on his heart for a long time. Janet said yes."
           ],
           "photo": "proposal"
         },
@@ -124,8 +124,8 @@
     "dressCode": {
       "eyebrow": "Aso Ebi",
       "title": "Dress Code",
-      "intro": "We ask that men wear a native outfit — agbada, dansiki or sokoto — or a suit in blush pink or cream. Women are encouraged to wear a gele, iro and buba, or an evening gown in blush pink or cream.",
-      "guide": "To help us capture consistent photos, please dress in our two-colour palette below. Kindly avoid neon colours and all-white.",
+      "intro": "Gentlemen, please wear native attire (agbada, dansiki or sokoto) or a suit in our colours. Ladies, a gele with iro and buba, or an evening gown in our colours, would be perfect.",
+      "guide": "So the photos look lovely together, please wear the colours below and avoid neon or all-white outfits.",
       "palette": [
         {
           "name": "Blush pink",

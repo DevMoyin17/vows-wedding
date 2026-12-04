@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MotionConfig, useReducedMotion } from "framer-motion";
 import type { InvitationView } from "@/lib/invitation/view";
 import { themeStyle } from "@/lib/invitation/theme";
+import { Confetti } from "./components/Confetti";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { ExploreMenu } from "./components/ExploreMenu";
 import { RsvpDock } from "./components/RsvpDock";
@@ -180,6 +181,9 @@ function Invitation({ boot }: { boot: Boot }) {
     pendingTarget !== 0 ? pendingTarget : initial === 1 ? 2 : initial,
   );
   const [menuOpen, setMenuOpen] = useState(false);
+  // confetti for a few seconds after the guest opens the envelope
+  const [celebrate, setCelebrate] = useState(false);
+  const endCelebration = useCallback(() => setCelebrate(false), []);
   const activeRef = useRef<SceneNumber>(active);
   const ready = useRef(initial > 1);
   const initialised = useRef(false);
@@ -272,6 +276,7 @@ function Invitation({ boot }: { boot: Boot }) {
     setMenuOpen(false);
     stopScroll();
     setMode("invitation");
+    setCelebrate(true);
     activeRef.current = target;
     setActive(target);
     navigated.current = false;
@@ -536,6 +541,7 @@ function Invitation({ boot }: { boot: Boot }) {
   return (
     <div className={view.template.pageClass} style={themeStyle(view.content.theme)}>
       <ScrollProgress />
+      {celebrate && <Confetti onDone={endCelebration} />}
 
       <TopBar
         active={active}

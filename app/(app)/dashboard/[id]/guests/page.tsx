@@ -76,7 +76,7 @@ async function Guests({ params, searchParams }: PageProps<"/dashboard/[id]/guest
   const names = draft.ok ? draft.view.couple.names : inv.slug;
 
   return (
-    <EditorFrame user={user} inv={inv}>
+    <EditorFrame user={user} inv={inv} page="guests">
       <h1 className="font-display text-4xl font-medium text-ink sm:text-5xl">Replies</h1>
       <p className="mt-2 text-base text-muted">
         {inv.status === "published"

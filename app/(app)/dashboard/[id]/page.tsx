@@ -81,7 +81,7 @@ async function Overview({ params, searchParams }: PageProps<"/dashboard/[id]">) 
   );
 
   return (
-    <EditorFrame user={user} inv={inv}>
+    <EditorFrame user={user} inv={inv} page="overview">
       {notice && (
         <div className="mb-6">
           <Alert tone={notice.tone}>{notice.text}</Alert>

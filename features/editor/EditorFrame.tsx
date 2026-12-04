@@ -79,15 +79,88 @@ export function SectionList({ inv, active }: { inv: EditableInvitation; active?:
   );
 }
 
+type FramePage = "overview" | "guests";
+
+/** The invitation dashboard (go live, link, QR code) and the guest list, above the sections. */
+function PageLinks({
+  inv,
+  page,
+  compact,
+}: {
+  inv: EditableInvitation;
+  page?: FramePage;
+  compact?: boolean;
+}) {
+  const links: { key: FramePage; href: string; title: string; hint: string }[] = [
+    {
+      key: "overview",
+      href: `/dashboard/${inv.id}`,
+      title: "Dashboard",
+      hint: inv.status === "published" ? "Publish, link and QR code" : "Go live, link and QR code",
+    },
+    {
+      key: "guests",
+      href: `/dashboard/${inv.id}/guests`,
+      title: "Replies & guests",
+      hint: "Who is coming",
+    },
+  ];
+  if (compact) {
+    return (
+      <nav aria-label="Invitation pages" className="mt-4 flex gap-2 lg:hidden">
+        {links.map((l) => (
+          <Link
+            key={l.key}
+            href={l.href}
+            aria-current={page === l.key ? "page" : undefined}
+            className={`rounded-full border px-4 py-2 text-sm font-medium ${
+              page === l.key
+                ? "border-wine bg-wine text-white"
+                : "border-ink/15 bg-paper text-ink hover:border-wine/40"
+            }`}
+          >
+            {l.title}
+          </Link>
+        ))}
+      </nav>
+    );
+  }
+  return (
+    <nav aria-label="Invitation pages" className="mb-4 space-y-1.5">
+      {links.map((l) => (
+        <Link
+          key={l.key}
+          href={l.href}
+          aria-current={page === l.key ? "page" : undefined}
+          className={`flex items-center justify-between rounded-xl border px-3 py-2.5 text-sm ${
+            page === l.key
+              ? "border-wine bg-wine/10"
+              : "border-ink/10 bg-paper hover:border-wine/40"
+          }`}
+        >
+          <span>
+            <span className="block font-medium text-ink">{l.title}</span>
+            <span className="block text-xs text-muted">{l.hint}</span>
+          </span>
+          <span aria-hidden="true">→</span>
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
 export function EditorFrame({
   user,
   inv,
   active,
+  page,
   children,
 }: {
   user: CurrentUser;
   inv: EditableInvitation;
   active?: SectionKey;
+  /** which invitation page this is, when it is not a section */
+  page?: FramePage;
   children: React.ReactNode;
 }) {
   const template = templateFor(inv.template);
@@ -109,16 +182,11 @@ export function EditorFrame({
           {PACKAGE_NAMES[inv.package]} · {template?.name ?? inv.template} ·{" "}
           {inv.status === "published" ? "Live" : "Draft, private until you go live"}
         </p>
+        <PageLinks inv={inv} page={page} compact />
 
         <div className="mt-6 grid gap-8 lg:grid-cols-[220px_minmax(0,1fr)_300px]">
           <aside className="hidden lg:block">
-            <Link
-              href={`/dashboard/${inv.id}/guests`}
-              className="mb-4 flex items-center justify-between rounded-xl border border-ink/10 bg-paper px-3 py-2.5 text-sm font-medium text-ink hover:border-wine/40"
-            >
-              Replies &amp; guests
-              <span aria-hidden="true">→</span>
-            </Link>
+            <PageLinks inv={inv} page={page} />
             <SectionList inv={inv} active={active} />
           </aside>
           <main className="min-w-0">{children}</main>

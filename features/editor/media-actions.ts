@@ -17,6 +17,13 @@ import {
   roleAllowed,
 } from "@/lib/editor/media";
 import { featuresFor } from "@/lib/invitation/packages";
+import { songEmbed } from "@/lib/invitation/song";
+import {
+  audiusStreamUrl,
+  libraryTrack,
+  searchLibrary,
+  type LibraryTrack,
+} from "@/lib/music/audius";
 import { sessionClient } from "@/lib/supabase/session";
 
 const BUCKET = "invitation-media";
@@ -188,6 +195,94 @@ export async function removeMusic(id: string): Promise<MediaResult> {
     .update({ draft_content: next as never })
     .eq("id", inv.id);
   if (error) return { ok: false, error: "We couldn't remove the song. Please try again." };
+  if (previous && inv.status === "draft") {
+    await deleteFiles(inv.id, pathsOf({ old: { src: previous } }, ["old"], inv.id));
+  }
+  refresh();
+  return { ok: true };
+}
+
+/**
+ * A Spotify, Apple Music or YouTube link for "Our song": guests get that
+ * service's own player. An empty link removes it.
+ */
+export async function saveSongLink(id: string, link: string): Promise<MediaResult> {
+  const inv = await getEditableInvitation(id);
+  if (!inv) return { ok: false, error: "We couldn't find this invitation." };
+  if (!featuresFor(inv.package).music) return { ok: false, error: "Music is part of Signature." };
+  const trimmed = link.trim();
+  if (trimmed && !songEmbed(trimmed)) {
+    return {
+      ok: false,
+      error: "Paste a song link from Spotify, Apple Music or YouTube (use Share, then Copy link).",
+    };
+  }
+  const draft = { ...inv.draft };
+  if (trimmed) draft.songLink = trimmed;
+  else delete draft.songLink;
+
+  const supabase = await sessionClient();
+  const { error } = await supabase
+    .from("invitations")
+    .update({ draft_content: draft as never })
+    .eq("id", inv.id);
+  if (error) {
+    console.error("Saving the song link failed:", error.code, error.message);
+    return { ok: false, error: "We couldn't save. Please try again." };
+  }
+  refresh();
+  return { ok: true };
+}
+
+/** Search the song library (Audius) for the music editor. */
+export async function searchSongs(
+  id: string,
+  query: string,
+): Promise<{ ok: true; tracks: LibraryTrack[] } | { ok: false; error: string }> {
+  const inv = await getEditableInvitation(id);
+  if (!inv) return { ok: false, error: "We couldn't find this invitation." };
+  if (!featuresFor(inv.package).music) return { ok: false, error: "Music is part of Signature." };
+  try {
+    return { ok: true, tracks: await searchLibrary(query) };
+  } catch (e) {
+    console.error("Song search failed:", e instanceof Error ? e.message : e);
+    return { ok: false, error: "The song library isn't answering right now. Try again shortly." };
+  }
+}
+
+/**
+ * Use a library song as the invitation's music: it plays when guests open the
+ * invitation, like an uploaded song, with the artist credited.
+ */
+export async function chooseLibrarySong(id: string, trackId: string): Promise<MediaResult> {
+  const inv = await getEditableInvitation(id);
+  if (!inv) return { ok: false, error: "We couldn't find this invitation." };
+  if (!featuresFor(inv.package).music) return { ok: false, error: "Music is part of Signature." };
+  let track: LibraryTrack | null;
+  try {
+    track = await libraryTrack(trackId);
+  } catch {
+    return { ok: false, error: "The song library isn't answering right now. Try again shortly." };
+  }
+  if (!track) return { ok: false, error: "That song is no longer available. Pick another." };
+
+  const previous = (inv.draft.music as { src?: string } | undefined)?.src;
+  const supabase = await sessionClient();
+  const { error } = await supabase
+    .from("invitations")
+    .update({
+      draft_content: {
+        ...inv.draft,
+        music: {
+          label: track.title.slice(0, 40),
+          src: audiusStreamUrl(track.id),
+          credit: { artist: track.artist.slice(0, 80), url: track.url, source: "Audius" },
+        },
+      } as never,
+    })
+    .eq("id", inv.id);
+  if (error) return { ok: false, error: "We couldn't save that song. Please try again." };
+  // an uploaded song it replaces is no longer needed
   if (previous && inv.status === "draft") {
     await deleteFiles(inv.id, pathsOf({ old: { src: previous } }, ["old"], inv.id));
   }

@@ -276,6 +276,8 @@ describe("tiers", () => {
       opening: false,
       cinematicEntrance: false,
       personalLinks: false,
+      saveTheDate: true,
+      rsvp: true,
     });
   });
 

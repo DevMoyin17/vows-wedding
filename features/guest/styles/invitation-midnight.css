@@ -418,7 +418,11 @@
   position: absolute;
   inset: 8px;
   border-radius: 999px 999px 12px 12px;
-  background: linear-gradient(180deg, transparent 58%, color-mix(in srgb, var(--tc-terracotta-deep) 38%, transparent) 100%);
+  background: linear-gradient(
+    180deg,
+    transparent 58%,
+    color-mix(in srgb, var(--tc-terracotta-deep) 38%, transparent) 100%
+  );
   pointer-events: none;
 }
 .invitation-midnight .invite-card__seal {
@@ -704,7 +708,11 @@
 /* the wedding chapter is the terracotta card */
 .invitation-midnight .letter-card--wide {
   background:
-    radial-gradient(90% 80% at 90% 0%, color-mix(in srgb, var(--tc-gold-soft) 18%, transparent), transparent 62%),
+    radial-gradient(
+      90% 80% at 90% 0%,
+      color-mix(in srgb, var(--tc-gold-soft) 18%, transparent),
+      transparent 62%
+    ),
     var(--tc-terracotta);
   border-color: var(--tc-terracotta);
   color: var(--tc-paper);
@@ -1120,7 +1128,11 @@
   text-align: center;
   border-radius: 0px;
   background:
-    radial-gradient(90% 70% at 50% 0%, color-mix(in srgb, var(--tc-gold-soft) 20%, transparent), transparent 64%),
+    radial-gradient(
+      90% 70% at 50% 0%,
+      color-mix(in srgb, var(--tc-gold-soft) 20%, transparent),
+      transparent 64%
+    ),
     var(--tc-terracotta);
   color: var(--tc-paper);
   box-shadow: 0 34px 70px color-mix(in srgb, var(--tc-terracotta-deep) 28%, transparent);

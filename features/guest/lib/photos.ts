@@ -4,7 +4,8 @@ import type { InvitationContent, Photo } from "@/lib/invitation/schema";
  * The save-the-date portrait: the couple's chosen photo, but never the hero
  * portrait again (the countdown follows the couple's card, and the same
  * picture twice in a row looks like a mistake). Falls back to any other photo
- * of the couple, then to the hero when it is the only one.
+ * of the couple. With only the hero to show, no photo: the countdown keeps
+ * its own deep colour rather than repeat the picture above it.
  */
 export function saveTheDatePhoto(content: InvitationContent): Photo | undefined {
   const { photos, heroPhoto, saveTheDatePhoto: key } = content;
@@ -18,5 +19,6 @@ export function saveTheDatePhoto(content: InvitationContent): Photo | undefined 
     ...(content.story?.chapters ?? []).map((c) => (c.photo ? photos[c.photo] : undefined)),
     ...Object.values(photos),
   ].find(differs);
-  return other ?? chosen ?? hero;
+  if (other) return other;
+  return hero ? undefined : chosen;
 }

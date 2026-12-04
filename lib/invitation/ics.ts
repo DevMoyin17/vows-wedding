@@ -21,7 +21,11 @@ export type CalendarEntry = {
 
 function dressLine(view: InvitationView): string {
   if (!view.features.dressCode || !view.content.dressCode) return "";
-  const names = dressPalette(view.template.slug, view.content.theme).map((c) => c.name);
+  const names = dressPalette(
+    view.template.slug,
+    view.content.theme,
+    view.content.dressCode.palette,
+  ).map((c) => c.name);
   return names.length ? `Dress code: ${view.content.dressCode.title} (${names.join(", ")}).` : "";
 }
 

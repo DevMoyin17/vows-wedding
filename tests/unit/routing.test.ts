@@ -58,7 +58,10 @@ describe("sections that exist", () => {
 
 describe("addresses at the site root", () => {
   it("reads /<slug> and /<slug>/<section>", () => {
-    expect(parseRootInvitationPath("/simeon-janet")).toEqual({ slug: "simeon-janet", segments: [] });
+    expect(parseRootInvitationPath("/simeon-janet")).toEqual({
+      slug: "simeon-janet",
+      segments: [],
+    });
     expect(parseRootInvitationPath("/Simeon-Janet/rsvp/")).toEqual({
       slug: "simeon-janet",
       segments: ["rsvp"],

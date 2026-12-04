@@ -4,8 +4,15 @@
 import { useState, useTransition } from "react";
 import { uploadPath } from "@/lib/editor/media";
 import { browserClient, MEDIA_BUCKET } from "@/lib/supabase/browser";
-import { registerMusic, registerPhoto, removeMusic, removePhoto } from "./media-actions";
-import { SAVED_EVENT } from "./ui";
+import { songEmbed } from "@/lib/invitation/song";
+import {
+  registerMusic,
+  registerPhoto,
+  removeMusic,
+  removePhoto,
+  saveSongLink,
+} from "./media-actions";
+import { inputClass, SAVED_EVENT } from "./ui";
 
 /**
  * Photos are resized in the browser (2000px on the long side, WebP) before
@@ -308,6 +315,102 @@ export function MusicEditor({
         MP3 or M4A, up to 12 MB. Please only use music you have the right to share.
       </p>
       {error && <p className="text-sm text-wine-dark">{error}</p>}
+    </div>
+  );
+}
+
+/**
+ * "Our song" from Spotify, Apple Music or YouTube: paste the song's share link
+ * and guests get that service's player near the end of the invitation. An
+ * uploaded song (above) is what plays when guests open the invitation.
+ */
+export function SongLinkEditor({ id, current }: { id: string; current?: string }) {
+  const [link, setLink] = useState(current ?? "");
+  const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+  const [busy, startBusy] = useTransition();
+  const embed = songEmbed(link);
+
+  const save = (value: string) => {
+    setError(null);
+    setSaved(false);
+    startBusy(async () => {
+      const r = await saveSongLink(id, value);
+      if (!r.ok) setError(r.error);
+      else {
+        setSaved(true);
+        window.dispatchEvent(new CustomEvent(SAVED_EVENT));
+      }
+    });
+  };
+
+  return (
+    <div className="space-y-4 rounded-2xl border border-ink/10 bg-paper p-5">
+      <div>
+        <label htmlFor="song-link" className="block text-sm font-medium text-ink">
+          Song link (optional)
+        </label>
+        <p className="mt-1 text-sm text-muted">
+          Found your song on Spotify, Apple Music or YouTube? Tap Share, then Copy link, and paste
+          it here. Guests get a player for it near the end of your invitation.
+        </p>
+      </div>
+      <input
+        id="song-link"
+        type="url"
+        inputMode="url"
+        value={link}
+        onChange={(e) => {
+          setLink(e.target.value);
+          setSaved(false);
+        }}
+        placeholder="https://open.spotify.com/track/…"
+        className={inputClass}
+      />
+      {link && !embed && (
+        <p className="text-sm text-muted">
+          This doesn&apos;t look like a Spotify, Apple Music or YouTube song link yet.
+        </p>
+      )}
+      {embed && (
+        <iframe
+          title={`Preview of your song on ${embed.name}`}
+          src={embed.src}
+          height={embed.height}
+          loading="lazy"
+          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+          className="w-full rounded-xl border-0"
+        />
+      )}
+      <div className="flex flex-wrap items-center gap-4">
+        <button
+          type="button"
+          disabled={busy || (!!link && !embed)}
+          onClick={() => save(link)}
+          className="rounded-full bg-wine px-5 py-2.5 text-sm font-medium text-white disabled:opacity-50"
+        >
+          {busy ? "Saving…" : "Save song link"}
+        </button>
+        {current && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              setLink("");
+              save("");
+            }}
+            className="text-sm text-wine-dark underline underline-offset-4"
+          >
+            Remove link
+          </button>
+        )}
+        {saved && <span className="text-sm text-muted">Saved.</span>}
+      </div>
+      {error && (
+        <p role="alert" className="text-sm text-wine-dark">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

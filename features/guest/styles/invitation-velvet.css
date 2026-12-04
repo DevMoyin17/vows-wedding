@@ -229,7 +229,11 @@
 
 .invitation-velvet .page-section .scene-card {
   background:
-    radial-gradient(80% 60% at 50% 0%, color-mix(in srgb, var(--inv-gold) 8%, transparent), transparent 62%),
+    radial-gradient(
+      80% 60% at 50% 0%,
+      color-mix(in srgb, var(--inv-gold) 8%, transparent),
+      transparent 62%
+    ),
     var(--inv-wine-900);
   padding-block: calc(96px + env(safe-area-inset-top)) calc(76px + env(safe-area-inset-bottom));
   padding-inline: 20px;
@@ -258,7 +262,11 @@
   border: 1px solid var(--inv-gold-line-strong);
   border-radius: 2px;
   background:
-    radial-gradient(90% 70% at 82% 10%, color-mix(in srgb, var(--inv-gold) 10%, transparent), transparent 64%),
+    radial-gradient(
+      90% 70% at 82% 10%,
+      color-mix(in srgb, var(--inv-gold) 10%, transparent),
+      transparent 64%
+    ),
     linear-gradient(
       160deg,
       var(--inv-wine-700) 0%,
@@ -459,7 +467,11 @@
 
 .invitation-velvet .page-section .scene-save-date {
   background:
-    radial-gradient(70% 46% at 50% 12%, color-mix(in srgb, var(--inv-gold) 8%, transparent), transparent 68%),
+    radial-gradient(
+      70% 46% at 50% 12%,
+      color-mix(in srgb, var(--inv-gold) 8%, transparent),
+      transparent 68%
+    ),
     var(--inv-wine-900);
   padding-top: calc(100px + env(safe-area-inset-top));
   padding-bottom: calc(52px + env(safe-area-inset-bottom));
@@ -670,7 +682,11 @@
   --color-text-accent: var(--inv-gold-soft);
 
   background:
-    radial-gradient(90% 80% at 90% 0%, color-mix(in srgb, var(--inv-gold) 12%, transparent), transparent 62%),
+    radial-gradient(
+      90% 80% at 90% 0%,
+      color-mix(in srgb, var(--inv-gold) 12%, transparent),
+      transparent 62%
+    ),
     var(--inv-wine-800);
   border-color: var(--inv-gold-line-strong);
   color: var(--inv-cream);
@@ -724,7 +740,11 @@
   border: 1px solid color-mix(in srgb, var(--inv-gold) 40%, transparent);
   border-radius: 2px;
   background:
-    radial-gradient(100% 70% at 50% 0%, color-mix(in srgb, var(--inv-gold) 6%, transparent), transparent 60%),
+    radial-gradient(
+      100% 70% at 50% 0%,
+      color-mix(in srgb, var(--inv-gold) 6%, transparent),
+      transparent 60%
+    ),
     linear-gradient(170deg, var(--inv-wine-700), var(--inv-wine-850));
   box-shadow: 0 22px 48px rgba(14, 2, 6, 0.24);
   color: var(--inv-cream);
@@ -924,7 +944,11 @@
 
 .invitation-velvet .page-section .scene-gallery {
   background:
-    radial-gradient(80% 40% at 50% 0%, color-mix(in srgb, var(--inv-gold) 7%, transparent), transparent 64%),
+    radial-gradient(
+      80% 40% at 50% 0%,
+      color-mix(in srgb, var(--inv-gold) 7%, transparent),
+      transparent 64%
+    ),
     var(--inv-wine-950);
   padding: 0 0 clamp(70px, 8vw, 110px);
 }
@@ -1199,7 +1223,11 @@
 
 .invitation-velvet .page-section .scene-thanks {
   background:
-    radial-gradient(70% 50% at 50% 24%, color-mix(in srgb, var(--inv-gold) 8%, transparent), transparent 66%),
+    radial-gradient(
+      70% 50% at 50% 24%,
+      color-mix(in srgb, var(--inv-gold) 8%, transparent),
+      transparent 66%
+    ),
     var(--inv-wine-950);
   padding-top: calc(104px + env(safe-area-inset-top));
   padding-bottom: calc(44px + env(safe-area-inset-bottom));
@@ -1227,7 +1255,14 @@
   font-size: clamp(58px, 8.6vw, 112px);
   line-height: 1.02;
   letter-spacing: 0;
-  background: linear-gradient(165deg, #8e6f2f, var(--inv-gold) 32%, #f0dca8 52%, var(--inv-gold) 72%, #8e6f2f);
+  background: linear-gradient(
+    165deg,
+    #8e6f2f,
+    var(--inv-gold) 32%,
+    #f0dca8 52%,
+    var(--inv-gold) 72%,
+    #8e6f2f
+  );
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;

@@ -87,7 +87,9 @@ export function TopBar({
 
       <div className="topbar__right">
         <MusicChip
-          expandedLabel={`Now playing · ${view.content.music?.label ?? "Our song"}`}
+          expandedLabel={`Now playing · ${view.content.music?.label ?? "Our song"}${
+            view.content.music?.credit ? ` by ${view.content.music.credit.artist}` : ""
+          }`}
           className="topbar__music"
         />
         <button type="button" className="pill topbar__explore" onClick={onExplore}>

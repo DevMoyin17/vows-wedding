@@ -1,5 +1,5 @@
 import { featuresFor, type Features } from "@/lib/invitation/packages";
-import type { PackageSlug } from "@/lib/invitation/schema";
+import type { HideableSection, PackageSlug } from "@/lib/invitation/schema";
 
 /**
  * The sections a couple edits in the dashboard, in checklist order. A section
@@ -121,6 +121,16 @@ export function sectionUnlocked(section: SectionDef, pkg: PackageSlug): boolean 
   return !section.feature || featuresFor(pkg)[section.feature];
 }
 
+/**
+ * The next section a couple can actually open after `key`, in checklist order.
+ * Locked sections are skipped so "Next" never lands on an upgrade notice.
+ */
+export function nextSectionAfter(key: SectionKey, pkg: PackageSlug): SectionDef | null {
+  const at = SECTIONS.findIndex((section) => section.key === key);
+  if (at < 0) return null;
+  return SECTIONS.slice(at + 1).find((section) => sectionUnlocked(section, pkg)) ?? null;
+}
+
 /** The lowest package that unlocks a feature, for "Upgrade to …". */
 export function packageFor(feature: keyof Features): PackageSlug {
   if (featuresFor("essential")[feature]) return "essential";
@@ -168,3 +178,27 @@ export function sectionDone(
       return true;
   }
 }
+
+const HIDEABLE_BY_SECTION: Partial<Record<SectionKey, HideableSection>> = {
+  date: "saveTheDate",
+  story: "story",
+  gallery: "gallery",
+  dressCode: "dressCode",
+  music: "music",
+  rsvp: "rsvp",
+};
+
+/** The invitation section a couple can switch off from this editor section, if any. */
+export function hideableSection(key: string): HideableSection | null {
+  return HIDEABLE_BY_SECTION[key as SectionKey] ?? null;
+}
+
+/** What the switch calls the section on the invitation. */
+export const HIDEABLE_LABELS: Record<HideableSection, string> = {
+  saveTheDate: "the countdown",
+  story: "your love story",
+  gallery: "the gallery",
+  dressCode: "the dress code",
+  music: "your song",
+  rsvp: "replies (the RSVP section and its buttons)",
+};

@@ -15,7 +15,10 @@ import {
   RsvpForm,
   StoryForm,
 } from "@/features/editor/forms";
-import { GalleryEditor, MusicEditor, PhotoSlot } from "@/features/editor/media";
+import { GalleryEditor, MusicEditor, PhotoSlot, SongLinkEditor } from "@/features/editor/media";
+import { SectionSwitch } from "@/features/editor/SectionSwitch";
+import { SongLibrary } from "@/features/editor/SongLibrary";
+import { NextStepProvider } from "@/features/editor/ui";
 import { requireUser } from "@/lib/auth/user";
 import { getCatalogue } from "@/lib/catalogue";
 import {
@@ -31,9 +34,17 @@ import {
 } from "@/lib/editor/initial";
 import { getEditableInvitation, type EditableInvitation } from "@/lib/editor/load";
 import { GALLERY_LIMIT } from "@/lib/editor/media";
-import { packageFor, sectionDef, sectionUnlocked, type SectionDef } from "@/lib/editor/sections";
-import { templateAllowed, TEMPLATES } from "@/lib/invitation/templates";
-import { SWATCHES } from "@/lib/invitation/theme";
+import {
+  HIDEABLE_LABELS,
+  hideableSection,
+  nextSectionAfter,
+  packageFor,
+  sectionDef,
+  sectionUnlocked,
+  type SectionDef,
+} from "@/lib/editor/sections";
+import { isTemplateSlug, templateAllowed, TEMPLATES } from "@/lib/invitation/templates";
+import { resolvedColours, SWATCHES } from "@/lib/invitation/theme";
 
 export const metadata: Metadata = { title: "Edit your invitation" };
 
@@ -112,16 +123,38 @@ async function SectionEditor({ inv, section }: { inv: EditableInvitation; sectio
       );
     }
     case "music": {
-      const music = d.music as { label?: string; src?: string } | undefined;
+      const music = d.music as
+        { label?: string; src?: string; credit?: { artist?: string; url?: string } } | undefined;
+      const fromLibrary =
+        music?.credit?.artist && music.credit.url
+          ? { title: music.label ?? "Our song", artist: music.credit.artist, url: music.credit.url }
+          : undefined;
       return (
-        <MusicEditor
-          id={inv.id}
-          current={music?.src ? { label: music.label ?? "Our song", src: music.src } : undefined}
-        />
+        <div className="space-y-8">
+          <SongLibrary id={inv.id} current={fromLibrary} />
+          <MusicEditor
+            id={inv.id}
+            current={music?.src ? { label: music.label ?? "Our song", src: music.src } : undefined}
+          />
+          <SongLinkEditor
+            id={inv.id}
+            current={typeof d.songLink === "string" ? d.songLink : undefined}
+          />
+        </div>
       );
     }
     case "dressCode":
-      return <DressCodeForm id={inv.id} initial={dressCodeValues(d)} />;
+      return (
+        <DressCodeForm
+          id={inv.id}
+          initial={dressCodeValues(d)}
+          theme={
+            isTemplateSlug(inv.template)
+              ? resolvedColours(inv.template, themeValues(d))
+              : themeValues(d)
+          }
+        />
+      );
     case "messages":
       return <MessagesForm id={inv.id} initial={messageValues(d)} />;
     case "contact":
@@ -142,7 +175,6 @@ async function SectionEditor({ inv, section }: { inv: EditableInvitation; sectio
           current={inv.template}
           swatches={SWATCHES}
           theme={themeValues(d)}
-          anyColour={inv.package === "luxe"}
         />
       );
     }
@@ -156,6 +188,12 @@ async function Editor({ params }: PageProps<"/dashboard/[id]/[section]">) {
   const section = sectionDef(key);
   if (!inv || !section) notFound();
   const unlocked = sectionUnlocked(section, inv.package);
+  const next = nextSectionAfter(section.key, inv.package);
+  const hideable = hideableSection(section.key);
+  const hiddenNow = Array.isArray(inv.draft.hidden) ? (inv.draft.hidden as string[]) : [];
+  const nextStep = next
+    ? { href: `/dashboard/${inv.id}/${next.key}`, title: next.title }
+    : { href: `/dashboard/${inv.id}`, title: "All sections", last: true };
 
   return (
     <EditorFrame user={user} inv={inv} active={section.key}>
@@ -167,19 +205,29 @@ async function Editor({ params }: PageProps<"/dashboard/[id]/[section]">) {
       </Link>
       <h1 className="mt-2 font-display text-4xl font-medium text-ink">{section.title}</h1>
       <p className="mt-1 mb-8 text-base text-muted">{section.blurb}</p>
-      {unlocked ? (
-        <SectionEditor inv={inv} section={section} />
-      ) : (
-        <div className="rounded-2xl border border-dashed border-ink/20 bg-paper p-8 text-center">
-          <p className="font-display text-2xl text-ink">
-            {section.title} comes with{" "}
-            {section.feature ? PACKAGE_NAMES[packageFor(section.feature)] : "a higher package"}
-          </p>
-          <p className="mx-auto mt-2 max-w-sm text-sm text-muted">
-            Upgrade your package to add it. You only pay the difference, when you go live.
-          </p>
-        </div>
+      {unlocked && hideable && (
+        <SectionSwitch
+          id={inv.id}
+          section={section.key}
+          label={HIDEABLE_LABELS[hideable]}
+          shown={!hiddenNow.includes(hideable)}
+        />
       )}
+      <NextStepProvider value={nextStep}>
+        {unlocked ? (
+          <SectionEditor inv={inv} section={section} />
+        ) : (
+          <div className="rounded-2xl border border-dashed border-ink/20 bg-paper p-8 text-center">
+            <p className="font-display text-2xl text-ink">
+              {section.title} comes with{" "}
+              {section.feature ? PACKAGE_NAMES[packageFor(section.feature)] : "a higher package"}
+            </p>
+            <p className="mx-auto mt-2 max-w-sm text-sm text-muted">
+              Upgrade your package to add it. You only pay the difference, when you go live.
+            </p>
+          </div>
+        )}
+      </NextStepProvider>
     </EditorFrame>
   );
 }

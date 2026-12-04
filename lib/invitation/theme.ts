@@ -15,7 +15,7 @@ export type Swatch = { name: string; accent: string; metal: string };
 
 /**
  * Curated colour sets per template (every package may pick these). The first
- * is the template's own. Luxe may pick any colour.
+ * is the template's own. Any package may also pick any colour code.
  */
 export const SWATCHES: Record<TemplateSlug, Swatch[]> = {
   royalty: [
@@ -74,20 +74,61 @@ function shade(hex: string, amount: number): string {
   return `#${[r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("")}`;
 }
 
+/** WCAG relative luminance of a #rrggbb colour. */
+function luminance(hex: string): number {
+  const n = parseInt(hex.slice(1), 16);
+  const lin = (v: number) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
+}
+
+/** WCAG contrast ratio between two #rrggbb colours (1 to 21). */
+export function contrast(a: string, b: string): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/** Paper-white text sits on the accent (buttons, bands); accent text sits on paper. */
+const PAPER = "#ffffff";
+/** Dark ink sits on the metal (foil buttons, the RSVP shortcut). */
+const ON_METAL = "#1d160c";
+const AA = 4.5;
+
+/**
+ * The couple's own colours, made readable. Any colour code may be picked; when
+ * one would leave text unreadable it is shaded just enough to pass WCAG AA:
+ * the accent darkens until white text reads on it, the metal lightens until
+ * dark text reads on it. Colours that already pass are used exactly.
+ */
+export function readableAccent(hex: string): string {
+  let c = hex.toLowerCase();
+  for (let step = 0; step < 40 && contrast(c, PAPER) < AA; step++) c = shade(c, -0.05);
+  return c;
+}
+export function readableMetal(hex: string): string {
+  let c = hex.toLowerCase();
+  for (let step = 0; step < 40 && contrast(c, ON_METAL) < AA; step++) c = shade(c, 0.06);
+  return c;
+}
+
 /** CSS custom properties for the invitation root, or undefined when nothing is set. */
 export function themeStyle(theme: ThemeColours | undefined): CSSProperties | undefined {
   if (!theme) return undefined;
   const vars: Record<string, string> = {};
   if (theme.accent && HEX.test(theme.accent)) {
-    const a = theme.accent;
+    const a = readableAccent(theme.accent);
     Object.assign(vars, {
       "--tc-terracotta": a,
+      // the exact colour picked, for surfaces with no text on them (envelope, doors)
+      "--couple-surface": theme.accent.toLowerCase(),
       "--tc-terracotta-deep": shade(a, -0.22),
       "--tc-terracotta-soft": shade(a, 0.35),
     });
   }
   if (theme.metal && HEX.test(theme.metal)) {
-    const m = theme.metal;
+    const m = readableMetal(theme.metal);
     const deep = shade(m, -0.45);
     const high = shade(m, 0.6);
     Object.assign(vars, {
@@ -184,7 +225,7 @@ function lab(hex: string): [number, number, number] {
     return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
   };
   const [r, g, b] = [lin((n >> 16) & 255), lin((n >> 8) & 255), lin(n & 255)];
-  const f = (t: number) => (t > 216 / 24389 ? Math.cbrt(t) : (24389 / 27 * t + 16) / 116);
+  const f = (t: number) => (t > 216 / 24389 ? Math.cbrt(t) : ((24389 / 27) * t + 16) / 116);
   const x = f((0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047);
   const y = f(0.2126 * r + 0.7152 * g + 0.0722 * b);
   const z = f((0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883);
@@ -207,15 +248,42 @@ export function colourName(hex: string): string {
   return best;
 }
 
+/** How many colours a couple may pick for their colour code. */
+export const COLOUR_CODE_MAX = 3;
+
 /**
- * The dress code palette: always the invitation's own colours (the accent,
- * the metal and a soft tint of the accent), so what guests are asked to wear
- * matches the design the couple chose.
+ * The theme a colour code sets: the first colour leads (headings, buttons),
+ * the second becomes the metal (foil, seal, fine lines). With one colour the
+ * current metal stays.
+ */
+export function themeFromColourCode(
+  colours: string[],
+  current: ThemeColours | undefined,
+): ThemeColours | undefined {
+  const [first, second] = colours.filter((c) => HEX.test(c)).map((c) => c.toLowerCase());
+  if (!first) return current;
+  const metal = second ?? current?.metal;
+  return metal ? { accent: first, metal } : { accent: first };
+}
+
+/**
+ * The dress code palette guests see. When the couple picked a colour code
+ * (and it still leads the invitation's colours), those exact colours, up to
+ * three. Otherwise the invitation's own colours: the accent, the metal and a
+ * soft tint. Either way it matches the invitation.
  */
 export function dressPalette(
   template: TemplateSlug,
   theme: ThemeColours | undefined,
+  picked?: { color: string }[],
 ): { name: string; color: string }[] {
+  const own = (picked ?? [])
+    .map((c) => c.color.toLowerCase())
+    .filter((c) => HEX.test(c))
+    .slice(0, COLOUR_CODE_MAX);
+  if (own.length && theme?.accent?.toLowerCase() === own[0]) {
+    return own.map((color) => ({ name: colourName(color), color }));
+  }
   const { accent, metal } = resolvedColours(template, theme);
   const colours = [accent, metal, shade(accent, 0.78)];
   const seen = new Set<string>();

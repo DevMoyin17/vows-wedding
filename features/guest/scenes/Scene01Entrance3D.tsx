@@ -19,7 +19,8 @@ import { useEntranceLayout, useHydrated, type EntranceLayout } from "../lib/useE
 import { MusicChip } from "../components/MusicChip";
 import { TapHint } from "../components/TapHint";
 import { PORTRAIT, WIDE, type OpeningGeometry } from "../lib/openingGeometry";
-import { resolveTheme, type ResolvedTheme } from "../three/envelope/themes";
+import { readableAccent } from "@/lib/invitation/theme";
+import { resolveTheme, withCoupleColours, type ResolvedTheme } from "../three/envelope/themes";
 import { portraitPiece, Z } from "../three/envelope/framing";
 import POSTER_SEALS_JSON from "../three/envelope/poster-seals.json";
 
@@ -170,7 +171,19 @@ export function Scene01Entrance3D({
   const G = bp === "desktop" ? WIDE : PORTRAIT;
   const layoutKey = bp === "desktop" ? "wide" : "portrait";
   const envelopeTheme = view.template.envelopeTheme;
-  const theme = useMemo(() => resolveTheme(envelopeTheme), [envelopeTheme]);
+  // the couple's colour code recolours the envelope: first colour the paper, second the metal
+  const coupleAccent = view.content.theme?.accent;
+  const coupleMetal = view.content.theme?.metal;
+  const ownColours = !!(coupleAccent || coupleMetal);
+  const theme = useMemo(() => {
+    const base = resolveTheme(envelopeTheme);
+    if (!coupleAccent && !coupleMetal) return base;
+    return withCoupleColours(base, {
+      accent: coupleAccent,
+      metal: coupleMetal,
+      inkAccent: coupleAccent ? readableAccent(coupleAccent) : undefined,
+    });
+  }, [envelopeTheme, coupleAccent, coupleMetal]);
   const { first, second, initials } = view.couple;
   const dateShort = view.dates.short;
   const [bake] = useState(isBake);
@@ -443,7 +456,8 @@ export function Scene01Entrance3D({
             if (ready && phase === "idle") open();
           }}
         >
-          {webgl && !bake && (
+          {/* the still poster is baked in the design's own colours: skipped for the couple's */}
+          {webgl && !bake && !ownColours && (
             <EnvelopePoster
               G={G}
               layout={layoutKey}

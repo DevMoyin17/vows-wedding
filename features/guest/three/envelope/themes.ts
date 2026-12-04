@@ -257,3 +257,59 @@ export function resolveTheme(
   else if (isHex(lace)) t.lace = { color: norm(lace) };
   return t;
 }
+
+/** Relative lightness 0..1 (quick luma, enough to tell a dark backdrop from a light one). */
+const luma = (h: string) => {
+  const [r, g, b] = hex(h);
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+};
+
+/**
+ * The couple's colour code on the envelope. Their first colour becomes the
+ * envelope itself (its paper, the backdrop's tint, the ribbon or band), the
+ * second the metal (seal, foil lining, the card's border). The shape, the
+ * flowers and the opening stay the design's own. `inkAccent` is the first
+ * colour as text may use it (already shaded for contrast by the caller).
+ */
+export function withCoupleColours(
+  t: ResolvedTheme,
+  colours: { accent?: string; metal?: string; inkAccent?: string },
+): ResolvedTheme {
+  const out: ResolvedTheme = structuredClone(t);
+  const accent = isHex(colours.accent ?? null) ? norm(colours.accent!) : null;
+  const metal = isHex(colours.metal ?? null) ? norm(colours.metal!) : null;
+  if (accent) {
+    out.paper = {
+      color: accent,
+      roughness: out.paper.roughness,
+      sheen: mix(accent, "#ffffff", 0.3),
+    };
+    // a dark backdrop stays dark (Velvet), a light one takes a pale tint
+    out.satin =
+      luma(t.satin[1]) < 0.35
+        ? satinRamp(mix(accent, "#000000", 0.35))
+        : satinRamp(mix(accent, "#ffffff", 0.72));
+    if (out.style.ribbon) out.style = { ...out.style, ribbon: mix(accent, "#ffffff", 0.55) };
+    if (out.lace) out.lace = { color: mix(accent, "#ffffff", 0.7) };
+    if (out.props.petals) out.props = { ...out.props, petals: mix(accent, "#ffffff", 0.75) };
+    // a non-metal lining picks up a pale tint of the envelope
+    if (out.liner.metalness === 0) out.liner = { ...out.liner, color: mix(accent, "#ffffff", 0.8) };
+    if (colours.inkAccent && isHex(colours.inkAccent)) {
+      out.card = {
+        ...out.card,
+        inks: [norm(colours.inkAccent), ...out.card.inks.slice(1)] as [
+          string,
+          string,
+          string,
+          string,
+        ],
+      };
+    }
+  }
+  if (metal) {
+    out.seal = { ...out.seal, color: metal };
+    if (out.liner.metalness > 0) out.liner = { ...out.liner, color: metal };
+    out.card = { ...out.card, border: metal };
+  }
+  return out;
+}

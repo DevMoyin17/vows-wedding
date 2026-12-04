@@ -32,9 +32,7 @@ export function Scene07Gallery() {
 
   const items: Item[] = view.content.gallery.flatMap((g) => {
     const photo = view.content.photos[g.photo];
-    return photo
-      ? [{ photo, alt: g.alt ?? photo.alt ?? "", photoKey: g.photo }]
-      : [];
+    return photo ? [{ photo, alt: g.alt ?? photo.alt ?? "", photoKey: g.photo }] : [];
   });
 
   return (

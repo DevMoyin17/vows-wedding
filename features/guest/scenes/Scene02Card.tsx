@@ -68,7 +68,7 @@ function Families() {
 }
 
 function Actions({ onNext, onRsvp, light = false }: Actions & { light?: boolean }) {
-  const { rsvpLabel } = useCouple();
+  const { rsvpLabel, view } = useCouple();
   return (
     <div className="cv-actions">
       <button
@@ -78,9 +78,12 @@ function Actions({ onNext, onRsvp, light = false }: Actions & { light?: boolean 
       >
         See the details
       </button>
-      <button type="button" className="vbtn vbtn--ghost cv-cta cv-cta--rsvp" onClick={onRsvp}>
-        {rsvpLabel}
-      </button>
+      {/* the couple may switch replies off */}
+      {view.features.rsvp && (
+        <button type="button" className="vbtn vbtn--ghost cv-cta cv-cta--rsvp" onClick={onRsvp}>
+          {rsvpLabel}
+        </button>
+      )}
     </div>
   );
 }
@@ -341,9 +344,15 @@ function PaperCard({ onNext, onRsvp }: Actions) {
               <button type="button" className="vbtn vbtn--foil invite-card__cta" onClick={onNext}>
                 See the details
               </button>
-              <button type="button" className="vbtn vbtn--white invite-card__cta" onClick={onRsvp}>
-                {rsvpLabel}
-              </button>
+              {view.features.rsvp && (
+                <button
+                  type="button"
+                  className="vbtn vbtn--white invite-card__cta"
+                  onClick={onRsvp}
+                >
+                  {rsvpLabel}
+                </button>
+              )}
             </div>
           </div>
         </motion.article>

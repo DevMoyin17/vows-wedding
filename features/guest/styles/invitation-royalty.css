@@ -363,7 +363,12 @@
   border: 1px solid var(--tc-gold-line);
   border-radius: 4px;
   background:
-    radial-gradient(80% 50% at 85% 0%, color-mix(in srgb, var(--tc-gold) 10%, transparent), transparent 62%), var(--tc-paper);
+    radial-gradient(
+      80% 50% at 85% 0%,
+      color-mix(in srgb, var(--tc-gold) 10%, transparent),
+      transparent 62%
+    ),
+    var(--tc-paper);
   box-shadow: var(--tc-shadow);
   overflow: hidden;
 }
@@ -418,7 +423,11 @@
   position: absolute;
   inset: 8px;
   border-radius: 999px 999px 12px 12px;
-  background: linear-gradient(180deg, transparent 58%, color-mix(in srgb, var(--tc-terracotta-deep) 38%, transparent) 100%);
+  background: linear-gradient(
+    180deg,
+    transparent 58%,
+    color-mix(in srgb, var(--tc-terracotta-deep) 38%, transparent) 100%
+  );
   pointer-events: none;
 }
 .invitation-royalty .invite-card__seal {
@@ -704,7 +713,11 @@
 /* the wedding chapter is the terracotta card */
 .invitation-royalty .letter-card--wide {
   background:
-    radial-gradient(90% 80% at 90% 0%, color-mix(in srgb, var(--tc-gold-soft) 18%, transparent), transparent 62%),
+    radial-gradient(
+      90% 80% at 90% 0%,
+      color-mix(in srgb, var(--tc-gold-soft) 18%, transparent),
+      transparent 62%
+    ),
     var(--tc-terracotta);
   border-color: var(--tc-terracotta);
   color: var(--tc-paper);
@@ -1120,7 +1133,11 @@
   text-align: center;
   border-radius: 4px;
   background:
-    radial-gradient(90% 70% at 50% 0%, color-mix(in srgb, var(--tc-gold-soft) 20%, transparent), transparent 64%),
+    radial-gradient(
+      90% 70% at 50% 0%,
+      color-mix(in srgb, var(--tc-gold-soft) 20%, transparent),
+      transparent 64%
+    ),
     var(--tc-terracotta);
   color: var(--tc-paper);
   box-shadow: 0 34px 70px color-mix(in srgb, var(--tc-terracotta-deep) 28%, transparent);

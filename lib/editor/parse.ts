@@ -2,7 +2,7 @@ import { z } from "zod";
 import { normalizePhone } from "@/lib/phone";
 import type { PackageSlug } from "@/lib/invitation/schema";
 import { isTemplateSlug, templateAllowed, TEMPLATES } from "@/lib/invitation/templates";
-import { isCuratedTheme } from "@/lib/invitation/theme";
+import { colourName, COLOUR_CODE_MAX, themeFromColourCode } from "@/lib/invitation/theme";
 import type { SectionKey } from "./sections";
 
 /**
@@ -253,11 +253,27 @@ export function parseSection(
           guide: get("guide"),
         });
       if (!r.success) return { ok: false, fields: errorsOf(r.error) };
+      // the colour code: up to three colours, which also recolour the invitation
       const palette = indexes(f, "palette")
-        .map((i) => ({ name: get(`palette.${i}.name`).trim(), color: get(`palette.${i}.color`) }))
-        .filter((c) => c.name && /^#[0-9a-fA-F]{6}$/.test(c.color))
-        .slice(0, 6);
-      return { ok: true, change: { draft: { dressCode: { ...r.data, palette } } } };
+        .map((i) => get(`palette.${i}.color`).trim().toLowerCase())
+        .filter((c) => /^#[0-9a-f]{6}$/.test(c))
+        .slice(0, COLOUR_CODE_MAX)
+        .map((color) => ({ name: colourName(color), color }));
+      const current = obj(ctx.draft.theme) as { accent?: string; metal?: string };
+      const theme = palette.length
+        ? themeFromColourCode(
+            palette.map((c) => c.color),
+            current,
+          )
+        : undefined;
+      return {
+        ok: true,
+        change: {
+          draft: palette.length
+            ? { dressCode: { ...r.data, palette }, theme }
+            : { dressCode: { ...r.data, palette } },
+        },
+      };
     }
 
     case "messages": {
@@ -306,13 +322,8 @@ export function parseSection(
           return { ok: false, fields: { metal: "Choose a colour" } };
         theme.metal = metal.toLowerCase();
       }
+      // any colour on every package; the guest page keeps text readable (themeStyle)
       const custom = Object.keys(theme).length > 0;
-      if (custom && ctx.package !== "luxe" && !isCuratedTheme(template, theme)) {
-        return {
-          ok: false,
-          fields: { accent: "Any colour of your own is a Luxe feature. Choose one of the sets." },
-        };
-      }
       return {
         ok: true,
         change: { draft: { theme: custom ? theme : undefined }, columns: { template } },

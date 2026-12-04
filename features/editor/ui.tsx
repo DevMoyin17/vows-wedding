@@ -1,9 +1,26 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { createContext, useContext, useEffect, useId, useState, type ReactNode } from "react";
 
 /** Fired after a successful save so the preview reloads. */
 export const SAVED_EVENT = "vows:draft-saved";
+
+/**
+ * Where the current editor section goes next. `last` means there is no section
+ * after this one, so the action finishes at the invitation overview.
+ */
+export type NextStep = { href: string; title: string; last?: boolean };
+
+const NextStepContext = createContext<NextStep | null>(null);
+
+export function NextStepProvider({ value, children }: { value: NextStep; children: ReactNode }) {
+  return <NextStepContext.Provider value={value}>{children}</NextStepContext.Provider>;
+}
+
+/** The next editor destination, resolved by the section page. */
+export function useNextStep() {
+  return useContext(NextStepContext);
+}
 
 export const inputClass =
   "block w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-base text-ink shadow-sm outline-none transition placeholder:text-muted/60 focus:border-wine focus:ring-4 focus:ring-wine/10 aria-invalid:border-wine/60";
@@ -96,43 +113,92 @@ export function TextArea({
   );
 }
 
-/** The bottom bar of every section form: status and the save button. */
+/**
+ * The bottom bar of every section form. Saving leaves a small tooltip over the
+ * Save button for a moment; the error and progress stay inline. Next saves the
+ * section first, then opens the next editable section.
+ */
 export function SaveBar({
   pending,
   ok,
   savedAt,
   error,
+  onNext,
 }: {
   pending: boolean;
   ok?: boolean;
   savedAt?: number;
   error?: string;
+  onNext?: () => void;
 }) {
+  const next = useNextStep();
+
   // tell the preview to reload once per successful save
   useEffect(() => {
     if (ok && savedAt) window.dispatchEvent(new CustomEvent(SAVED_EVENT));
   }, [ok, savedAt]);
 
+  const nextLabel = next ? (next.last ? "Finish" : "Next") : null;
+  const nextTitle = next
+    ? next.last
+      ? "Save and finish editing"
+      : `Save and continue to ${next.title}`
+    : undefined;
+
   return (
-    <div className="sticky bottom-0 z-10 -mx-5 mt-8 flex items-center justify-between gap-4 border-t border-ink/10 bg-cream/95 px-5 py-4 backdrop-blur sm:-mx-8 sm:px-8">
-      <p className="text-sm" aria-live="polite">
-        {pending ? (
-          <span className="text-muted">Saving…</span>
-        ) : error ? (
-          <span className="text-wine-dark">{error}</span>
-        ) : ok ? (
-          <span className="text-emerald-700">Saved to your draft</span>
-        ) : (
-          <span className="text-muted">Changes stay private until you publish.</span>
-        )}
-      </p>
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded-full bg-wine px-6 py-3 text-sm font-semibold text-paper shadow-[0_10px_24px_rgba(163,38,62,0.22)] transition hover:bg-wine-dark disabled:cursor-wait disabled:opacity-70"
-      >
-        {pending ? "Saving…" : "Save"}
-      </button>
+    <div className="sticky bottom-0 z-10 -mx-5 mt-8 border-t border-ink/10 bg-cream/95 px-5 py-4 backdrop-blur sm:-mx-8 sm:px-8">
+      <div className="flex items-center gap-3">
+        <p className="min-w-0 flex-1 text-sm" aria-live="polite">
+          {pending ? (
+            <span className="text-muted">Saving…</span>
+          ) : error ? (
+            <span className="text-wine-dark">{error}</span>
+          ) : null}
+        </p>
+
+        <div className="flex shrink-0 items-center gap-2">
+          <div className="relative">
+            <button
+              type="submit"
+              disabled={pending}
+              className="rounded-full bg-wine px-6 py-3 text-sm font-semibold text-paper shadow-[0_10px_24px_rgba(163,38,62,0.22)] transition hover:bg-wine-dark disabled:cursor-wait disabled:opacity-70"
+            >
+              {pending ? "Saving…" : "Save"}
+            </button>
+
+            {ok && savedAt && !pending && (
+              <span
+                key={savedAt}
+                role="status"
+                className="editor-save-tooltip pointer-events-none absolute right-0 bottom-full mb-3 flex items-center gap-1.5 rounded-full bg-ink px-3.5 py-2 text-xs font-medium whitespace-nowrap text-paper shadow-lg"
+              >
+                <span aria-hidden="true">✓</span>
+                Saved to your draft
+                <span
+                  aria-hidden="true"
+                  className="absolute top-full right-5 -mt-1 size-2 rotate-45 bg-ink"
+                />
+              </span>
+            )}
+          </div>
+
+          {next && nextLabel && (
+            <button
+              type="button"
+              onClick={onNext}
+              disabled={pending || !onNext}
+              title={nextTitle}
+              aria-label={nextTitle}
+              className="rounded-full border border-wine/30 bg-paper px-5 py-3 text-sm font-semibold text-wine transition hover:border-wine hover:bg-wine/5 disabled:cursor-wait disabled:opacity-60"
+            >
+              {nextLabel}
+              <span aria-hidden="true" className="ml-1.5">
+                →
+              </span>
+            </button>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

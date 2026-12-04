@@ -24,7 +24,14 @@ export function buildSections(features: Features, dateShort: string): Section[] 
       note: "Open the envelope",
     },
     { n: 2, id: SLUGS[2], label: "The couple", short: "Couple", note: "Invitation card" },
-    { n: 3, id: SLUGS[3], label: "Save the date", short: "Date", note: dateShort },
+    {
+      n: 3,
+      id: SLUGS[3],
+      label: "Save the date",
+      short: "Date",
+      note: dateShort,
+      feature: "saveTheDate",
+    },
     { n: 4, id: SLUGS[4], label: "Our story", short: "Story", note: "Letters", feature: "story" },
     {
       n: 6,
@@ -41,7 +48,14 @@ export function buildSections(features: Features, dateShort: string): Section[] 
       note: "Moments",
       feature: "gallery",
     },
-    { n: 8, id: SLUGS[8], label: "RSVP", short: "RSVP", note: "The favour of a reply" },
+    {
+      n: 8,
+      id: SLUGS[8],
+      label: "RSVP",
+      short: "RSVP",
+      note: "The favour of a reply",
+      feature: "rsvp",
+    },
     { n: 9, id: SLUGS[9], label: "With gratitude", short: "With love", note: "Closing" },
   ];
   return all

@@ -3,7 +3,8 @@
 import { refresh } from "next/cache";
 import { getEditableInvitation } from "@/lib/editor/load";
 import { applyChange, parseSection, type Fields } from "@/lib/editor/parse";
-import { packageFor, sectionDef, sectionUnlocked } from "@/lib/editor/sections";
+import { hideableSection, packageFor, sectionDef, sectionUnlocked } from "@/lib/editor/sections";
+import { HIDEABLE_SECTIONS } from "@/lib/invitation/schema";
 import { sessionClient } from "@/lib/supabase/session";
 
 export type SaveState = {
@@ -65,4 +66,37 @@ export async function saveSection(
   // the checklist and progress on the page reflect the save
   refresh();
   return { ok: true, savedAt: Date.now() };
+}
+
+/**
+ * Show or hide one section on the invitation (saved to the draft, so it goes
+ * live with "Publish changes" like every other edit).
+ */
+export async function setSectionShown(
+  id: string,
+  key: string,
+  shown: boolean,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const hide = hideableSection(key);
+  if (!hide) return { ok: false, error: "This section always shows." };
+  const inv = await getEditableInvitation(id);
+  if (!inv) return { ok: false, error: "We couldn't find this invitation." };
+
+  const current = Array.isArray(inv.draft.hidden) ? (inv.draft.hidden as string[]) : [];
+  const hidden = HIDEABLE_SECTIONS.filter((s) => (s === hide ? !shown : current.includes(s)));
+  const draft = { ...inv.draft };
+  if (hidden.length) draft.hidden = hidden;
+  else delete draft.hidden;
+
+  const supabase = await sessionClient();
+  const { error } = await supabase
+    .from("invitations")
+    .update({ draft_content: draft as never })
+    .eq("id", inv.id);
+  if (error) {
+    console.error("Switching a section failed:", error.code, error.message);
+    return { ok: false, error: "We couldn't save. Please try again." };
+  }
+  refresh();
+  return { ok: true };
 }

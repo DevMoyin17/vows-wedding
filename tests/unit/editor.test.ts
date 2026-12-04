@@ -148,11 +148,11 @@ describe("design and colours", () => {
     expect(r.ok).toBe(false);
   });
 
-  it("curated colour sets on every package, any colour on Luxe", () => {
+  it("any colour on every package", () => {
     const curated = { template: "royalty", accent: "#4a4f57", metal: "#9ea6ac" };
     expect(parseSection("design", curated, ctx("essential")).ok).toBe(true);
     const own = { template: "royalty", accent: "#123456", metal: "#abcdef" };
-    expect(parseSection("design", own, ctx("essential")).ok).toBe(false);
+    expect(parseSection("design", own, ctx("essential")).ok).toBe(true);
     expect(parseSection("design", own, ctx("luxe")).ok).toBe(true);
   });
 

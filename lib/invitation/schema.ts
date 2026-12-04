@@ -1,5 +1,16 @@
 import { z } from "zod";
 
+/** Sections a couple may switch off (the couple's card, details and closing always show). */
+export const HIDEABLE_SECTIONS = [
+  "saveTheDate",
+  "story",
+  "gallery",
+  "dressCode",
+  "music",
+  "rsvp",
+] as const;
+export type HideableSection = (typeof HIDEABLE_SECTIONS)[number];
+
 /**
  * The content of one invitation, stored in `invitations.content` (jsonb).
  *
@@ -110,7 +121,18 @@ export const invitationContentSchema = z
     dressCode: dressCodeSchema.optional(),
     // Luxe galleries are unlimited for couples; 300 is only a safety ceiling
     gallery: z.array(galleryItemSchema).max(300).default([]),
-    music: z.object({ label: text(40), src: z.string().min(1) }).optional(),
+    music: z
+      .object({
+        label: text(40),
+        src: z.string().min(1),
+        /** a song from the library (Audius): the artist and where to find them */
+        credit: z
+          .object({ artist: text(80), url: z.string().url().max(300), source: z.literal("Audius") })
+          .optional(),
+      })
+      .optional(),
+    /** A Spotify, Apple Music or YouTube link: guests get that service's player ("Our song"). */
+    songLink: z.string().url().max(400).optional(),
     /** The couple's own wording (Signature and Luxe); defaults are used otherwise. */
     messages: z
       .object({
@@ -120,10 +142,12 @@ export const invitationContentSchema = z
         thankYou: optionalText(300),
       })
       .optional(),
+    /** Sections the couple switched off: not shown, not in the menu, no buttons to them. */
+    hidden: z.array(z.enum(HIDEABLE_SECTIONS)).max(HIDEABLE_SECTIONS.length).optional(),
     /**
      * The couple's colours on top of the template: the accent (headings,
-     * buttons, rules) and the metal (foil, seal, fine lines). Curated sets on
-     * every package, any colour on Luxe (checked when saving).
+     * buttons, rules) and the metal (foil, seal, fine lines). Any colour on
+     * every package; the guest page shades them where text would be unreadable.
      */
     theme: z
       .object({

@@ -11,9 +11,9 @@ import { TapHint } from "../components/TapHint";
 type Phase = "idle" | "opening" | "leaving";
 
 /**
- * Scene 01: the gatefold opening (Essential and Signature; also Luxe on a
- * device without WebGL2). A folded card closed with a band and a wax seal in
- * the couple's initials. Tap the card or the button: the music starts (if the
+ * Scene 01: the gatefold opening for the packages without the 3D entrance
+ * (Essential and Signature). A folded card closed with a band and a wax seal
+ * in the couple's initials. Tap the card or the button: the music starts (if the
  * invitation has a song; the chip mutes it), the seal lifts away, the two
  * panels swing open, and the invitation follows. Pure CSS + Framer Motion, so
  * it is ready the moment the page is.

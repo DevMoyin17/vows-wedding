@@ -5,6 +5,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { useInvitation } from "../context";
 import { inView, riseChild, reducedChild } from "../lib/motion";
 import { Flourish } from "../components/Flourish";
+import { OurSong } from "../components/OurSong";
 import { Photo } from "../components/Photo";
 import { WaxSeal } from "../components/WaxSeal";
 
@@ -73,16 +74,19 @@ function Buttons({
 }) {
   const { essential } = useClosing();
   return (
-    <div className="cl-actions">
-      <button type="button" className="cl-btn cl-btn--main" onClick={onDetails}>
-        {details}
-      </button>
-      {!essential && (
-        <button type="button" className="cl-btn cl-btn--text" onClick={onReplay}>
-          {replay}
+    <>
+      <OurSong />
+      <div className="cl-actions">
+        <button type="button" className="cl-btn cl-btn--main" onClick={onDetails}>
+          {details}
         </button>
-      )}
-    </div>
+        {!essential && (
+          <button type="button" className="cl-btn cl-btn--text" onClick={onReplay}>
+            {replay}
+          </button>
+        )}
+      </div>
+    </>
   );
 }
 
@@ -282,6 +286,8 @@ function Classic({ onDetails, onReplay }: Actions) {
           {view.dates.short}
         </motion.p>
       </motion.div>
+
+      <OurSong />
 
       <motion.div
         className="thanks-actions"

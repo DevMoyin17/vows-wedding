@@ -148,3 +148,62 @@
 .invitation-midnight.invitation-midnight .cl--midnight .cl-footer {
   color: rgba(255, 255, 255, 0.72);
 }
+
+/* ------------------------------------------- RSVP in the envelope's colour */
+
+/* Modern Royalty's envelope is ivory and gold foil with a gold seal: the reply
+   buttons wear the same foil (the couple's metal), with dark text on it. */
+.invitation-royalty.invitation-royalty .rsvp-dock {
+  background: var(--foil-button);
+  color: var(--on-foil);
+  box-shadow: 0 12px 30px color-mix(in srgb, var(--metal-shadow) 30%, transparent);
+}
+.invitation-royalty.invitation-royalty .rsvp-dock__dot {
+  background: var(--on-foil);
+}
+.invitation-royalty.invitation-royalty .cv--royalty .cv-cta--rsvp {
+  border: 1px solid var(--metal-highlight);
+  background: rgba(0, 0, 0, 0.28);
+  color: var(--metal-highlight);
+}
+
+/* ------------------------------------- the couple's colour on the opening */
+
+/* The animated card (Signature, and Luxe without WebGL) takes the couple's
+   first colour on its doors and their metal on the lines and seal, like the
+   3D envelope does. Text keeps the readable shade (--tc-terracotta). */
+.opening-page[data-couple-colours] .scene-gatefold {
+  --gf-door: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--couple-surface) 82%, #ffffff),
+    var(--couple-surface) 55%,
+    color-mix(in srgb, var(--couple-surface) 72%, #000000)
+  );
+  --gf-door-line: color-mix(in srgb, var(--tc-gold) 55%, transparent);
+  --gf-accent: var(--tc-terracotta);
+  --gf-gold: var(--tc-gold);
+  --gf-line: color-mix(in srgb, var(--tc-gold) 45%, transparent);
+}
+
+/* ------------------------------------------------------------- our song */
+
+.our-song {
+  width: min(100%, 420px);
+  margin: 0 auto 22px;
+  text-align: center;
+}
+.our-song__label {
+  margin-bottom: 10px;
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: inherit;
+  opacity: 0.85;
+}
+.our-song__player {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--tc-terracotta, #444) 12%, transparent);
+}

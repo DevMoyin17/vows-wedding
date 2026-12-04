@@ -22,3 +22,34 @@ body {
   background: var(--color-cream);
   color: var(--color-ink);
 }
+
+/* Native selects size to their longest option; keep them inside their form. */
+select {
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* A save confirmation that appears and leaves again. */
+@keyframes editor-save-tooltip {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  10%,
+  80% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.editor-save-tooltip {
+  animation: editor-save-tooltip 2.2s ease forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .editor-save-tooltip {
+    animation-duration: 1.2s;
+  }
+}

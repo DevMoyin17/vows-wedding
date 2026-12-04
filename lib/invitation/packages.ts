@@ -1,4 +1,4 @@
-import type { PackageSlug } from "./schema";
+import type { HideableSection, PackageSlug } from "./schema";
 
 /**
  * What each tier unlocks on the guest invitation. Mirrors the pricing on the
@@ -24,6 +24,10 @@ export type Features = {
   cinematicEntrance: boolean;
   /** Personal guest links (?g=token) with names and seat limits. */
   personalLinks: boolean;
+  /** The countdown ("Save the date") section. Every package; the couple may switch it off. */
+  saveTheDate: boolean;
+  /** The RSVP section and every reply button. Every package; the couple may switch it off. */
+  rsvp: boolean;
 };
 
 const ESSENTIAL: Features = {
@@ -36,6 +40,8 @@ const ESSENTIAL: Features = {
   opening: false,
   cinematicEntrance: false,
   personalLinks: false,
+  saveTheDate: true,
+  rsvp: true,
 };
 
 const SIGNATURE: Features = {
@@ -63,6 +69,16 @@ export const PACKAGE_FEATURES: Record<PackageSlug, Features> = {
 
 export function featuresFor(pkg: PackageSlug): Features {
   return PACKAGE_FEATURES[pkg];
+}
+
+/** The package's features without the sections the couple switched off. */
+export function visibleFeatures(
+  pkg: PackageSlug,
+  hidden: readonly HideableSection[] = [],
+): Features {
+  const features = { ...featuresFor(pkg) };
+  for (const key of hidden) features[key] = false;
+  return features;
 }
 
 /**

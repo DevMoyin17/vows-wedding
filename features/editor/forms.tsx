@@ -1,9 +1,18 @@
 "use client";
 
 import Image from "next/image";
-import { startTransition, useActionState, useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import {
+  startTransition,
+  useActionState,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { colourName, COLOUR_CODE_MAX } from "@/lib/invitation/theme";
 import { saveSection, type SaveState } from "./actions";
-import { Field, inputClass, SaveBar, TextArea } from "./ui";
+import { Field, inputClass, SaveBar, TextArea, useNextStep } from "./ui";
 
 const EMPTY: SaveState = {};
 
@@ -18,8 +27,27 @@ function SectionForm({
   children: (errors: Record<string, string>) => ReactNode;
 }) {
   const [state, action, pending] = useActionState(saveSection.bind(null, id, section), EMPTY);
+  const next = useNextStep();
+  const router = useRouter();
+  const formRef = useRef<HTMLFormElement>(null);
+  const nextRequested = useRef(false);
+
+  // "Next" submits the same save; only a successful save moves on.
+  useEffect(() => {
+    if (!nextRequested.current) return;
+    if (state.error) {
+      nextRequested.current = false;
+      return;
+    }
+    if (state.ok && state.savedAt) {
+      nextRequested.current = false;
+      if (next) router.push(next.href);
+    }
+  }, [next, router, state]);
+
   return (
     <form
+      ref={formRef}
       noValidate
       className="space-y-5"
       // submitted by hand rather than with `action`: React resets a form after an
@@ -31,7 +59,16 @@ function SectionForm({
       }}
     >
       {children(state.fields ?? {})}
-      <SaveBar pending={pending} ok={state.ok} savedAt={state.savedAt} error={state.error} />
+      <SaveBar
+        pending={pending}
+        ok={state.ok}
+        savedAt={state.savedAt}
+        error={state.error}
+        onNext={() => {
+          nextRequested.current = true;
+          formRef.current?.requestSubmit();
+        }}
+      />
     </form>
   );
 }
@@ -187,6 +224,28 @@ type EventRow = Record<
   string
 >;
 
+/** Different examples per row so a blank programme reads as a real day. */
+const EVENT_EXAMPLES = [
+  {
+    label: "Church ceremony",
+    venue: "Cathedral of St Peter",
+    address: "Ikoyi, Lagos",
+    fullAddress: "Cathedral of St Peter, Ikoyi, Lagos",
+  },
+  {
+    label: "Reception",
+    venue: "The Grand Hall",
+    address: "Victoria Island, Lagos",
+    fullAddress: "The Grand Hall, Victoria Island, Lagos",
+  },
+  {
+    label: "Traditional wedding",
+    venue: "Family compound",
+    address: "Ibadan",
+    fullAddress: "Family compound, Ibadan",
+  },
+];
+
 export function EventsForm({ id, initial }: { id: string; initial: EventRow[] }) {
   const blank = (): EventRow => ({
     label: "",
@@ -203,73 +262,80 @@ export function EventsForm({ id, initial }: { id: string; initial: EventRow[] })
       {(e) => (
         <>
           {e.events && <p className="text-sm text-wine-dark">{e.events}</p>}
-          {rows.map(({ key, value: ev }, n) => (
-            <fieldset key={key} className="space-y-4 rounded-2xl border border-ink/10 bg-paper p-5">
-              <div className="flex items-center justify-between">
-                <legend className="font-display text-xl text-ink">Event {n + 1}</legend>
-                {rows.length > 1 && (
-                  <button type="button" className={removeButton} onClick={() => remove(key)}>
-                    Remove
-                  </button>
-                )}
-              </div>
-              <Field
-                label="Name"
-                name={`events.${key}.label`}
-                defaultValue={ev.label}
-                error={e[`events.${n}.label`]}
-                placeholder="Church ceremony"
-                required
-              />
-              <Field
-                label="Venue"
-                name={`events.${key}.venue`}
-                defaultValue={ev.venue}
-                error={e[`events.${n}.venue`]}
-                placeholder="Cathedral of St Peter"
-                required
-              />
-              <Field
-                label="Address on the card"
-                name={`events.${key}.address`}
-                defaultValue={ev.address}
-                error={e[`events.${n}.address`]}
-                placeholder="Ikoyi, Lagos"
-                required
-              />
-              <Field
-                label="Full address for maps"
-                name={`events.${key}.fullAddress`}
-                defaultValue={ev.fullAddress}
-                hint="Used for directions and calendar. Leave empty to use the address above."
-              />
-              <div className="grid gap-4 sm:grid-cols-3">
+          {rows.map(({ key, value: ev }, n) => {
+            const example = EVENT_EXAMPLES[n];
+            return (
+              <fieldset
+                key={key}
+                className="space-y-4 rounded-2xl border border-ink/10 bg-paper p-5"
+              >
+                <div className="flex items-center justify-between">
+                  <legend className="font-display text-xl text-ink">Event {n + 1}</legend>
+                  {rows.length > 1 && (
+                    <button type="button" className={removeButton} onClick={() => remove(key)}>
+                      Remove
+                    </button>
+                  )}
+                </div>
                 <Field
-                  label="Date"
-                  name={`events.${key}.day`}
-                  type="date"
-                  defaultValue={ev.day}
-                  error={e[`events.${n}.day`]}
+                  label="Name"
+                  name={`events.${key}.label`}
+                  defaultValue={ev.label}
+                  error={e[`events.${n}.label`]}
+                  placeholder={example?.label ?? "Another celebration"}
                   required
                 />
                 <Field
-                  label="Starts"
-                  name={`events.${key}.start`}
-                  type="time"
-                  defaultValue={ev.start}
-                  error={e[`events.${n}.start`]}
+                  label="Venue"
+                  name={`events.${key}.venue`}
+                  defaultValue={ev.venue}
+                  error={e[`events.${n}.venue`]}
+                  placeholder={example?.venue ?? "Venue name"}
                   required
                 />
                 <Field
-                  label="Ends"
-                  name={`events.${key}.end`}
-                  type="time"
-                  defaultValue={ev.end}
-                  error={e[`events.${n}.end`]}
+                  label="Address on the card"
+                  name={`events.${key}.address`}
+                  defaultValue={ev.address}
+                  error={e[`events.${n}.address`]}
+                  placeholder={example?.address ?? "City"}
+                  required
                 />
-              </div>
-            </fieldset>
-          ))}
+                <Field
+                  label="Full address for maps"
+                  name={`events.${key}.fullAddress`}
+                  defaultValue={ev.fullAddress}
+                  placeholder={example?.fullAddress}
+                  hint="Used for directions and calendar. Leave empty to use the address above."
+                />
+                <div className="grid gap-4 sm:grid-cols-3">
+                  <Field
+                    label="Date"
+                    name={`events.${key}.day`}
+                    type="date"
+                    defaultValue={ev.day}
+                    error={e[`events.${n}.day`]}
+                    required
+                  />
+                  <Field
+                    label="Starts"
+                    name={`events.${key}.start`}
+                    type="time"
+                    defaultValue={ev.start}
+                    error={e[`events.${n}.start`]}
+                    required
+                  />
+                  <Field
+                    label="Ends"
+                    name={`events.${key}.end`}
+                    type="time"
+                    defaultValue={ev.end}
+                    error={e[`events.${n}.end`]}
+                  />
+                </div>
+              </fieldset>
+            );
+          })}
           {rows.length < 10 && (
             <button type="button" className={smallButton} onClick={add}>
               + Add an event
@@ -363,13 +429,13 @@ export function StoryForm({
                 </button>
               </div>
               <input type="hidden" name={`chapters.${key}.photo`} value={c.photo} />
-              <div className="grid gap-4 sm:grid-cols-[160px_minmax(0,1fr)]">
+              <div className="grid gap-4 sm:grid-cols-[220px_minmax(0,1fr)]">
                 <Field
-                  label="Label"
+                  label="Moment (small heading)"
                   name={`chapters.${key}.label`}
                   defaultValue={c.label}
                   error={e[`chapters.${n}.label`]}
-                  placeholder="2019"
+                  placeholder="The day we met"
                 />
                 <Field
                   label="Title"
@@ -404,13 +470,132 @@ export function StoryForm({
 
 type Colour = { name: string; color: string };
 
+const HEX_CODE = /^#[0-9a-fA-F]{6}$/;
+
+/**
+ * One colour: the browser's colour picker for people who don't know colour
+ * codes, and the code itself for people who do. Typing a code updates the
+ * picker as soon as it is complete.
+ */
+export function ColourField({
+  label,
+  value,
+  onChange,
+  onRemove,
+}: {
+  label: string;
+  value: string;
+  onChange: (hex: string) => void;
+  onRemove?: () => void;
+}) {
+  const [text, setText] = useState(value);
+  const [shown, setShown] = useState(value);
+  if (shown !== value) {
+    setShown(value);
+    setText(value);
+  }
+  const valid = HEX_CODE.test(value);
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <input
+        type="color"
+        aria-label={`${label}: colour picker`}
+        value={valid ? value : "#000000"}
+        onChange={(ev) => onChange(ev.target.value)}
+        className="h-11 w-14 shrink-0 cursor-pointer rounded-lg border border-ink/15 bg-paper"
+      />
+      <label className="flex min-w-0 flex-1 flex-col gap-1 text-sm text-ink">
+        <span className="font-medium">{label}</span>
+        <input
+          type="text"
+          inputMode="text"
+          spellCheck={false}
+          autoComplete="off"
+          value={text}
+          placeholder="#7a5f1e"
+          maxLength={7}
+          onChange={(ev) => {
+            let v = ev.target.value.trim();
+            if (v && !v.startsWith("#")) v = `#${v}`;
+            setText(v);
+            if (HEX_CODE.test(v)) onChange(v.toLowerCase());
+          }}
+          className={`${inputClass} max-w-40 font-mono uppercase`}
+        />
+      </label>
+      <span className="text-sm text-muted">
+        {valid ? colourName(value) : "Enter a code like #7A5F1E"}
+      </span>
+      {onRemove && (
+        <button
+          type="button"
+          onClick={onRemove}
+          className="text-sm text-wine-dark underline underline-offset-4"
+        >
+          Remove
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** Up to three colours: the couple's colour code for guests and for the invitation. */
+function ColourCode({ initial }: { initial: string[] }) {
+  const [colours, setColours] = useState(initial.length ? initial : ["#7a5f1e"]);
+  const set = (i: number, hex: string) =>
+    setColours((all) => all.map((c, j) => (j === i ? hex : c)));
+  return (
+    <div className="space-y-4 rounded-2xl border border-ink/10 bg-paper p-5">
+      <div>
+        <p className="text-sm font-medium text-ink">Colour code</p>
+        <p className="text-sm text-muted">
+          Pick up to {COLOUR_CODE_MAX} colours with the picker, or type their codes. Guests see them
+          in your dress code, and your invitation takes them on: the first for headings and buttons,
+          the second for the foil and fine lines. Shades are adjusted only where text would be hard
+          to read.
+        </p>
+      </div>
+      {colours.map((c, i) => (
+        <div key={i}>
+          <input type="hidden" name={`palette.${i}.color`} value={c} />
+          <ColourField
+            label={["First colour", "Second colour", "Third colour"][i] ?? "Colour"}
+            value={c}
+            onChange={(hex) => set(i, hex)}
+            onRemove={
+              colours.length > 1
+                ? () => setColours((all) => all.filter((_, j) => j !== i))
+                : undefined
+            }
+          />
+        </div>
+      ))}
+      {colours.length < COLOUR_CODE_MAX && (
+        <button
+          type="button"
+          onClick={() => setColours((all) => [...all, "#c9a961"])}
+          className="text-sm font-medium text-wine-dark underline underline-offset-4"
+        >
+          Add a colour
+        </button>
+      )}
+    </div>
+  );
+}
+
 export function DressCodeForm({
   id,
   initial,
+  theme,
 }: {
   id: string;
   initial: { eyebrow: string; title: string; intro: string; guide: string; palette: Colour[] };
+  /** The invitation's colours now, to start the colour code from when none is saved. */
+  theme: { accent: string; metal: string };
 }) {
+  const start = initial.palette.length
+    ? initial.palette.map((c) => c.color)
+    : [theme.accent, theme.metal].filter(Boolean);
   return (
     <SectionForm id={id} section="dressCode">
       {(e) => (
@@ -433,10 +618,7 @@ export function DressCodeForm({
           </div>
           <TextArea label="Introduction" name="intro" defaultValue={initial.intro} rows={3} />
           <TextArea label="Guide for guests" name="guide" defaultValue={initial.guide} rows={3} />
-          <p className="text-sm text-muted">
-            The colour palette guests see comes from your design&apos;s colours, so the dress code
-            always matches your invitation. You can change the colours under Design.
-          </p>
+          <ColourCode initial={start} />
         </>
       )}
     </SectionForm>
@@ -517,15 +699,14 @@ export function DesignForm({
   current,
   swatches,
   theme,
-  anyColour,
 }: {
   id: string;
   options: DesignOption[];
   current: string;
   swatches: Record<string, SwatchOption[]>;
   theme: { accent: string; metal: string };
-  /** Luxe: any colour, not only the curated sets. */
-  anyColour: boolean;
+  /** Kept for callers; every package may now pick any colour. */
+  anyColour?: boolean;
 }) {
   const [template, setTemplate] = useState(current);
   const [accent, setAccent] = useState(theme.accent);
@@ -590,9 +771,8 @@ export function DesignForm({
           <div>
             <p className="text-sm font-medium text-ink">Colours</p>
             <p className="text-sm text-muted">
-              {anyColour
-                ? "Choose a set, or any colours of your own."
-                : "Choose one of the colour sets for this design. Your own colours come with Luxe."}
+              Choose a set, or any colours of your own with the picker or a colour code. You can
+              also set your colour code under Dress code.
             </p>
             <div className="mt-3 flex flex-wrap gap-3">
               {sets.map((s, i) => {
@@ -631,28 +811,18 @@ export function DesignForm({
                 );
               })}
             </div>
-            {anyColour && (
-              <div className="mt-4 flex flex-wrap gap-6">
-                <label className="flex items-center gap-3 text-sm text-ink">
-                  <input
-                    type="color"
-                    value={accent || sets[0]?.accent || "#7a5f1e"}
-                    onChange={(ev) => setAccent(ev.target.value)}
-                    className="h-11 w-14 cursor-pointer rounded-lg border border-ink/15 bg-paper"
-                  />
-                  Accent (headings, buttons)
-                </label>
-                <label className="flex items-center gap-3 text-sm text-ink">
-                  <input
-                    type="color"
-                    value={metal || sets[0]?.metal || "#b8933a"}
-                    onChange={(ev) => setMetal(ev.target.value)}
-                    className="h-11 w-14 cursor-pointer rounded-lg border border-ink/15 bg-paper"
-                  />
-                  Metal (foil, seal, fine lines)
-                </label>
-              </div>
-            )}
+            <div className="mt-4 space-y-4">
+              <ColourField
+                label="Main colour (headings, buttons)"
+                value={accent || sets[0]?.accent || "#7a5f1e"}
+                onChange={setAccent}
+              />
+              <ColourField
+                label="Metal (foil, seal, fine lines)"
+                value={metal || sets[0]?.metal || "#b8933a"}
+                onChange={setMetal}
+              />
+            </div>
             {(e.accent || e.metal) && (
               <p className="mt-2 text-sm text-wine-dark">{e.accent ?? e.metal}</p>
             )}

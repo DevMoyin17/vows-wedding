@@ -6,7 +6,7 @@ import {
   formatDayMonthYear,
   formatTime,
 } from "./dates";
-import { featuresFor, GALLERY_LIMIT, type Features } from "./packages";
+import { visibleFeatures, GALLERY_LIMIT, type Features } from "./packages";
 import {
   invitationContentSchema,
   invitationRecordSchema,
@@ -89,7 +89,7 @@ export function buildInvitationView(raw: unknown): InvitationViewResult {
   };
   const tz = content.timeZone;
   const { first, second } = content.couple;
-  const features = featuresFor(r.package);
+  const features = visibleFeatures(r.package, content.hidden);
 
   return {
     ok: true,

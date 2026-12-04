@@ -40,8 +40,8 @@ export function Scene06Details() {
   const reduced = useReducedMotion();
   const child = reduced ? reducedChild : riseChild;
   const dress = view.features.dressCode ? view.content.dressCode : undefined;
-  // the palette is always the invitation's own colours (the couple's choice or the design's)
-  const palette = dress ? dressPalette(view.template.slug, view.content.theme) : [];
+  // the couple's colour code, or the invitation's own colours; always matching the invitation
+  const palette = dress ? dressPalette(view.template.slug, view.content.theme, dress.palette) : [];
   const paletteLabel = palette.length
     ? `Colour palette: ${palette.map((c) => c.name.toLowerCase()).join(", ")}`
     : undefined;

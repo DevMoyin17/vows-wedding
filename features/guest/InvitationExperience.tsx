@@ -85,6 +85,15 @@ function supportsWebGL2(): boolean {
   }
 }
 
+/** The 3D entrance is the desktop experience, even if capability detection is flaky. */
+function isDesktopViewport(): boolean {
+  try {
+    return window.matchMedia("(min-width: 1024px)").matches;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Browser-only decisions (session storage, WebGL, the live URL) are made after
  * mount. The server and the first client render both show the empty opening
@@ -128,11 +137,13 @@ function Experience({ initialScene }: { initialScene: SceneNumber }) {
       }
     }
 
-    // the 3D envelope is a Luxe feature; other tiers get the plain opening
+    // the 3D envelope is a Luxe feature; other tiers get the plain opening.
+    // Desktop always gets the 3D scene: a false negative from capability
+    // detection must not drop a Luxe invitation back to the gatefold card.
     const next: Boot = {
       initial,
       pendingTarget,
-      webgl: view.features.cinematicEntrance && supportsWebGL2(),
+      webgl: view.features.cinematicEntrance && (isDesktopViewport() || supportsWebGL2()),
     };
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time browser-only boot decision
     setBoot((prev) =>
@@ -503,9 +514,10 @@ function Invitation({ boot }: { boot: Boot }) {
       <main
         className={`opening-page opening-page--${view.template.slug}`}
         style={themeStyle(view.content.theme)}
+        data-couple-colours={view.content.theme?.accent ? "" : undefined}
       >
-        {boot.webgl ? (
-          <Scene01Entrance3D onOpened={openInvitation} />
+        {view.features.cinematicEntrance ? (
+          <Scene01Entrance3D onOpened={openInvitation} webgl={boot.webgl} />
         ) : (
           <Scene01EntranceCard onOpened={openInvitation} />
         )}
@@ -514,8 +526,12 @@ function Invitation({ boot }: { boot: Boot }) {
   }
 
   const idFor = (n: SceneNumber) => sectionFor(sections, n)?.id;
+  const dateId = idFor(3);
   const storyId = idFor(4);
   const galleryId = idFor(7);
+  const rsvpId = idFor(8);
+  // the couple may switch replies off: then no RSVP section and no buttons to it
+  const replies = view.features.rsvp;
 
   return (
     <div className={view.template.pageClass} style={themeStyle(view.content.theme)}>
@@ -523,7 +539,7 @@ function Invitation({ boot }: { boot: Boot }) {
 
       <TopBar
         active={active}
-        showRsvp={active !== 8}
+        showRsvp={replies && active !== 8}
         onExplore={() => setMenuOpen(true)}
         onNavigate={navigate}
         onRsvp={rsvp}
@@ -534,9 +550,11 @@ function Invitation({ boot }: { boot: Boot }) {
           <Scene02Card onNext={details} onRsvp={rsvp} />
         </div>
 
-        <div id={idFor(3)} data-section="3" className="page-section">
-          <Scene03SaveDate />
-        </div>
+        {dateId && (
+          <div id={dateId} data-section="3" className="page-section">
+            <Scene03SaveDate />
+          </div>
+        )}
 
         {storyId && (
           <div id={storyId} data-section="4" className="page-section">
@@ -554,9 +572,11 @@ function Invitation({ boot }: { boot: Boot }) {
           </div>
         )}
 
-        <div id={idFor(8)} data-section="8" className="page-section">
-          <Scene08Rsvp onDetails={details} onNext={details} />
-        </div>
+        {rsvpId && (
+          <div id={rsvpId} data-section="8" className="page-section">
+            <Scene08Rsvp onDetails={details} onNext={details} />
+          </div>
+        )}
 
         <div id={idFor(9)} data-section="9" className="page-section">
           <Scene09Closing onDetails={details} onReplay={replay} />
@@ -570,7 +590,7 @@ function Invitation({ boot }: { boot: Boot }) {
         onNavigate={navigate}
       />
 
-      <RsvpDock visible={active > 2 && active < 8} onRsvp={rsvp} />
+      {replies && <RsvpDock visible={active > 2 && active < 8} onRsvp={rsvp} />}
     </div>
   );
 }

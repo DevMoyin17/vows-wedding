@@ -1010,8 +1010,8 @@
 }
 
 /* ===================================================== story photos ==== */
-/* Chapter photos appear in the designs that use them; Terracotta and Velvet
-   keep their text-only letters. */
+/* Chapter photos appear in the designs that use them; Terracotta keeps its
+   text-only letters. */
 .letter-card__photo {
   display: none;
   margin: 0;
@@ -1036,7 +1036,8 @@
     .invitation-lace,
     .invitation-coast,
     .invitation-midnight,
-    .invitation-royalty
+    .invitation-royalty,
+    .invitation-velvet
   )
   .letter-card__photo {
   display: block;

@@ -329,21 +329,23 @@ export function themeFromColourCode(
 /**
  * The dress code palette guests see. When the couple picked a colour code
  * (and it still leads the invitation's colours), those exact colours, up to
- * three. Otherwise the invitation's own colours: the accent, the metal and a
+ * three (or, for hand-named palettes, up to six). Otherwise the invitation's own colours: the accent, the metal and a
  * soft tint. Either way it matches the invitation.
  */
 export function dressPalette(
   template: TemplateSlug,
   theme: ThemeColours | undefined,
-  picked?: { color: string }[],
+  picked?: { color: string; name?: string }[],
 ): { name: string; color: string }[] {
-  const own = (picked ?? [])
-    .map((c) => c.color.toLowerCase())
-    .filter((c) => HEX.test(c))
-    .slice(0, COLOUR_CODE_MAX);
-  if (own.length && theme?.accent?.toLowerCase() === own[0]) {
-    return own.map((color) => ({ name: colourName(color), color }));
-  }
+  const valid = (picked ?? []).filter((c) => HEX.test(c.color));
+  // A palette whose names were set by hand (e.g. "Traditional: Purple") is shown as written,
+  // up to the schema's six colours. Names the editor generates are recomputed, up to three.
+  const named = valid.some((c) => c.name && c.name !== colourName(c.color.toLowerCase()));
+  const own = valid.slice(0, named ? 6 : COLOUR_CODE_MAX).map((c) => ({
+    name: named && c.name ? c.name : colourName(c.color.toLowerCase()),
+    color: c.color.toLowerCase(),
+  }));
+  if (own.length && theme?.accent?.toLowerCase() === own[0]?.color) return own;
   const { accent, metal } = resolvedColours(template, theme);
   const colours = [accent, metal, shade(accent, 0.78)];
   const seen = new Set<string>();

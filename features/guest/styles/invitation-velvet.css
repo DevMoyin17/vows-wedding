@@ -500,6 +500,10 @@
   margin-top: 22px;
   background: var(--inv-wine-950);
 }
+.invitation-velvet .save-date__stage--plain {
+  min-height: 0;
+  padding-block: 40px 28px;
+}
 .invitation-velvet .save-date__photo {
   object-position: center 30%;
 }
@@ -624,6 +628,23 @@
 .invitation-velvet .letter-card > * {
   position: relative;
   z-index: 1;
+}
+
+/* a gold-framed print at the top of each chapter */
+.invitation-velvet .letter-card__photo {
+  box-sizing: border-box;
+  aspect-ratio: 4 / 4.6;
+  overflow: hidden;
+  padding: 6px;
+  border: 1px solid color-mix(in srgb, var(--inv-gold-deep) 42%, transparent);
+  background: color-mix(in srgb, var(--inv-gold-soft) 22%, #fbf5e7);
+}
+.invitation-velvet .letter-card__photo img {
+  object-position: 50% 28%;
+}
+.invitation-velvet .letter-card--wide .letter-card__photo {
+  border-color: var(--inv-gold-line-strong);
+  background: color-mix(in srgb, var(--inv-gold) 10%, transparent);
 }
 
 .invitation-velvet .letter-card__heading {
@@ -916,6 +937,21 @@
   justify-content: center;
   gap: clamp(18px, 3vw, 34px);
   margin: 0;
+}
+/* four or more colours (e.g. a traditional and a white wedding): two by two on phones */
+.invitation-velvet .dress-palette:has(.dress-swatch:nth-child(4)) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 26px clamp(18px, 6vw, 34px);
+  justify-items: center;
+}
+@media (min-width: 700px) {
+  .invitation-velvet .dress-palette:has(.dress-swatch:nth-child(4)) {
+    grid-template-columns: repeat(4, auto);
+  }
+}
+.invitation-velvet .dress-palette:has(.dress-swatch:nth-child(4)) .dress-swatch__label {
+  text-align: center;
 }
 .invitation-velvet .dress-swatch {
   display: grid;

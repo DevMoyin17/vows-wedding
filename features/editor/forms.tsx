@@ -6,11 +6,17 @@ import {
   startTransition,
   useActionState,
   useEffect,
+  useId,
   useRef,
   useState,
   type ReactNode,
 } from "react";
-import { colourName, COLOUR_CODE_MAX } from "@/lib/invitation/theme";
+import {
+  colourFromText,
+  colourName,
+  COLOUR_CODE_MAX,
+  COLOUR_SUGGESTIONS,
+} from "@/lib/invitation/theme";
 import { saveSection, type SaveState } from "./actions";
 import { Field, inputClass, SaveBar, TextArea, useNextStep } from "./ui";
 
@@ -361,17 +367,22 @@ export function RsvpForm({
       {(e) => (
         <>
           <Field
-            label="Replies close on"
+            label="Last day guests can reply"
             name="deadline"
             type="date"
             defaultValue={initial.deadline}
             error={e.deadline}
-            hint="Leave empty to keep replies open until the day."
+            hint="After this day the RSVP form closes, so you have your final numbers in time for the caterer and seating. Leave it empty to take replies right up to the wedding day."
           />
           <div>
             <label className="block text-sm font-medium text-ink" htmlFor="seatCap">
-              Seats a guest on the shared link may ask for
+              Most seats one reply can ask for
             </label>
+            <p className="mt-1 text-sm text-muted">
+              For guests who reply through your general invitation link: how many people one reply
+              can include, themselves too. Guests you add with a personal link get the number of
+              seats you set for them.
+            </p>
             <select
               id="seatCap"
               name="seatCap"
@@ -477,6 +488,17 @@ const HEX_CODE = /^#[0-9a-fA-F]{6}$/;
  * codes, and the code itself for people who do. Typing a code updates the
  * picker as soon as it is complete.
  */
+/** A colour name the browser knows (all CSS names), as hex; null if unknown. */
+function browserColour(name: string): string | null {
+  if (typeof document === "undefined" || !/^[a-z ]{3,30}$/i.test(name.trim())) return null;
+  const ctx = document.createElement("canvas").getContext("2d");
+  if (!ctx) return null;
+  ctx.fillStyle = "#010203";
+  ctx.fillStyle = name.trim().replace(/s+/g, "").toLowerCase();
+  const out = String(ctx.fillStyle);
+  return out !== "#010203" && /^#[0-9a-f]{6}$/i.test(out) ? out.toLowerCase() : null;
+}
+
 export function ColourField({
   label,
   value,
@@ -492,9 +514,14 @@ export function ColourField({
   const [shown, setShown] = useState(value);
   if (shown !== value) {
     setShown(value);
-    setText(value);
+    // the picker (or another field) changed the colour: show its code, unless
+    // the words typed here already mean that colour
+    if (resolve(text) !== value) setText(value);
   }
   const valid = HEX_CODE.test(value);
+  const listId = useId();
+  const typed = text.trim();
+  const understood = !typed || resolve(typed) !== null;
   return (
     <div className="flex flex-wrap items-center gap-3">
       <input
@@ -511,20 +538,30 @@ export function ColourField({
           inputMode="text"
           spellCheck={false}
           autoComplete="off"
+          list={listId}
           value={text}
-          placeholder="#7a5f1e"
-          maxLength={7}
+          placeholder="Emerald or #1F6B4A"
+          maxLength={30}
+          aria-invalid={!understood || undefined}
           onChange={(ev) => {
-            let v = ev.target.value.trim();
-            if (v && !v.startsWith("#")) v = `#${v}`;
-            setText(v);
-            if (HEX_CODE.test(v)) onChange(v.toLowerCase());
+            setText(ev.target.value);
+            const hex = resolve(ev.target.value);
+            if (hex) onChange(hex);
           }}
-          className={`${inputClass} max-w-40 font-mono uppercase`}
+          className={`${inputClass} max-w-56`}
         />
+        <datalist id={listId}>
+          {COLOUR_SUGGESTIONS.map((n) => (
+            <option key={n} value={n} />
+          ))}
+        </datalist>
       </label>
       <span className="text-sm text-muted">
-        {valid ? colourName(value) : "Enter a code like #7A5F1E"}
+        {!understood
+          ? "Type a colour name, like emerald, or a code like #1F6B4A"
+          : valid
+            ? `${colourName(value)} · ${value.toUpperCase()}`
+            : null}
       </span>
       {onRemove && (
         <button
@@ -539,6 +576,11 @@ export function ColourField({
   );
 }
 
+/** A typed colour (code or name) as hex, or null. */
+function resolve(text: string): string | null {
+  return colourFromText(text) ?? browserColour(text);
+}
+
 /** Up to three colours: the couple's colour code for guests and for the invitation. */
 function ColourCode({ initial }: { initial: string[] }) {
   const [colours, setColours] = useState(initial.length ? initial : ["#7a5f1e"]);
@@ -549,10 +591,10 @@ function ColourCode({ initial }: { initial: string[] }) {
       <div>
         <p className="text-sm font-medium text-ink">Colour code</p>
         <p className="text-sm text-muted">
-          Pick up to {COLOUR_CODE_MAX} colours with the picker, or type their codes. Guests see them
-          in your dress code, and your invitation takes them on: the first for headings and buttons,
-          the second for the foil and fine lines. Shades are adjusted only where text would be hard
-          to read.
+          Pick up to {COLOUR_CODE_MAX} colours with the picker, or type a colour name or code.
+          Guests see them in your dress code, and your invitation takes them on: the first for
+          headings and buttons, the second for the foil and fine lines. Shades are adjusted only
+          where text would be hard to read.
         </p>
       </div>
       {colours.map((c, i) => (

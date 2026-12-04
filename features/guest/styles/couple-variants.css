@@ -385,7 +385,7 @@
 .cv-amp--word {
   display: block;
   font-family: var(--font-display);
-  font-size: 0.42em;
+  font-size: 0.62em;
   font-style: italic;
   color: var(--tc-gold);
 }

@@ -1,14 +1,18 @@
 import { readFile } from "node:fs/promises";
-import { extname, join } from "node:path";
+import { join } from "node:path";
 import { notFound } from "next/navigation";
 import { ImageResponse } from "next/og";
+import sharp from "sharp";
 import { getInvitationView } from "@/lib/invitation/load";
 
 /**
- * GET /i/<slug>/preview.png: the link preview for an invitation, what
+ * GET /i/<slug>/preview.jpg: the link preview for an invitation, what
  * WhatsApp, iMessage and social apps show when a guest receives a link to any
  * page of it. The couple's names, date and city on the template's paper,
  * beside their hero portrait in an arched frame.
+ *
+ * A JPEG well under 300 KB: WhatsApp drops preview images larger than that
+ * (the PNG the renderer makes is about 400 KB), and shows only the text.
  *
  * A plain route (rather than the opengraph-image file convention) so every
  * page of the invitation, envelope or section, points at the same URL.
@@ -22,28 +26,28 @@ const fontsPromise = Promise.all([
   font("DMSans-SemiBold.ttf"),
 ]);
 
-const MIME: Record<string, string> = {
-  ".jpg": "image/jpeg",
-  ".jpeg": "image/jpeg",
-  ".png": "image/png",
-};
-
-/** The portrait as a data URL (JPEG/PNG only: the renderer cannot read WebP). */
+/**
+ * The portrait as a JPEG data URL. Any format the couple uploaded (WebP too,
+ * which the renderer cannot read) is converted and sized for the frame.
+ */
 async function portrait(src: string | undefined): Promise<string | null> {
   if (!src) return null;
-  const mime = MIME[extname(new URL(src, "http://local").pathname).toLowerCase()];
-  if (!mime) return null;
   try {
     const bytes = src.startsWith("/")
-      ? await readFile(join(process.cwd(), "public", src))
+      ? await readFile(join(process.cwd(), "public", new URL(src, "http://local").pathname))
       : Buffer.from(await (await fetch(src, { signal: AbortSignal.timeout(4000) })).arrayBuffer());
-    return `data:${mime};base64,${bytes.toString("base64")}`;
+    const jpeg = await sharp(bytes)
+      .rotate()
+      .resize(840, 1068, { fit: "cover" })
+      .jpeg({ quality: 85 })
+      .toBuffer();
+    return `data:image/jpeg;base64,${jpeg.toString("base64")}`;
   } catch {
     return null;
   }
 }
 
-export async function GET(_request: Request, ctx: RouteContext<"/i/[slug]/preview.png">) {
+export async function GET(_request: Request, ctx: RouteContext<"/i/[slug]/preview.jpg">) {
   const { slug } = await ctx.params;
   const view = await getInvitationView(slug);
   if (!view) notFound();
@@ -53,7 +57,7 @@ export async function GET(_request: Request, ctx: RouteContext<"/i/[slug]/previe
   const [photo, [display, script, body]] = await Promise.all([portrait(hero?.src), fontsPromise]);
   const place = [view.content.city, view.content.country].filter(Boolean).join(", ");
 
-  return new ImageResponse(
+  const png = new ImageResponse(
     <div
       style={{
         width: "100%",
@@ -185,10 +189,6 @@ export async function GET(_request: Request, ctx: RouteContext<"/i/[slug]/previe
     </div>,
     {
       ...size,
-      headers: {
-        // shared caches keep it; WhatsApp and friends fetch it once per link
-        "Cache-Control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800",
-      },
       fonts: [
         { name: "Cormorant Garamond", data: display, weight: 500, style: "normal" },
         { name: "Great Vibes", data: script, weight: 400, style: "normal" },
@@ -196,4 +196,16 @@ export async function GET(_request: Request, ctx: RouteContext<"/i/[slug]/previe
       ],
     },
   );
+
+  const jpeg = await sharp(Buffer.from(await png.arrayBuffer()))
+    .jpeg({ quality: 82, mozjpeg: true })
+    .toBuffer();
+  return new Response(new Uint8Array(jpeg), {
+    headers: {
+      "Content-Type": "image/jpeg",
+      "Content-Length": String(jpeg.length),
+      // shared caches keep it; WhatsApp and friends fetch it once per link
+      "Cache-Control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800",
+    },
+  });
 }

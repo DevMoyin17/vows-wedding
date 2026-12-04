@@ -58,7 +58,7 @@ export const SECTIONS: SectionDef[] = [
   {
     key: "rsvp",
     title: "Replies",
-    blurb: "When replies close and how many seats a shared-link guest may ask for.",
+    blurb: "The last day guests can reply, and how many people one reply can bring.",
     required: false,
   },
   {

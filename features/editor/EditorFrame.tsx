@@ -82,15 +82,7 @@ export function SectionList({ inv, active }: { inv: EditableInvitation; active?:
 type FramePage = "overview" | "guests";
 
 /** The invitation dashboard (go live, link, QR code) and the guest list, above the sections. */
-function PageLinks({
-  inv,
-  page,
-  compact,
-}: {
-  inv: EditableInvitation;
-  page?: FramePage;
-  compact?: boolean;
-}) {
+function PageLinks({ inv, page }: { inv: EditableInvitation; page?: FramePage }) {
   const links: { key: FramePage; href: string; title: string; hint: string }[] = [
     {
       key: "overview",
@@ -105,26 +97,6 @@ function PageLinks({
       hint: "Who is coming",
     },
   ];
-  if (compact) {
-    return (
-      <nav aria-label="Invitation pages" className="mt-4 flex gap-2 lg:hidden">
-        {links.map((l) => (
-          <Link
-            key={l.key}
-            href={l.href}
-            aria-current={page === l.key ? "page" : undefined}
-            className={`rounded-full border px-4 py-2 text-sm font-medium ${
-              page === l.key
-                ? "border-wine bg-wine text-white"
-                : "border-ink/15 bg-paper text-ink hover:border-wine/40"
-            }`}
-          >
-            {l.title}
-          </Link>
-        ))}
-      </nav>
-    );
-  }
   return (
     <nav aria-label="Invitation pages" className="mb-4 space-y-1.5">
       {links.map((l) => (
@@ -167,7 +139,7 @@ export function EditorFrame({
   const scene = active ? PREVIEW_SCENE[active] : "the-couple";
   return (
     <>
-      <DashboardHeader user={user} />
+      <DashboardHeader user={user} invitation={{ id: inv.id, live: inv.status === "published" }} />
       <div className="mx-auto max-w-6xl px-5 py-8 sm:px-8">
         <nav className="text-sm text-muted" aria-label="Breadcrumb">
           <Link href="/dashboard" className="hover:text-wine">
@@ -182,7 +154,6 @@ export function EditorFrame({
           {PACKAGE_NAMES[inv.package]} · {template?.name ?? inv.template} ·{" "}
           {inv.status === "published" ? "Live" : "Draft, private until you go live"}
         </p>
-        <PageLinks inv={inv} page={page} compact />
 
         <div className="mt-6 grid gap-8 lg:grid-cols-[220px_minmax(0,1fr)_300px]">
           <aside className="hidden lg:block">

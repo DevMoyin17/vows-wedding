@@ -70,13 +70,13 @@ export async function invitationMetadata({
       title,
       description,
       siteName: "VOWS",
-      images: [{ url: `/i/${slug}/preview.png`, width: 1200, height: 630, alt: title }],
+      images: [{ url: `/i/${slug}/preview.jpg`, width: 1200, height: 630, alt: title }],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: [`/i/${slug}/preview.png`],
+      images: [`/i/${slug}/preview.jpg`],
     },
   };
 }

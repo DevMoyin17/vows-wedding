@@ -9,7 +9,7 @@ import { getInvitationView } from "@/lib/invitation/load";
  * text/calendar so iPhone, iPad and Mac offer to add the events instead of
  * saving a file. Every ceremony, or the one at index <n>.
  *
- * Like preview.png it stays at /i/<slug>/… (the proxy does not redirect it).
+ * Like preview.jpg it stays at /i/<slug>/… (the proxy does not redirect it).
  */
 export async function GET(request: NextRequest, ctx: RouteContext<"/i/[slug]/event.ics">) {
   const { slug } = await ctx.params;

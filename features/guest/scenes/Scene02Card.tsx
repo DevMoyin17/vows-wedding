@@ -8,6 +8,7 @@ import { inView, riseChild, reducedChild } from "../lib/motion";
 import { Photo } from "../components/Photo";
 import { WaxSeal } from "../components/WaxSeal";
 import { Flourish } from "../components/Flourish";
+import { StackedNames } from "../components/StackedNames";
 
 /**
  * Scene 02 — the couple. Every template composes it differently, after the
@@ -102,9 +103,11 @@ function Royalty(actions: Actions) {
           Together with their families
         </motion.p>
         <motion.h1 className="cv-names" variants={child}>
-          <span>{view.couple.first}</span>
-          <span className="cv-amp">&amp;</span>
-          <span>{view.couple.second}</span>
+          <StackedNames
+            first={view.couple.first}
+            second={view.couple.second}
+            ampClassName="cv-amp"
+          />
         </motion.h1>
         <motion.p className="cv-request" variants={child}>
           {requestLine}
@@ -136,9 +139,11 @@ function Garden(actions: Actions) {
           Together with their families
         </motion.p>
         <motion.h1 className="cv-names cv-names--stacked" variants={child}>
-          <span>{view.couple.first}</span>
-          <span className="cv-amp">&amp;</span>
-          <span>{view.couple.second}</span>
+          <StackedNames
+            first={view.couple.first}
+            second={view.couple.second}
+            ampClassName="cv-amp"
+          />
         </motion.h1>
         <motion.p className="cv-request" variants={child}>
           {requestLine}
@@ -172,7 +177,11 @@ function Lace(actions: Actions) {
           <p className="cv-request">{requestLine}</p>
           <span className="cv-pearls" aria-hidden="true" />
           <h1 className="cv-names cv-names--line">
-            {view.couple.first} <span className="cv-amp">&amp;</span> {view.couple.second}
+            <StackedNames
+              first={view.couple.first}
+              second={view.couple.second}
+              ampClassName="cv-amp"
+            />
           </h1>
           <p className="cv-date">{view.dates.footer}</p>
           <Actions {...actions} />
@@ -198,7 +207,11 @@ function Coast(actions: Actions) {
           </span>
         </motion.div>
         <motion.h1 className="cv-names cv-names--script" variants={child}>
-          {view.couple.first} &amp; {view.couple.second}
+          <StackedNames
+            first={view.couple.first}
+            second={view.couple.second}
+            ampClassName="cv-amp"
+          />
         </motion.h1>
         <motion.p className="cv-request" variants={child}>
           are getting married, and you&apos;re invited
@@ -223,15 +236,17 @@ function Velvet(actions: Actions) {
       <img className="cv-floral cv-floral--tl" src={`${DECOR}/velvet-floral.webp`} alt="" />
       <Stage className="cv-velvet">
         <motion.p className="cv-overline" variants={child}>
-          An evening celebrating
+          A celebration of love
         </motion.p>
         <motion.div className="cv-velvet__ring" variants={child}>
           <Photo photo={hero} width={240} height={310} preload />
         </motion.div>
         <motion.h1 className="cv-names cv-names--stacked" variants={child}>
-          <span>{view.couple.first}</span>
-          <span className="cv-amp cv-amp--word">and</span>
-          <span>{view.couple.second}</span>
+          <StackedNames
+            first={view.couple.first}
+            second={view.couple.second}
+            ampClassName="cv-amp cv-amp--word"
+          />
         </motion.h1>
         <motion.p className="cv-request" variants={child}>
           {requestLine}
@@ -276,9 +291,11 @@ function Midnight(actions: Actions) {
             Exclusive
           </motion.p>
           <motion.h1 className="cv-names" variants={child}>
-            {view.couple.first}
-            <br />
-            <span className="cv-amp">&amp;</span> {view.couple.second}
+            <StackedNames
+              first={view.couple.first}
+              second={view.couple.second}
+              ampClassName="cv-amp"
+            />
           </motion.h1>
           <motion.p className="cv-request" variants={child}>
             “We&apos;d love you there.” The couple invite you to {view.content.city},{" "}
@@ -335,9 +352,12 @@ function PaperCard({ onNext, onRsvp }: Actions) {
             <p className="invite-card__request">{requestLine}</p>
             <span className="invite-card__rule" aria-hidden="true" />
             <h1 className="invite-card__names">
-              <span className="invite-card__name">{view.couple.first}</span>
-              <span className="invite-card__amp">&amp;</span>
-              <span className="invite-card__name">{view.couple.second}</span>
+              <StackedNames
+                first={view.couple.first}
+                second={view.couple.second}
+                ampClassName="invite-card__amp"
+                nameClassName="invite-card__name"
+              />
             </h1>
             <p className="invite-card__date">{view.dates.footer}</p>
             <div className="invite-card__actions">

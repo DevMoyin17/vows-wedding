@@ -8,6 +8,7 @@ import { Flourish } from "../components/Flourish";
 import { OurSong } from "../components/OurSong";
 import { Photo } from "../components/Photo";
 import { WaxSeal } from "../components/WaxSeal";
+import { StackedNames } from "../components/StackedNames";
 
 /**
  * Scene 09 — the closing. Each template composes it after its Figma
@@ -58,7 +59,7 @@ function Names({ className }: { className: string }) {
   const { view } = useInvitation();
   return (
     <h1 className={className}>
-      {view.couple.first} <span className="cl-amp">&amp;</span> {view.couple.second}
+      <StackedNames first={view.couple.first} second={view.couple.second} ampClassName="cl-amp" />
     </h1>
   );
 }
@@ -280,7 +281,11 @@ function Classic({ onDetails, onReplay }: Actions) {
         </motion.p>
         <motion.span className="thanks-card__rule" variants={child} aria-hidden="true" />
         <motion.h1 className="thanks-card__names" variants={child}>
-          {view.couple.first} <span className="thanks-card__amp">&amp;</span> {view.couple.second}
+          <StackedNames
+            first={view.couple.first}
+            second={view.couple.second}
+            ampClassName="thanks-card__amp"
+          />
         </motion.h1>
         <motion.p className="thanks-card__date" variants={child}>
           {view.dates.short}

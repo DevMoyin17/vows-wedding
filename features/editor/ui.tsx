@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { createContext, useContext, useEffect, useId, useState, type ReactNode } from "react";
 
 /** Fired after a successful save so the preview reloads. */
@@ -198,6 +199,37 @@ export function SaveBar({
             </button>
           )}
         </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The "Next" bar for sections that save as they go (photos, gallery, music)
+ * or that the package does not include: nothing to save, only the way on.
+ */
+export function NextBar() {
+  const next = useNextStep();
+  if (!next) return null;
+  const label = next.last ? "Finish" : "Next";
+  const title = next.last ? "Finish editing" : `Continue to ${next.title}`;
+  return (
+    <div className="sticky bottom-0 z-10 -mx-5 mt-8 border-t border-ink/10 bg-cream/95 px-5 py-4 backdrop-blur sm:-mx-8 sm:px-8">
+      <div className="flex items-center gap-3">
+        <p className="min-w-0 flex-1 text-sm text-muted">
+          {next.last ? "Changes here save as you make them." : `Up next: ${next.title}`}
+        </p>
+        <Link
+          href={next.href}
+          title={title}
+          aria-label={title}
+          className="shrink-0 rounded-full bg-wine px-6 py-3 text-sm font-semibold text-paper shadow-[0_10px_24px_rgba(163,38,62,0.22)] transition hover:bg-wine-dark"
+        >
+          {label}
+          <span aria-hidden="true" className="ml-1.5">
+            →
+          </span>
+        </Link>
       </div>
     </div>
   );

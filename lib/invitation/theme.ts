@@ -248,6 +248,66 @@ export function colourName(hex: string): string {
   return best;
 }
 
+/** More names people type for wedding colours, beyond the ones above. */
+const COLOUR_ALIASES: Record<string, string> = {
+  lilac: "#c8a2c8",
+  nude: "#e3bc9a",
+  mustard: "#d4a017",
+  babyblue: "#a7c7e7",
+  royalblue: "#2a4b9b",
+  winered: "#6b1a29",
+  maroon: "#6d1a1a",
+  armygreen: "#4b5320",
+  bottlegreen: "#0b4d34",
+  rosepink: "#e7a1b0",
+  dustypink: "#d8a7b1",
+  powderblue: "#b0cfe0",
+  champagnegold: "#d4b47c",
+  ash: "#b2b2ad",
+  ashgrey: "#b2b2ad",
+  peachpuff: "#e8b59a",
+  offwhite: "#f6f1e7",
+  beige: "#e6d5b8",
+  brown: "#6f4e37",
+  pink: "#e7a1b0",
+  purple: "#5c3a7a",
+  green: "#2e6b3f",
+  blue: "#2a4b9b",
+  orange: "#d9772b",
+  yellow: "#e8c547",
+  gray: "#8a8f94",
+};
+
+/** Wedding colour names, for suggestions while typing. */
+export const COLOUR_SUGGESTIONS: readonly string[] = COLOUR_NAMES.map(([name]) => name);
+
+const squash = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/colou?r/g, "")
+    .replace(/[^a-z]/g, "")
+    .replace(/gray/g, "grey");
+
+/**
+ * What a couple typed in a colour box, as a hex code: a code ("#7a5f1e",
+ * "7A5F1E", "#abc") or a colour name ("emerald", "Royal blue"). Null when it
+ * is neither; the browser may still know the name (see the colour field).
+ */
+export function colourFromText(input: string): string | null {
+  const text = input.trim();
+  const code = text.replace(/^#/, "");
+  if (/^[0-9a-f]{6}$/i.test(code)) return `#${code.toLowerCase()}`;
+  if (/^[0-9a-f]{3}$/i.test(code)) {
+    return `#${[...code.toLowerCase()].map((c) => c + c).join("")}`;
+  }
+  const key = squash(text);
+  if (!key) return null;
+  const named = COLOUR_NAMES.find(([name]) => squash(name) === key);
+  if (named) return named[1];
+  const alias = Object.entries(COLOUR_ALIASES).find(([name]) => squash(name) === key);
+  return alias ? alias[1] : null;
+}
+
 /** How many colours a couple may pick for their colour code. */
 export const COLOUR_CODE_MAX = 3;
 

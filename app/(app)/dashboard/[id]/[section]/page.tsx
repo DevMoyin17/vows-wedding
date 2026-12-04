@@ -18,7 +18,7 @@ import {
 import { GalleryEditor, MusicEditor, PhotoSlot, SongLinkEditor } from "@/features/editor/media";
 import { SectionSwitch } from "@/features/editor/SectionSwitch";
 import { SongLibrary } from "@/features/editor/SongLibrary";
-import { NextStepProvider } from "@/features/editor/ui";
+import { NextBar, NextStepProvider } from "@/features/editor/ui";
 import { requireUser } from "@/lib/auth/user";
 import { getCatalogue } from "@/lib/catalogue";
 import {
@@ -42,6 +42,7 @@ import {
   sectionDef,
   sectionUnlocked,
   type SectionDef,
+  type SectionKey,
 } from "@/lib/editor/sections";
 import { isTemplateSlug, templateAllowed, TEMPLATES } from "@/lib/invitation/templates";
 import { resolvedColours, SWATCHES } from "@/lib/invitation/theme";
@@ -58,6 +59,9 @@ function photoOf(d: Draft, key: unknown): { key: string; src: string } | undefin
   const photo = (d.photos as Record<string, { src?: string }> | undefined)?.[key];
   return photo?.src ? { key, src: photo.src } : undefined;
 }
+
+/** Sections without a form: uploads and picks save straight away. */
+const SAVES_AS_IT_GOES: ReadonlySet<SectionKey> = new Set(["photos", "gallery", "music"]);
 
 async function SectionEditor({ inv, section }: { inv: EditableInvitation; section: SectionDef }) {
   const d = inv.draft;
@@ -215,7 +219,10 @@ async function Editor({ params }: PageProps<"/dashboard/[id]/[section]">) {
       )}
       <NextStepProvider value={nextStep}>
         {unlocked ? (
-          <SectionEditor inv={inv} section={section} />
+          <>
+            <SectionEditor inv={inv} section={section} />
+            {SAVES_AS_IT_GOES.has(section.key) && <NextBar />}
+          </>
         ) : (
           <div className="rounded-2xl border border-dashed border-ink/20 bg-paper p-8 text-center">
             <p className="font-display text-2xl text-ink">
@@ -227,6 +234,7 @@ async function Editor({ params }: PageProps<"/dashboard/[id]/[section]">) {
             </p>
           </div>
         )}
+        {!unlocked && <NextBar />}
       </NextStepProvider>
     </EditorFrame>
   );

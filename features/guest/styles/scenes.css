@@ -2473,7 +2473,8 @@
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
-.gatefold__inside-names em {
+.gatefold__inside-names em,
+.gatefold__inside-amp {
   font-family: var(--font-script);
   font-style: normal;
   font-size: 0.85em;

@@ -197,7 +197,7 @@ export async function proxy(request: NextRequest) {
  * address: the link preview image and the calendar file. (The matcher skips
  * paths with a dot today; this keeps them safe if that changes.)
  */
-const INVITATION_FILES: ReadonlySet<string> = new Set(["preview.png", "event.ics"]);
+const INVITATION_FILES: ReadonlySet<string> = new Set(["preview.jpg", "preview.png", "event.ics"]);
 
 /** A 404 response for an unknown invitation or section, or null to carry on. */
 async function invitation(request: NextRequest, pathname: string): Promise<NextResponse | null> {

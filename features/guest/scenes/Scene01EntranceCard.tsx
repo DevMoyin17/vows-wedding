@@ -7,6 +7,7 @@ import { sound } from "../lib/sound";
 import { MusicChip } from "../components/MusicChip";
 import { WaxSeal } from "../components/WaxSeal";
 import { TapHint } from "../components/TapHint";
+import { StackedNames } from "../components/StackedNames";
 
 type Phase = "idle" | "opening" | "leaving";
 
@@ -61,9 +62,11 @@ export function Scene01EntranceCard({ onOpened }: { onOpened: () => void }) {
       <header className="gatefold__head">
         <p className="type-overline">You are invited to the wedding of</p>
         <h1 className="gatefold__names">
-          {view.couple.first}
-          <span className="gatefold__amp">&amp;</span>
-          {view.couple.second}
+          <StackedNames
+            first={view.couple.first}
+            second={view.couple.second}
+            ampClassName="gatefold__amp"
+          />
         </h1>
       </header>
 
@@ -82,9 +85,11 @@ export function Scene01EntranceCard({ onOpened }: { onOpened: () => void }) {
           <span className="gatefold__inside" aria-hidden="true">
             <span className="gatefold__inside-over">Together with their families</span>
             <span className="gatefold__inside-names">
-              {view.couple.first}
-              <em>&amp;</em>
-              {view.couple.second}
+              <StackedNames
+                first={view.couple.first}
+                second={view.couple.second}
+                ampClassName="gatefold__inside-amp"
+              />
             </span>
             <span className="gatefold__inside-date">{view.dates.short}</span>
           </span>

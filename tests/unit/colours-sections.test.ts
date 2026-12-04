@@ -85,3 +85,22 @@ describe("song library", async () => {
     expect(audiusTrackId("https://example.com/song.mp3")).toBeNull();
   });
 });
+
+describe("colourFromText", () => {
+  it("reads codes, with or without #, short or long", async () => {
+    const { colourFromText } = await import("@/lib/invitation/theme");
+    expect(colourFromText("#1F6B4A")).toBe("#1f6b4a");
+    expect(colourFromText("1f6b4a")).toBe("#1f6b4a");
+    expect(colourFromText("#abc")).toBe("#aabbcc");
+  });
+  it("reads colour names, however they are typed", async () => {
+    const { colourFromText } = await import("@/lib/invitation/theme");
+    expect(colourFromText("Emerald")).toBe("#1f6b4a");
+    expect(colourFromText("  dusty ROSE ")).toBe("#c99aa4");
+    expect(colourFromText("royal blue")).toBe("#2a4b9b");
+    expect(colourFromText("Lilac colour")).toBe("#c8a2c8");
+    expect(colourFromText("gray")).toBe("#8a8f94");
+    expect(colourFromText("not a colour")).toBeNull();
+    expect(colourFromText("")).toBeNull();
+  });
+});

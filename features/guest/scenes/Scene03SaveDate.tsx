@@ -54,7 +54,8 @@ function useSaveDate() {
     city,
     timeZone,
     child: reduced ? reducedChild : riseChild,
-    photo: saveTheDatePhoto(view.content),
+    // Essential has one photo, on the hero: its countdown is plain colour
+    photo: view.package === "essential" ? undefined : saveTheDatePhoto(view.content),
     eventTime: view.events[0]?.time,
   };
 }
@@ -136,16 +137,23 @@ function Royalty() {
   const s = useSaveDate();
   const { view, photo, child, married } = s;
   return (
-    <section className="scene scene-save-date sd sd--royalty" aria-label="Save the date">
-      <Photo
-        photo={photo}
-        alt=""
-        width={1080}
-        height={1600}
-        sizes="100vw"
-        className="sd-royalty__bg"
-      />
-      <span className="sd-royalty__veil" aria-hidden="true" />
+    <section
+      className={`scene scene-save-date sd sd--royalty${photo ? "" : " sd--plain"}`}
+      aria-label="Save the date"
+    >
+      {photo && (
+        <>
+          <Photo
+            photo={photo}
+            alt=""
+            width={1080}
+            height={1600}
+            sizes="100vw"
+            className="sd-royalty__bg"
+          />
+          <span className="sd-royalty__veil" aria-hidden="true" />
+        </>
+      )}
       <Stage className="sd-royalty__inner">
         <motion.p className="sd-kicker" variants={child}>
           The countdown
@@ -182,9 +190,11 @@ function Garden() {
   return (
     <section className="scene scene-save-date sd sd--garden" aria-label="Save the date">
       <Stage className="sd-garden">
-        <motion.div className="sd-garden__arch" variants={child}>
-          <Photo photo={photo} alt="" width={420} height={520} sizes="70vw" />
-        </motion.div>
+        {photo && (
+          <motion.div className="sd-garden__arch" variants={child}>
+            <Photo photo={photo} alt="" width={420} height={520} sizes="70vw" />
+          </motion.div>
+        )}
         <motion.p className="sd-kicker" variants={child}>
           Counting down
         </motion.p>

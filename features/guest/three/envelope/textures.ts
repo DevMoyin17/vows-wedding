@@ -966,7 +966,7 @@ export function wrapCardTexture(words: CardWords, fonts: CardFonts) {
   g.font = `500 ${fit(first.toUpperCase(), 12 * u)}px ${fonts.display}`;
   g.fillText(first.toUpperCase(), cx, H * 0.47);
   g.font = `italic 400 ${7.5 * u}px ${fonts.display}`;
-  g.fillText("and", cx, H * 0.515);
+  g.fillText("&", cx, H * 0.515);
   g.font = `500 ${fit(second.toUpperCase(), 12 * u)}px ${fonts.display}`;
   g.fillText(second.toUpperCase(), cx, H * 0.585);
   g.fillStyle = soft;

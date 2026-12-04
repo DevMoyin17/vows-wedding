@@ -207,3 +207,83 @@
   border-radius: 14px;
   background: color-mix(in srgb, var(--tc-terracotta, #444) 12%, transparent);
 }
+
+/* -------------------------------------------- RSVP matches the buttons -- */
+/* The RSVP pill and the card's RSVP button wear the template's main button
+   (the foil in the couple's metal), not a colour of their own. */
+.invitation-garden.invitation-garden .rsvp-dock,
+.invitation-lace.invitation-lace .rsvp-dock,
+.invitation-coast.invitation-coast .rsvp-dock,
+.invitation-midnight.invitation-midnight .rsvp-dock,
+.invitation-velvet.invitation-velvet .rsvp-dock {
+  background: var(--foil-button);
+  color: var(--on-foil);
+  box-shadow: 0 12px 30px color-mix(in srgb, var(--metal-shadow) 30%, transparent);
+}
+.invitation-garden.invitation-garden .rsvp-dock__dot,
+.invitation-lace.invitation-lace .rsvp-dock__dot,
+.invitation-coast.invitation-coast .rsvp-dock__dot,
+.invitation-midnight.invitation-midnight .rsvp-dock__dot,
+.invitation-velvet.invitation-velvet .rsvp-dock__dot {
+  background: var(--on-foil);
+}
+/* on the light cards the outline takes the metal; the words stay ink */
+.invitation-garden.invitation-garden .cv-cta--rsvp,
+.invitation-lace.invitation-lace .cv-cta--rsvp,
+.invitation-coast.invitation-coast .cv-cta--rsvp {
+  border: 1px solid var(--metal-base);
+  color: var(--tc-ink);
+}
+
+/* ------------------------------------------- tighter sections on phones -- */
+/* Each section kept room for the top bar as if it opened a screen; in the
+   one long page only the first needs it. */
+@media (max-width: 640px) {
+  .page > .page-section + .page-section > .scene.scene:not(:has(.scene-head)) {
+    padding-top: 48px;
+  }
+  .page > .page-section + .page-section .scene-head.scene-head.scene-head {
+    padding-top: 48px;
+  }
+  .page > .page-section:not(:last-child) > .scene.scene {
+    padding-bottom: 40px;
+  }
+  .page > .page-section .details-band.details-band {
+    padding-bottom: 24px;
+  }
+  /* sections size to their content, except the full-bleed photo ones */
+  .page > .page-section + .page-section > .scene.scene:not(.sd--royalty):not(.cl--royalty) {
+    min-height: 0;
+  }
+}
+
+/* Essential's countdown without a photo: a plain band, not a full screen */
+.page-section .scene.sd--royalty.sd--plain {
+  min-height: 0;
+  padding-block: 64px;
+}
+@media (max-width: 640px) {
+  .page > .page-section .scene.sd--royalty.sd--plain {
+    padding-block: 48px;
+  }
+}
+
+/* ---------------------------------------------- names, stacked with & -- */
+/* Every name heading: the first name, "&" alone in the middle, the second. */
+.names-stack__name.names-stack__name,
+.names-stack__amp.names-stack__amp {
+  display: block;
+}
+.names-stack__amp.names-stack__amp {
+  margin-block: 0.08em;
+  line-height: 1;
+}
+
+/* the dress code's heading sits centred in every design */
+.dress-card .dress-card__eyebrow.dress-card__eyebrow,
+.dress-card .dress-card__title.dress-card__title {
+  align-self: stretch;
+  justify-self: stretch;
+  margin-inline: auto;
+  text-align: center;
+}

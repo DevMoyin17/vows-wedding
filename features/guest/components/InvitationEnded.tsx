@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { BrandMark } from "@/features/brand/BrandMark";
 
 /** Shown once an invitation has been archived (10 days after the last event). */
 export function InvitationEnded() {
   return (
     <main className="error-page">
+      <BrandMark size={56} title="VOWS" />
       <p className="type-overline text-accent">VOWS</p>
       <h1 className="type-display">This celebration has passed</h1>
       <p className="type-body-lg text-secondary">

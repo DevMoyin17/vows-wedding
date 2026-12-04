@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { BrandMark } from "@/features/brand/BrandMark";
 import { useEffect, useState, type ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Icon } from "./Icons";
@@ -51,6 +52,7 @@ function Wordmark({ light = false }) {
       href="/"
       aria-label="VOWS home"
     >
+      <BrandMark size={30} />
       VOWS<span>.</span>
     </Link>
   );
